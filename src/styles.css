@@ -19,22 +19,46 @@ a { color: inherit; }
 button:focus-visible, a:focus-visible { outline: 2px solid var(--flame); outline-offset: 2px; }
 [hidden] { display: none !important; }
 
-/* Escena */
-.stage { position: fixed; inset: 0; overflow: hidden; background: var(--night); }
-.backdrop { position: absolute; inset: -4%; animation: drift 46s ease-in-out infinite alternate; transition: filter 2.5s ease; }
+/* Escena: el paisaje hace de ventanal (arriba), la boca de la chimenea queda debajo y lo demás a oscuras. */
+:root { --lvl: 0; --bar: 60px; --dark: #07080b; }
+.stage { position: fixed; inset: 0; overflow: hidden; background: var(--dark); }
+.backdrop { position: absolute; inset: -4% -4% 36% -4%; animation: drift 46s ease-in-out infinite alternate; transition: filter 2.5s ease; }
 .backdrop canvas, .backdrop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 @keyframes drift { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.1) translate(-1.6%, -1.2%); } }
-.mist { position: absolute; left: -30%; right: -30%; top: 38%; height: 34%; pointer-events: none;
+.mist { position: absolute; left: -30%; right: -30%; top: 26%; height: 30%; pointer-events: none;
   background: radial-gradient(ellipse 30% 50% at 22% 50%, rgba(220, 225, 240, .11), transparent 70%), radial-gradient(ellipse 34% 46% at 66% 56%, rgba(220, 225, 240, .09), transparent 70%);
   animation: mist 70s linear infinite alternate; }
 @keyframes mist { from { transform: translateX(-7%); } to { transform: translateX(7%); } }
-.glow { position: absolute; left: 50%; bottom: -12%; width: 130vmin; height: 80vmin; transform: translateX(-50%); opacity: 0; pointer-events: none; mix-blend-mode: screen;
-  background: radial-gradient(ellipse at 50% 78%, rgba(255, 138, 61, .5), rgba(255, 138, 61, .14) 38%, transparent 66%); }
-.shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, rgba(6, 8, 13, .55), transparent 24%, transparent 62%, rgba(6, 8, 13, .85)); }
-#fire { position: absolute; left: 50%; bottom: 64px; transform: translateX(-50%); width: min(560px, 96vw); height: min(52vh, 440px); pointer-events: none; }
-/* Vídeo de fuego real sobre fondo negro: el modo "screen" hace transparente el negro. */
-#fireVideo { position: absolute; left: 50%; bottom: 56px; transform: translateX(-50%); width: min(680px, 100vw); max-height: 62vh; object-fit: contain; object-position: bottom; mix-blend-mode: screen; opacity: 0; pointer-events: none; }
-body.unlit .backdrop { filter: brightness(.55) saturate(.8); }
+/* Luz cálida que sube desde el fuego y tiñe la parte baja del paisaje. */
+.glow { position: absolute; left: 50%; bottom: 4%; width: 150vmin; height: 95vmin; transform: translateX(-50%); opacity: 0; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(ellipse at 50% 72%, rgba(255, 138, 61, .46), rgba(255, 138, 61, .13) 36%, transparent 64%); }
+/* La habitación: funde el paisaje a negro por abajo y por los lados, sin enseñar nada del interior. */
+.room { position: absolute; inset: 0; pointer-events: none;
+  background:
+    linear-gradient(to bottom, rgba(7, 8, 11, .5), transparent 16%, transparent 38%, rgba(7, 8, 11, .82) 53%, var(--dark) 62%),
+    radial-gradient(ellipse 85% 75% at 50% 30%, transparent 55%, rgba(7, 8, 11, .9) 100%); }
+/* Embocadura de piedra: solo se adivina cerca del fuego y se pierde en la oscuridad. */
+.chimney { position: absolute; left: 50%; bottom: var(--bar); transform: translateX(-50%); width: min(470px, 88vw); height: min(37vh, 320px); padding: 28px 30px 0; pointer-events: none;
+  border-radius: 50% 50% 0 0 / 62% 62% 0 0;
+  background:
+    radial-gradient(ellipse 70% 95% at 50% 100%, rgba(255, 150, 70, calc(.34 * var(--lvl))), transparent 72%),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, .45) 0 2px, transparent 2px 30px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, .35) 0 2px, transparent 2px 74px),
+    #1c1612;
+  -webkit-mask-image: radial-gradient(ellipse 78% 105% at 50% 100%, #000 58%, transparent 100%);
+  mask-image: radial-gradient(ellipse 78% 105% at 50% 100%, #000 58%, transparent 100%); }
+.firebox { position: relative; height: 100%; overflow: hidden; border-radius: 50% 50% 0 0 / 60% 60% 0 0;
+  background: radial-gradient(ellipse 80% 70% at 50% 100%, rgba(120, 44, 14, calc(.25 + .55 * var(--lvl))), #0d0806 60%, #030303 100%);
+  box-shadow: inset 0 0 46px 10px #000, 0 0 0 2px rgba(0, 0, 0, .7), 0 0 26px rgba(255, 140, 60, calc(.3 * var(--lvl))); }
+#fire { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Vídeo de fuego real: el modo "screen" vuelve transparente lo negro del clip. */
+#fireVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; mix-blend-mode: screen; opacity: 0; transform-origin: bottom center; }
+.hearthstone { position: absolute; left: 50%; bottom: calc(var(--bar) - 10px); transform: translateX(-50%); width: min(640px, 100vw); height: 12px; pointer-events: none;
+  background: linear-gradient(#2b221c, #100c0a);
+  box-shadow: 0 -1px 0 rgba(255, 170, 100, calc(.3 * var(--lvl))), 0 -14px 40px rgba(255, 130, 50, calc(.22 * var(--lvl)));
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 22%, #000 78%, transparent); }
+body.unlit .backdrop { filter: brightness(.5) saturate(.8); }
 
 /* Cabecera */
 .top { position: fixed; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 18px 20px; }
@@ -46,7 +70,7 @@ body.unlit .backdrop { filter: brightness(.55) saturate(.8); }
 .tag { display: inline-block; margin-top: 8px; padding: 3px 9px; border: 1px solid var(--line); border-radius: 99px; font-size: 12px; color: var(--ash); background: var(--smoke); }
 
 /* Encendido y final */
-.hearth { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center; transition: opacity .9s ease; }
+.hearth { position: fixed; inset: 0 0 44% 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center; transition: opacity .9s ease; }
 .hearth h2 { font-family: var(--display); font-weight: 400; font-size: clamp(34px, 6.5vw, 64px); line-height: 1.02; margin: 0; max-width: 14ch; text-wrap: balance; }
 .hearth p { margin: 0; color: var(--ash); max-width: 40ch; }
 .times { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
@@ -55,7 +79,7 @@ body.unlit .backdrop { filter: brightness(.55) saturate(.8); }
 .light { padding: 14px 30px; border-radius: 99px; border: 0; background: var(--ember); color: #1b0e04; font-weight: 600; font-size: 17px; box-shadow: 0 0 44px rgba(255, 138, 61, .45); }
 .light:hover { background: var(--flame); }
 body.lit .hearth { opacity: 0; pointer-events: none; }
-.done { position: fixed; left: 50%; top: 34%; transform: translateX(-50%); width: min(90vw, 460px); text-align: center; opacity: 0; pointer-events: none; transition: opacity 2s ease; }
+.done { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); width: min(90vw, 460px); text-align: center; opacity: 0; pointer-events: none; transition: opacity 2s ease; }
 .done h2 { font-family: var(--display); font-weight: 400; font-size: clamp(30px, 5vw, 46px); margin: 0 0 8px; text-wrap: balance; }
 .done p { margin: 0 0 16px; color: var(--ash); }
 body.embers .done { opacity: 1; pointer-events: auto; }
@@ -75,8 +99,8 @@ body.embers .done { opacity: 1; pointer-events: auto; }
 @media (max-width: 520px) {
   .bar { gap: 6px; padding: 8px 10px 12px; }
   .btn { padding: 6px 10px; font-size: 13px; }
-  #fire { bottom: 104px; }
-  #fireVideo { bottom: 96px; }
+  :root { --bar: 104px; }
+  .chimney { height: min(30vh, 260px); padding: 22px 24px 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

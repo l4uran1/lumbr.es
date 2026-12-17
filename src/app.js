@@ -169,8 +169,9 @@
     }
     st.boost = Math.max(0, st.boost - dt * .5); target = Math.min(1.25, target + st.boost * .3);
     st.level += (target - st.level) * Math.min(1, dt * 1.2);
-    if (fireVideo) { fireVideo.style.opacity = Math.min(1, st.level + (st.embers ? .08 : 0)).toFixed(3); fireVideo.style.transform = 'translateX(-50%) scale(' + (.7 + Math.min(1.1, st.level) * .3).toFixed(3) + ')'; fireVideo.style.transformOrigin = 'bottom center'; }
+    if (fireVideo) { fireVideo.style.opacity = Math.min(1, st.level + (st.embers ? .08 : 0)).toFixed(3); fireVideo.style.transform = 'scale(' + (.75 + Math.min(1.1, st.level) * .25).toFixed(3) + ')'; }
     else drawCanvasFire(dt, now);
+    document.documentElement.style.setProperty('--lvl', Math.min(1, st.level).toFixed(3));
     $('glow').style.opacity = (st.level * (.8 + Math.random() * .12)).toFixed(3);
     audioLevel(dt);
     requestAnimationFrame(frame);
