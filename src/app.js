@@ -6,7 +6,8 @@
   var CFG = DATA.config;
 
   /* ---------- Paisajes ---------- */
-  // Mientras un paisaje no tenga foto (scenes.json -> image), se dibuja una ilustración provisional.
+  // Cada paisaje puede tener varias fotos (scenes.json -> images) y se elige una al azar.
+  // Si no tiene ninguna, o el archivo falla, se dibuja una ilustración provisional.
   var sc = $('scene'), sx = sc.getContext('2d'), W = sc.width, H = sc.height;
   function rng(s) { return function () { s |= 0; s = s + 0x6D2B79F5 | 0; var t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function drawFallback(s) {
@@ -67,7 +68,8 @@
   function showScene(s, mode) {
     cur = s;
     drawFallback(s.fallback);
-    if (s.image) { photo.hidden = false; photo.alt = s.name + ', ' + s.region; photo.src = '/img/' + s.image; setTag(s.credit); }
+    var img = s.images && s.images.length ? s.images[Math.floor(Math.random() * s.images.length)] : null;
+    if (img) { photo.hidden = false; photo.alt = s.name + ', ' + s.region; photo.src = '/img/' + img.file; setTag(img.credit); }
     else { photo.hidden = true; photo.removeAttribute('src'); setTag(null); }
     $('placeName').textContent = s.name; $('placeRegion').textContent = s.region;
     document.title = 'Lumbre en ' + s.name + ' (' + s.region + ') · Lumbr.es';
@@ -116,9 +118,17 @@
   };
 
   /* ---------- Fuego ---------- */
-  // Con site.config.json -> fireVideo se usa el vídeo real; si no, un fuego de partículas en canvas.
+  // Con site.config.json -> fireVideo (un nombre o una lista, se elige uno al azar) se usa el vídeo real;
+  // si no, un fuego de partículas en canvas.
   var fireVideo = null;
-  if (CFG.fireVideo) { fireVideo = $('fireVideo'); fireVideo.src = '/video/' + CFG.fireVideo; fireVideo.hidden = false; $('fire').hidden = true; }
+  var fv = CFG.fireVideo;
+  if (fv && typeof fv !== 'string') fv = fv.length ? fv[Math.floor(Math.random() * fv.length)] : null;
+  if (fv) {
+    fireVideo = $('fireVideo');
+    // Si el archivo no existe o no se puede reproducir, vuelve al fuego dibujado.
+    fireVideo.onerror = function () { this.hidden = true; fireVideo = null; $('fire').hidden = false; sizeFire(); };
+    fireVideo.src = '/video/' + fv; fireVideo.hidden = false; $('fire').hidden = true;
+  }
   var fc = $('fire'), fx = fc.getContext('2d'), FW = 0, FH = 0, parts = [];
   function sizeFire() { var r = fc.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); FW = r.width; FH = r.height; fc.width = FW * d; fc.height = FH * d; fx.setTransform(d, 0, 0, d, 0, 0); }
   sizeFire(); addEventListener('resize', sizeFire);

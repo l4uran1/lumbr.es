@@ -25,22 +25,21 @@ npm run build   # solo genera dist/
 
 El sitio funciona sin ningún archivo: mientras falten, dibuja una ilustración provisional, un fuego de partículas y sonido sintetizado. Cada pieza real sustituye a su provisional.
 
-**Fotos.** Guarda la foto en `public/img/` (JPG o WebP, unos 2400 px de ancho, por debajo de 500 KB) y rellena el paisaje en `scenes.json`:
+**Fotos.** Guarda las fotos en `public/img/` (JPG o WebP, unos 2400 px de ancho, por debajo de 500 KB) y decláralas en `scenes.json`. Cada paisaje admite varias y en cada visita se muestra una al azar:
 
 ```json
 { "id": "valle-de-aran", "name": "Valle de Arán", "region": "Lleida",
-  "image": "valle-de-aran.jpg",
-  "credit": { "name": "Nombre del fotógrafo", "url": "https://unsplash.com/..." } }
+  "images": [
+    { "file": "valle-de-aran-1.jpg", "credit": { "name": "Autor / Unsplash", "url": "https://unsplash.com/photos/..." } }
+  ] }
 ```
 
-Para un paisaje nuevo, copia una entrada completa (incluido `fallback`) y cambia `id`, `name` y `region`.
+Las fotos ya elegidas se bajan con `bash scripts/descargar-fotos.sh`. Para un paisaje nuevo, copia una entrada completa (incluido `fallback`) y cambia `id`, `name` y `region`.
 
-**Fuego.** Un clip de fuego sobre fondo negro en `public/video/` y su nombre en `site.config.json` → `fireVideo`. Se superpone con `mix-blend-mode: screen`, que vuelve transparente el negro. Para que el bucle no tenga corte, funde el final con el principio (clip de 16 s, fundido de 1 s):
+**Fuego.** Clips de fuego sobre fondo oscuro en `public/video/` y sus nombres en `site.config.json` → `fireVideo` (uno o una lista; se elige uno al azar). Se superponen con `mix-blend-mode: screen`, que vuelve transparente el negro. Para dejarlos sin audio, ligeros y en bucle sin corte:
 
 ```bash
-ffmpeg -i fuego.mp4 -filter_complex \
-  "[0]split[a][b];[a]trim=1:16,setpts=PTS-STARTPTS[main];[b]trim=0:1,setpts=PTS-STARTPTS[head];[main][head]xfade=transition=fade:duration=1:offset=14" \
-  -an -c:v libx264 -crf 24 -pix_fmt yuv420p -movflags +faststart public/video/fuego.mp4
+bash scripts/preparar-video.sh ~/Downloads/clip-de-mixkit.mp4 fuego-chimenea.mp4
 ```
 
 **Sonido del fuego.** Una grabación en bucle (MP3) en `public/audio/` y su nombre en `fireAudio`.

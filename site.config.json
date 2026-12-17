@@ -1,7 +1,10 @@
 {
   "siteUrl": "https://lumbr.es",
   "tipUrl": null,
-  "fireVideo": null,
+  "fireVideo": [
+    "fuego-chimenea.mp4",
+    "fuego-hoguera.mp4"
+  ],
   "fireAudio": null,
   "music": []
 }
