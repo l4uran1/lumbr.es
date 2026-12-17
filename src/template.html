@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<meta name="description" content="{{DESC}}">
+<link rel="canonical" href="{{CANONICAL}}">
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="{{DESC}}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{CANONICAL}}">
+<meta name="theme-color" content="#0a0d14">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body class="unlit">
+
+<div class="stage">
+  <div class="backdrop">
+    <canvas id="scene" width="1600" height="900" aria-hidden="true"></canvas>
+    <img id="photo" alt="" hidden>
+  </div>
+  <div class="mist"></div>
+  <div class="glow" id="glow"></div>
+  <div class="shade"></div>
+  <video id="fireVideo" muted loop playsinline preload="auto" hidden></video>
+  <canvas id="fire" aria-hidden="true"></canvas>
+</div>
+
+<header class="top">
+  <a class="brand" href="/">lumbr<span>.</span>es</a>
+  <div class="place">
+    <h1 id="placeName">{{PLACE}}</h1>
+    <p id="placeRegion">{{REGION}}</p>
+    <span class="tag" id="placeTag" hidden></span>
+  </div>
+</header>
+
+<section class="hearth" id="hearth">
+  <h2>Una pausa junto al fuego</h2>
+  <p>Elige cuánto dura tu lumbre. Arde, se consume y te devuelve al día.</p>
+  <div class="times" id="times" role="group" aria-label="Duración de la lumbre">
+    <button class="chip" data-min="5" aria-pressed="false">5 min</button>
+    <button class="chip" data-min="15" aria-pressed="true">15 min</button>
+    <button class="chip" data-min="30" aria-pressed="false">30 min</button>
+    <button class="chip" data-min="0" aria-pressed="false">Sin fin</button>
+  </div>
+  <button class="light" id="light">Enciende la lumbre</button>
+</section>
+
+<section class="done" id="done" aria-live="polite">
+  <h2>La lumbre se ha consumido</h2>
+  <p>Ya puedes volver. Aquí seguirá cuando la necesites.</p>
+  <button class="chip" id="again">Encender otra</button>
+</section>
+
+<nav class="bar" aria-label="Controles">
+  <span class="clock" id="clock">15:00</span>
+  <button class="btn" id="tFire" aria-pressed="true">Fuego</button>
+  <button class="btn" id="tMusic" aria-pressed="true">Música</button>
+  <button class="btn" id="nextMusic">Otra música</button>
+  <button class="btn" id="nextScene">Otro paisaje</button>
+  <button class="btn fav" id="fav" aria-pressed="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg><span id="favTxt">Guardar</span></button>
+  <button class="btn log" id="log">Echa un leño</button>
+  <button class="btn" id="full">Pantalla completa</button>
+</nav>
+<div class="note" id="note" role="status"></div>
+
+<script id="data" type="application/json">{{DATA}}</script>
+<script src="/app.js" defer></script>
+</body>
+</html>
