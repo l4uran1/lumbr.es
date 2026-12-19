@@ -59,7 +59,9 @@ body.unlit .backdrop { filter: brightness(.62) saturate(.8); }
 .place { text-align: right; }
 .place h1 { font-family: var(--display); font-weight: 400; font-size: clamp(26px, 4.4vw, 44px); line-height: 1.05; margin: 0; text-wrap: balance; }
 .place p { margin: 4px 0 0; color: var(--ash); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
-.tag { display: inline-block; margin-top: 8px; padding: 3px 9px; border: 1px solid var(--line); border-radius: 99px; font-size: 12px; color: var(--ash); background: var(--smoke); }
+.tag { display: inline-block; margin-top: 6px; font-size: 11px; color: var(--ash); opacity: .5; }
+.tag a { text-decoration: none; }
+.tag a:hover { text-decoration: underline; }
 
 /* Encendido y final */
 .hearth { position: fixed; inset: 0 0 40% 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center; transition: opacity .9s ease; }
@@ -96,6 +98,7 @@ body.embers .done { opacity: 1; pointer-events: auto; }
    el contador y el icono para salir, discretos hasta que se pasa el ratón o se toca. */
 .top { transition: opacity .8s ease; }
 body.fs .top { opacity: .32; pointer-events: none; }
+body.fs .tag { opacity: .35; }
 body.fs .bar { background: none; }
 body.fs .bar .btn:not(#full) { display: none; }
 body.fs .clock, body.fs #full { opacity: .38; }
