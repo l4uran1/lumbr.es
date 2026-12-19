@@ -111,6 +111,11 @@ body.fs .bar:hover .clock, body.fs .bar:hover #full, body.fs #full:focus-visible
   .bar { gap: 6px; padding: 8px 10px 10px; }
   .btn { width: 38px; height: 38px; }
 }
+/* Pantallas muy bajas (móvil en horizontal): más suelo oscuro para que el fuego no quede en el aire. */
+@media (max-height: 500px) {
+  .ground { height: 56%; }
+  .pit { bottom: calc(var(--bar) + 2vh); }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
