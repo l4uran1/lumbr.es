@@ -19,15 +19,13 @@ a { color: inherit; }
 button:focus-visible, a:focus-visible { outline: 2px solid var(--flame); outline-offset: 2px; }
 [hidden] { display: none !important; }
 
-/* Escena: una lumbre al aire libre. El paisaje ocupa toda la pantalla y va algo desenfocado, como el fondo de una
-   foto con el fuego en primer plano; delante, un murete de piedra real con el fuego encima. Una capa de luz cálida (.glow) parpadea sobre la piedra. */
+/* Escena: una lumbre al aire libre. El paisaje ocupa toda la pantalla, nítido; delante, la hoguera sobre el suelo en penumbra. Una capa de luz cálida (.glow) parpadea sobre el suelo. */
 :root { --lvl: 0; --bar: 60px; --dark: #060607; }
 .stage { position: fixed; inset: 0; overflow: hidden; background: var(--dark); }
 .backdrop { position: absolute; inset: -5%; animation: drift 46s ease-in-out infinite alternate; transition: filter 2.5s ease; }
 .backdrop canvas, .backdrop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.backdrop canvas { filter: blur(2px); }
-/* Las fotos de día se llevan a un tono de anochecer, y el desenfoque las manda al fondo. */
-.backdrop img { filter: blur(3px) brightness(.74) contrast(1.06) saturate(.84); }
+/* Las fotos de día se llevan a un tono de anochecer; el paisaje se ve nítido. */
+.backdrop img { filter: brightness(.8) contrast(1.06) saturate(.88); }
 .dusk { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(24, 34, 84, .6), rgba(46, 40, 86, .42)); mix-blend-mode: multiply; }
 .backdrop img[hidden] + .dusk { display: none; }
 @keyframes drift { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.08) translate(-1.4%, -1%); } }
@@ -35,20 +33,21 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--flame); outline
   background: radial-gradient(ellipse 30% 50% at 22% 50%, rgba(220, 225, 240, .09), transparent 70%), radial-gradient(ellipse 34% 46% at 66% 56%, rgba(220, 225, 240, .07), transparent 70%);
   animation: mist 70s linear infinite alternate; }
 @keyframes mist { from { transform: translateX(-7%); } to { transform: translateX(7%); } }
-/* Primer plano: un murete de piedra real (imagen fija sacada del mismo clip que el fuego) de lado a lado,
-   y el fuego encima. Como la piedra y las llamas vienen de la misma toma, la luz ya coincide. */
-:root { --wall: 25%; }
-.base { position: absolute; left: 0; right: 0; bottom: 0; height: var(--wall); background: #0a0a0d center top / cover no-repeat;
-  filter: brightness(calc(.5 + .6 * var(--lvl))); box-shadow: 0 -1px 0 rgba(0, 0, 0, .6); }
-.base::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 30%, rgba(4, 4, 6, .78)); }
-/* Sin transform ni filter en .pit: crearían un grupo aislado y el modo "screen" dejaría de mezclarse con el paisaje. */
-.pit { position: absolute; left: 0; right: 0; margin: 0 auto; bottom: var(--wall); width: min(620px, 96vw, 78vh); aspect-ratio: 800 / 520; pointer-events: none; }
-#fireVideo, #fire { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* El modo "screen" vuelve transparente lo oscuro del clip y deja llamas y leña encendida. */
+/* Primer plano: suelo en penumbra, sin borde, con el reflejo del fuego. */
+.ground { position: absolute; left: 0; right: 0; bottom: 0; height: 34%; pointer-events: none;
+  background:
+    radial-gradient(ellipse 34% 40% at 50% 46%, rgba(255, 140, 60, calc(.22 * var(--lvl))), transparent 72%),
+    linear-gradient(to top, var(--dark) 26%, rgba(6, 6, 7, .93) 46%, rgba(6, 6, 7, .6) 70%, transparent); }
+/* La hoguera: la leña (imagen fija recortada del clip, opaca) y encima las llamas del vídeo.
+   Sin transform ni filter en .pit: crearían un grupo aislado y el modo "screen" dejaría de mezclarse con el paisaje. */
+.pit { position: absolute; left: 0; right: 0; margin: 0 auto; bottom: calc(var(--bar) + 7vh); width: min(600px, 96vw, 76vh); aspect-ratio: 800 / 514; pointer-events: none; }
+.logs, #fireVideo, #fire { position: absolute; inset: 0; width: 100%; height: 100%; }
+.logs { filter: brightness(calc(.35 + .65 * var(--lvl))); }
+/* El modo "screen" vuelve transparente lo oscuro del clip y deja solo las llamas. */
 #fireVideo { mix-blend-mode: screen; opacity: 0; }
-/* La luz del fuego sobre la piedra y la parte baja del paisaje; parpadea. */
-.glow { position: absolute; left: 50%; bottom: calc(var(--wall) - 30vmin); width: 150vmin; height: 90vmin; transform: translateX(-50%); opacity: 0; pointer-events: none; mix-blend-mode: screen;
-  background: radial-gradient(ellipse at center, rgba(255, 140, 60, .3), rgba(255, 130, 55, .11) 32%, rgba(255, 120, 50, .04) 52%, transparent 68%); }
+/* La luz del fuego sobre el suelo y la parte baja del paisaje; parpadea. */
+.glow { position: absolute; left: 50%; bottom: calc(var(--bar) - 22vmin); width: 150vmin; height: 90vmin; transform: translateX(-50%); opacity: 0; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(ellipse at center, rgba(255, 140, 60, .26), rgba(255, 130, 55, .1) 32%, rgba(255, 120, 50, .04) 52%, transparent 68%); }
 .vignette { position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(to bottom, rgba(4, 5, 8, .5), transparent 20%), radial-gradient(ellipse 100% 95% at 50% 55%, transparent 55%, rgba(3, 3, 4, .7) 100%); }
 body.unlit .backdrop { filter: brightness(.62) saturate(.8); }
