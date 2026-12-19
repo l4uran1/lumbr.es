@@ -76,22 +76,37 @@ body.lit .hearth { opacity: 0; pointer-events: none; }
 .done p { margin: 0 0 16px; color: var(--ash); }
 body.embers .done { opacity: 1; pointer-events: auto; }
 
-/* Controles */
-.bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px 14px; background: linear-gradient(to top, rgba(6, 8, 13, .92), transparent); }
-.btn { display: inline-flex; align-items: center; gap: 7px; padding: 7px 13px; border-radius: 99px; border: 1px solid var(--line); background: var(--smoke); font-size: 14px; white-space: nowrap; }
+/* Controles: iconos, con el nombre en el título y en aria-label. */
+.bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 9px 16px 11px; background: linear-gradient(to top, rgba(6, 8, 13, .92), transparent); transition: opacity .6s ease; }
+.btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--smoke); transition: opacity .6s ease, border-color .2s; }
 .btn:hover { border-color: var(--ash); }
-.btn[aria-pressed="false"] { color: var(--ash); text-decoration: line-through; }
+.btn svg { display: block; }
+.btn .off, .btn[aria-pressed="false"] .on { display: none; }
+.btn[aria-pressed="false"] .off { display: block; }
+.btn[aria-pressed="false"] { color: var(--ash); }
 .btn.fav[aria-pressed="true"] { color: var(--ember); border-color: var(--ember); }
-.btn.fav[aria-pressed="false"] { text-decoration: none; }
+.btn.fav[aria-pressed="true"] svg { fill: currentColor; }
 .btn.log { border-color: var(--ember); color: var(--flame); }
-.clock { font-variant-numeric: tabular-nums; min-width: 58px; text-align: center; color: var(--flame); font-weight: 500; }
+#full .exit { display: none; }
+.clock { font-variant-numeric: tabular-nums; min-width: 58px; text-align: center; color: var(--flame); font-weight: 500; transition: opacity .6s ease; }
 .note { position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%); padding: 8px 14px; border-radius: 10px; background: var(--smoke); border: 1px solid var(--line); font-size: 13px; max-width: min(92vw, 440px); text-align: center; opacity: 0; transition: opacity .4s; pointer-events: none; }
 .note.show { opacity: 1; }
 
+/* Pantalla completa: solo el fuego y el paisaje. Título y lugar se atenúan; de los controles quedan
+   el contador y el icono para salir, discretos hasta que se pasa el ratón o se toca. */
+.top { transition: opacity .8s ease; }
+body.fs .top { opacity: .32; pointer-events: none; }
+body.fs .bar { background: none; }
+body.fs .bar .btn:not(#full) { display: none; }
+body.fs .clock, body.fs #full { opacity: .38; }
+body.fs #full { border-color: transparent; background: none; }
+body.fs #full .enter { display: none; }
+body.fs #full .exit { display: block; }
+body.fs .bar:hover .clock, body.fs .bar:hover #full, body.fs #full:focus-visible { opacity: .95; }
+
 @media (max-width: 520px) {
-  .bar { gap: 6px; padding: 8px 10px 12px; }
-  .btn { padding: 6px 10px; font-size: 13px; }
-  :root { --bar: 104px; }
+  .bar { gap: 6px; padding: 8px 10px 10px; }
+  .btn { width: 38px; height: 38px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

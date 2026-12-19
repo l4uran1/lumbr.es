@@ -62,6 +62,7 @@
     } else tag.textContent = 'Ilustración provisional';
     tag.hidden = false;
   }
+  function setFav(on) { var b = $('fav'), t = on ? 'Quitar de guardados' : 'Guardar este paisaje'; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', t); b.title = t; }
   function byId(id) { for (var i = 0; i < SCENES.length; i++) if (SCENES[i].id === id) return SCENES[i]; return null; }
   function byPath() { return byId(location.pathname.replace(/^\/|\/$/g, '')); }
   function randomScene() { var pool = SCENES.filter(function (s) { return s !== cur; }); return pool[Math.floor(Math.random() * pool.length)]; }
@@ -73,7 +74,7 @@
     else { photo.hidden = true; photo.removeAttribute('src'); setTag(null); }
     $('placeName').textContent = s.name; $('placeRegion').textContent = s.region;
     document.title = 'Lumbre en ' + s.name + ' (' + s.region + ') · Lumbr.es';
-    var on = favs.indexOf(s.id) > -1; $('fav').setAttribute('aria-pressed', on); $('favTxt').textContent = on ? 'Guardado' : 'Guardar';
+    setFav(favs.indexOf(s.id) > -1);
     var url = '/' + s.id + '/';
     try { if (mode === 'push') history.pushState(null, '', url); else if (mode === 'replace') history.replaceState(null, '', url); } catch (e) {}
   }
@@ -84,11 +85,12 @@
   $('fav').onclick = function () {
     var i = favs.indexOf(cur.id); if (i > -1) favs.splice(i, 1); else favs.push(cur.id);
     try { localStorage.setItem('lumbres.favs', JSON.stringify(favs)); } catch (e) {}
-    var on = i < 0; this.setAttribute('aria-pressed', on); $('favTxt').textContent = on ? 'Guardado' : 'Guardar';
+    var on = i < 0; setFav(on);
     say(on ? 'Guardado en este navegador. Este paisaje tiene su propia dirección para volver.' : 'Quitado de favoritos.');
   };
 
   /* ---------- Estado de la lumbre ---------- */
+  function setState(c) { var b = document.body.classList; b.remove('lit', 'unlit', 'embers'); c.split(' ').forEach(function (x) { b.add(x); }); }
   var st = { lit: false, embers: false, total: 15 * 60, left: 15 * 60, level: 0, boost: 0 };
   var noteT;
   function say(t) { var n = $('note'); n.textContent = t; n.classList.add('show'); clearTimeout(noteT); noteT = setTimeout(function () { n.classList.remove('show'); }, 3600); }
@@ -99,12 +101,12 @@
     st.total = (+b.dataset.min) * 60; st.left = st.total; $('clock').textContent = fmt(st.left);
   };
   function ignite() {
-    st.lit = true; st.embers = false; st.left = st.total; document.body.className = 'lit'; audioStart();
+    st.lit = true; st.embers = false; st.left = st.total; setState('lit'); audioStart();
     if (fireVideo) { try { fireVideo.play().catch(function () {}); } catch (e) {} }
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function () {}); } catch (e) {}
   }
   $('light').onclick = ignite;
-  $('again').onclick = function () { st.lit = false; st.embers = false; document.body.className = 'unlit'; st.left = st.total; $('clock').textContent = fmt(st.left); };
+  $('again').onclick = function () { st.lit = false; st.embers = false; setState('unlit'); st.left = st.total; $('clock').textContent = fmt(st.left); };
   $('log').onclick = function () {
     if (!st.lit || st.embers) { say('Primero enciende la lumbre.'); return; }
     st.boost = 1; if (st.total) { st.left += 300; st.total = Math.max(st.total, st.left); }
@@ -112,10 +114,18 @@
     if (CFG.tipUrl) { say('Un leño más: 5 minutos extra. Gracias por avivar Lumbr.es.'); try { window.open(CFG.tipUrl, '_blank', 'noopener'); } catch (e) {} }
     else say('Un leño más: 5 minutos extra.');
   };
+  // Pantalla completa: la clase "fs" esconde los controles. Si el navegador no deja usar la pantalla completa
+  // real (por ejemplo, Safari en iPhone), se queda igualmente en este modo limpio dentro de la ventana.
+  function setFs(on) { document.body.classList.toggle('fs', on); var b = $('full'), t = on ? 'Salir de pantalla completa' : 'Pantalla completa'; b.setAttribute('aria-label', t); b.title = t; }
   $('full').onclick = function () {
-    var no = function () { say('Tu navegador no permite pantalla completa aquí.'); };
-    try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(no); } catch (e) { no(); }
+    var on = !document.body.classList.contains('fs'); setFs(on);
+    try {
+      if (on) { var r = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (r && r.catch) r.catch(function () {}); }
+      else if (document.fullscreenElement) document.exitFullscreen();
+    } catch (e) {}
   };
+  document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement) setFs(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('fs')) setFs(false); });
 
   /* ---------- Fuego ---------- */
   // Con site.config.json -> fireVideo (un nombre o una lista, se elige uno al azar) se usa el vídeo real;
@@ -175,7 +185,7 @@
       if (st.total) {
         st.left -= dt; var tail = Math.max(20, st.total * .25);
         if (st.left < tail) target = .12 + .88 * Math.max(0, st.left / tail);
-        if (st.left <= 0) { st.embers = true; document.body.className = 'lit embers'; audioEnd(); }
+        if (st.left <= 0) { st.embers = true; setState('lit embers'); audioEnd(); }
         $('clock').textContent = fmt(st.left);
       } else $('clock').textContent = 'Sin fin';
     }
