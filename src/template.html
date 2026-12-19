@@ -19,20 +19,19 @@
 <body class="unlit">
 
 <div class="stage">
-  <!-- Una lumbre al aire libre: el paisaje a pantalla completa, algo desenfocado, y la hoguera real delante, sobre el suelo. -->
+  <!-- Una lumbre al aire libre: el paisaje a pantalla completa, algo desenfocado, y delante un murete de piedra real con el fuego encima. -->
   <div class="backdrop">
     <canvas id="scene" width="1600" height="900" aria-hidden="true"></canvas>
     <img id="photo" alt="" hidden>
     <div class="dusk"></div>
   </div>
   <div class="mist"></div>
-  <div class="ground"></div>
-  <div class="glow" id="glow"></div>
+  <div class="base" id="fireBase"></div>
   <div class="pit" id="pit">
-    <img class="logs" id="fireLogs" alt="" hidden>
     <video id="fireVideo" muted loop playsinline preload="auto" hidden></video>
     <canvas id="fire" aria-hidden="true"></canvas>
   </div>
+  <div class="glow" id="glow"></div>
   <div class="vignette"></div>
 </div>
 

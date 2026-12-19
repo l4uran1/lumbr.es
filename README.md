@@ -36,7 +36,7 @@ El sitio funciona sin ningún archivo: mientras falten, dibuja una ilustración 
 
 `focus` indica qué parte de la foto debe quedar visible cuando se recorta (horizontal y vertical, como `object-position` en CSS). Las fotos de día se oscurecen solas hacia un tono de anochecer. Para un paisaje nuevo, copia una entrada completa (incluido `fallback`) y cambia `id`, `name` y `region`.
 
-**Fuego.** Clips de fuego sobre fondo oscuro en `public/video/` y sus nombres en `site.config.json` → `fireVideo` (uno o una lista; se elige uno al azar). Se superponen con `mix-blend-mode: screen`, que vuelve transparente el negro. `fireLogs` es opcional: una imagen fija con los leños del clip, que se coloca detrás del vídeo en su misma caja. Para dejar un clip sin audio, ligero y en bucle sin corte:
+**Fuego.** Clips de fuego sobre fondo oscuro en `public/video/` y sus nombres en `site.config.json` → `fireVideo` (uno o una lista; se elige uno al azar). Se superponen con `mix-blend-mode: screen`, que vuelve transparente el negro. `fireBase` es opcional: una imagen fija de la base sobre la que arde el fuego (ahora, el murete de piedra del mismo clip), que ocupa el primer plano de lado a lado. Para dejar un clip sin audio, ligero y en bucle sin corte:
 
 ```bash
 bash scripts/preparar-video.sh ~/Downloads/clip-de-mixkit.mp4 fuego-chimenea.mp4

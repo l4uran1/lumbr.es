@@ -121,14 +121,14 @@
   // Con site.config.json -> fireVideo (un nombre o una lista, se elige uno al azar) se usa el vídeo real;
   // si no, un fuego de partículas en canvas.
   var fireVideo = null;
+  if (CFG.fireBase) $('fireBase').style.backgroundImage = "url('/video/" + CFG.fireBase + "')";
   var fv = CFG.fireVideo;
   if (fv && typeof fv !== 'string') fv = fv.length ? fv[Math.floor(Math.random() * fv.length)] : null;
   if (fv) {
     fireVideo = $('fireVideo');
     // Si el archivo no existe o no se puede reproducir, vuelve al fuego dibujado.
-    fireVideo.onerror = function () { this.hidden = true; fireVideo = null; $('fire').hidden = false; $('fireLogs').hidden = true; sizeFire(); };
+    fireVideo.onerror = function () { this.hidden = true; fireVideo = null; $('fire').hidden = false; sizeFire(); };
     fireVideo.src = '/video/' + fv; fireVideo.hidden = false; $('fire').hidden = true;
-    if (CFG.fireLogs) { var lg = $('fireLogs'); lg.onerror = function () { this.hidden = true; }; lg.src = '/video/' + CFG.fireLogs; lg.hidden = false; }
   }
   var fc = $('fire'), fx = fc.getContext('2d'), FW = 0, FH = 0, parts = [];
   function sizeFire() { var r = fc.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); FW = r.width; FH = r.height; fc.width = FW * d; fc.height = FH * d; fx.setTransform(d, 0, 0, d, 0, 0); }

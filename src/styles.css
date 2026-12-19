@@ -20,7 +20,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--flame); outline
 [hidden] { display: none !important; }
 
 /* Escena: una lumbre al aire libre. El paisaje ocupa toda la pantalla y va algo desenfocado, como el fondo de una
-   foto con el fuego en primer plano; delante, una hoguera real sobre el suelo. Una capa de luz cálida (.glow) parpadea sobre el suelo. */
+   foto con el fuego en primer plano; delante, un murete de piedra real con el fuego encima. Una capa de luz cálida (.glow) parpadea sobre la piedra. */
 :root { --lvl: 0; --bar: 60px; --dark: #060607; }
 .stage { position: fixed; inset: 0; overflow: hidden; background: var(--dark); }
 .backdrop { position: absolute; inset: -5%; animation: drift 46s ease-in-out infinite alternate; transition: filter 2.5s ease; }
@@ -35,22 +35,20 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--flame); outline
   background: radial-gradient(ellipse 30% 50% at 22% 50%, rgba(220, 225, 240, .09), transparent 70%), radial-gradient(ellipse 34% 46% at 66% 56%, rgba(220, 225, 240, .07), transparent 70%);
   animation: mist 70s linear infinite alternate; }
 @keyframes mist { from { transform: translateX(-7%); } to { transform: translateX(7%); } }
-/* El suelo en primer plano: oscuro, con el reflejo del fuego alrededor del brasero. */
-.ground { position: absolute; left: 0; right: 0; bottom: 0; height: 40%; pointer-events: none;
-  background:
-    radial-gradient(ellipse 38% 46% at 50% 74%, rgba(255, 140, 60, calc(.34 * var(--lvl))), transparent 72%),
-    radial-gradient(ellipse 85% 62% at 50% 100%, var(--dark) 58%, rgba(6, 6, 7, .85) 76%, transparent 100%),
-    linear-gradient(to top, var(--dark) 30%, rgba(6, 6, 7, .92) 52%, rgba(6, 6, 7, .55) 78%, transparent); }
-/* La luz del fuego: tiñe el suelo y la parte baja del paisaje, y parpadea. */
-.glow { position: absolute; left: 50%; top: 72%; width: 170vmin; height: 120vmin; transform: translate(-50%, -50%); opacity: 0; pointer-events: none; mix-blend-mode: screen;
-  background: radial-gradient(ellipse at center, rgba(255, 140, 60, .4), rgba(255, 130, 55, .15) 30%, rgba(255, 120, 50, .05) 52%, transparent 68%); }
-/* La hoguera: leña y brasas reales (imagen fija recortada del clip) y, encima, las llamas del vídeo.
-   Sin transform ni filter en .pit: crearían un grupo aislado y el modo "screen" dejaría de mezclarse con el paisaje. */
-.pit { position: absolute; left: 0; right: 0; margin: 0 auto; bottom: calc(var(--bar) - 6px); width: min(520px, 88vw, 66vh); aspect-ratio: 800 / 720; pointer-events: none; }
-.logs, #fireVideo, #fire { position: absolute; inset: 0; width: 100%; height: 100%; }
-.logs { filter: brightness(calc(.55 + .45 * var(--lvl))); }
-/* El modo "screen" vuelve transparente el negro del clip y deja solo llamas y brasas. */
+/* Primer plano: un murete de piedra real (imagen fija sacada del mismo clip que el fuego) de lado a lado,
+   y el fuego encima. Como la piedra y las llamas vienen de la misma toma, la luz ya coincide. */
+:root { --wall: 25%; }
+.base { position: absolute; left: 0; right: 0; bottom: 0; height: var(--wall); background: #0a0a0d center top / cover no-repeat;
+  filter: brightness(calc(.5 + .6 * var(--lvl))); box-shadow: 0 -1px 0 rgba(0, 0, 0, .6); }
+.base::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 30%, rgba(4, 4, 6, .78)); }
+/* Sin transform ni filter en .pit: crearían un grupo aislado y el modo "screen" dejaría de mezclarse con el paisaje. */
+.pit { position: absolute; left: 0; right: 0; margin: 0 auto; bottom: var(--wall); width: min(620px, 96vw, 78vh); aspect-ratio: 800 / 520; pointer-events: none; }
+#fireVideo, #fire { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* El modo "screen" vuelve transparente lo oscuro del clip y deja llamas y leña encendida. */
 #fireVideo { mix-blend-mode: screen; opacity: 0; }
+/* La luz del fuego sobre la piedra y la parte baja del paisaje; parpadea. */
+.glow { position: absolute; left: 50%; bottom: calc(var(--wall) - 30vmin); width: 150vmin; height: 90vmin; transform: translateX(-50%); opacity: 0; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(ellipse at center, rgba(255, 140, 60, .3), rgba(255, 130, 55, .11) 32%, rgba(255, 120, 50, .04) 52%, transparent 68%); }
 .vignette { position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(to bottom, rgba(4, 5, 8, .5), transparent 20%), radial-gradient(ellipse 100% 95% at 50% 55%, transparent 55%, rgba(3, 3, 4, .7) 100%); }
 body.unlit .backdrop { filter: brightness(.62) saturate(.8); }
