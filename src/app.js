@@ -164,6 +164,7 @@
     fx.globalCompositeOperation = 'source-over';
   }
   var last = performance.now(), acc = 0;
+  var flick = 1, flickTo = 1, flickT = 0;
   function frame(now) {
     var dt = Math.min(.05, (now - last) / 1000); last = now;
     // Nivel objetivo: pleno mientras arde, baja en el último cuarto y queda en brasas al final.
@@ -182,7 +183,10 @@
     if (fireVideo) { fireVideo.style.opacity = Math.min(1, st.level + (st.embers ? .08 : 0)).toFixed(3); }
     else drawCanvasFire(dt, now);
     document.documentElement.style.setProperty('--lvl', Math.min(1, st.level).toFixed(3));
-    $('glow').style.opacity = (st.level * (.8 + Math.random() * .12)).toFixed(3);
+    // Parpadeo suave: el objetivo cambia unas diez veces por segundo y la luz lo sigue con inercia.
+    flickT -= dt; if (flickT <= 0) { flickT = .06 + Math.random() * .1; flickTo = .78 + Math.random() * .22; }
+    flick += (flickTo - flick) * Math.min(1, dt * 9);
+    $('glow').style.opacity = (Math.min(1, st.level) * flick).toFixed(3);
     audioLevel(dt);
     requestAnimationFrame(frame);
   }

@@ -19,22 +19,30 @@
 <body class="unlit">
 
 <div class="stage">
-  <!-- El paisaje hace de ventanal; debajo, la boca de la chimenea. El resto queda a oscuras. -->
-  <div class="backdrop">
-    <canvas id="scene" width="1600" height="900" aria-hidden="true"></canvas>
-    <img id="photo" alt="" hidden>
-    <div class="dusk"></div>
+  <!-- Interior: pared, ventanal con el paisaje, chimenea de piedra y suelo. La luz del fuego lo une todo. -->
+  <div class="wall"></div>
+  <div class="window">
+    <div class="backdrop">
+      <canvas id="scene" width="1600" height="900" aria-hidden="true"></canvas>
+      <img id="photo" alt="" hidden>
+      <div class="dusk"></div>
+    </div>
+    <div class="mist"></div>
+    <div class="glass"></div>
+    <div class="mullions"></div>
   </div>
-  <div class="mist"></div>
-  <div class="glow" id="glow"></div>
-  <div class="room"></div>
+  <div class="sill"></div>
   <div class="chimney">
+    <div class="mantel"></div>
     <div class="firebox">
       <video id="fireVideo" muted loop playsinline preload="auto" hidden></video>
       <canvas id="fire" aria-hidden="true"></canvas>
     </div>
   </div>
+  <div class="floor"></div>
   <div class="hearthstone"></div>
+  <div class="glow" id="glow"></div>
+  <div class="vignette"></div>
 </div>
 
 <header class="top">
