@@ -15,6 +15,7 @@ createServer(async (req, res) => {
   try {
     const body = await readFile(join('dist', p));
     const type = types[extname(p)] || 'application/octet-stream';
+    res.setHeader('cache-control', 'no-store'); // en local, nunca servir una versión antigua desde la caché
     // Safari solo reproduce vídeo y audio si el servidor atiende peticiones por rangos.
     const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
     if (m && (m[1] || m[2])) {
