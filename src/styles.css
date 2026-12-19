@@ -45,8 +45,12 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--flame); outline
 .glow { position: absolute; left: 50%; top: 72%; width: 170vmin; height: 120vmin; transform: translate(-50%, -50%); opacity: 0; pointer-events: none; mix-blend-mode: screen;
   background: radial-gradient(ellipse at center, rgba(255, 140, 60, .4), rgba(255, 130, 55, .15) 30%, rgba(255, 120, 50, .05) 52%, transparent 68%); }
 /* Brasero: cuenco de hierro en silueta, con el borde y las brasas encendidos por el fuego. */
-.pit { position: absolute; left: 50%; bottom: calc(var(--bar) + 1.5vh); transform: translateX(-50%); width: min(400px, 76vw, 62vh); aspect-ratio: 420 / 480; pointer-events: none;
-  filter: drop-shadow(0 14px 16px rgba(0, 0, 0, .7)); }
+/* Sin transform ni filter en .pit: crearían un grupo aislado y el modo "screen" del vídeo dejaría de mezclarse con el paisaje. */
+.pit { position: absolute; left: 0; right: 0; margin: 0 auto; bottom: calc(var(--bar) + 1.5vh); width: min(400px, 76vw, 62vh); aspect-ratio: 420 / 480; pointer-events: none; }
+.bowl-front { filter: drop-shadow(0 14px 16px rgba(0, 0, 0, .7)); }
+/* Troncos en silueta detrás del vídeo: en el clip son negros y con "screen" quedarían transparentes. */
+.logs { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+.pit.has-video .logs { display: block; }
 .bowl { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; display: block; }
 .bowl .ember { opacity: calc(.12 + .88 * var(--lvl)); }
 .bowl .rim { opacity: calc(.9 * var(--lvl)); }

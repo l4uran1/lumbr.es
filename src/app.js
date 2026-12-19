@@ -126,8 +126,8 @@
   if (fv) {
     fireVideo = $('fireVideo');
     // Si el archivo no existe o no se puede reproducir, vuelve al fuego dibujado.
-    fireVideo.onerror = function () { this.hidden = true; fireVideo = null; $('fire').hidden = false; sizeFire(); };
-    fireVideo.src = '/video/' + fv; fireVideo.hidden = false; $('fire').hidden = true;
+    fireVideo.onerror = function () { this.hidden = true; fireVideo = null; $('fire').hidden = false; $('pit').classList.remove('has-video'); sizeFire(); };
+    fireVideo.src = '/video/' + fv; fireVideo.hidden = false; $('fire').hidden = true; $('pit').classList.add('has-video');
   }
   var fc = $('fire'), fx = fc.getContext('2d'), FW = 0, FH = 0, parts = [];
   function sizeFire() { var r = fc.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); FW = r.width; FH = r.height; fc.width = FW * d; fc.height = FH * d; fx.setTransform(d, 0, 0, d, 0, 0); }

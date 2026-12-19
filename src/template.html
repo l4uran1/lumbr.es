@@ -28,11 +28,16 @@
   <div class="mist"></div>
   <div class="ground"></div>
   <div class="glow" id="glow"></div>
-  <div class="pit">
+  <div class="pit" id="pit">
     <svg class="bowl bowl-back" viewBox="0 0 420 170" aria-hidden="true">
       <defs><radialGradient id="emberGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ff9a45"/><stop offset=".6" stop-color="#a8360f"/><stop offset="1" stop-color="#1a0c07"/></radialGradient></defs>
       <ellipse cx="210" cy="30" rx="200" ry="22" fill="#090706"/>
       <ellipse class="ember" cx="210" cy="31" rx="150" ry="15" fill="url(#emberGlow)"/>
+    </svg>
+    <svg class="logs" viewBox="0 0 420 480" aria-hidden="true">
+      <ellipse cx="222" cy="268" rx="132" ry="21" fill="#0a0706" transform="rotate(8 222 268)"/>
+      <ellipse cx="200" cy="296" rx="158" ry="25" fill="#0b0807" transform="rotate(-5 200 296)"/>
+      <ellipse cx="228" cy="322" rx="140" ry="20" fill="#090605" transform="rotate(3 228 322)"/>
     </svg>
     <div class="flames">
       <video id="fireVideo" muted loop playsinline preload="auto" hidden></video>
