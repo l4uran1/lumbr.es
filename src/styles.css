@@ -19,80 +19,45 @@ a { color: inherit; }
 button:focus-visible, a:focus-visible { outline: 2px solid var(--flame); outline-offset: 2px; }
 [hidden] { display: none !important; }
 
-/* Escena: estás dentro de una casa. Pared en penumbra, un ventanal con el paisaje, la chimenea de piedra debajo
-   y el suelo de madera. Una sola capa de luz cálida (.glow) parpadea sobre todo y es lo que lo integra. */
-:root { --lvl: 0; --bar: 60px; --dark: #07080b; --wood: #1d140d; --stone: #2a211b; --split: 55%; }
-.stage { position: fixed; inset: 0; overflow: hidden; background: #0b0908; }
-.wall { position: absolute; inset: 0;
-  background:
-    radial-gradient(ellipse 60% 55% at 50% 84%, rgba(255, 140, 60, calc(.2 * var(--lvl))), transparent 70%),
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, .012) 0 1px, transparent 1px 7px),
-    linear-gradient(#14100d, #0c0a08); }
-
-/* Ventanal */
-.window { position: absolute; left: 5vw; right: 5vw; top: 3.5vh; bottom: calc(100% - var(--split)); overflow: hidden; border: 12px solid var(--wood); border-radius: 3px;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, .8), 0 0 0 2px rgba(255, 170, 100, calc(.1 * var(--lvl))), 0 18px 40px rgba(0, 0, 0, .6), inset 0 0 60px rgba(0, 0, 0, .55); background: var(--dark); }
+/* Escena: una lumbre al aire libre. El paisaje ocupa toda la pantalla y va algo desenfocado, como el fondo de una
+   foto con el fuego en primer plano; delante, el brasero en silueta. Una capa de luz cálida (.glow) parpadea sobre el suelo. */
+:root { --lvl: 0; --bar: 60px; --dark: #060607; }
+.stage { position: fixed; inset: 0; overflow: hidden; background: var(--dark); }
 .backdrop { position: absolute; inset: -5%; animation: drift 46s ease-in-out infinite alternate; transition: filter 2.5s ease; }
 .backdrop canvas, .backdrop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-/* Las fotos de día se llevan a un tono de anochecer: algo más oscuras y con un velo azulado. */
-.backdrop img { filter: brightness(.72) contrast(1.06) saturate(.82); }
-.dusk { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(24, 34, 84, .62), rgba(40, 40, 90, .42)); mix-blend-mode: multiply; }
+.backdrop canvas { filter: blur(2px); }
+/* Las fotos de día se llevan a un tono de anochecer, y el desenfoque las manda al fondo. */
+.backdrop img { filter: blur(3px) brightness(.74) contrast(1.06) saturate(.84); }
+.dusk { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(24, 34, 84, .6), rgba(46, 40, 86, .42)); mix-blend-mode: multiply; }
 .backdrop img[hidden] + .dusk { display: none; }
 @keyframes drift { from { transform: scale(1) translate(0, 0); } to { transform: scale(1.08) translate(-1.4%, -1%); } }
-.mist { position: absolute; left: -30%; right: -30%; top: 34%; height: 40%; pointer-events: none;
-  background: radial-gradient(ellipse 30% 50% at 22% 50%, rgba(220, 225, 240, .1), transparent 70%), radial-gradient(ellipse 34% 46% at 66% 56%, rgba(220, 225, 240, .08), transparent 70%);
+.mist { position: absolute; left: -30%; right: -30%; top: 36%; height: 30%; pointer-events: none;
+  background: radial-gradient(ellipse 30% 50% at 22% 50%, rgba(220, 225, 240, .09), transparent 70%), radial-gradient(ellipse 34% 46% at 66% 56%, rgba(220, 225, 240, .07), transparent 70%);
   animation: mist 70s linear infinite alternate; }
 @keyframes mist { from { transform: translateX(-7%); } to { transform: translateX(7%); } }
-/* El cristal: oscurece los bordes y devuelve un reflejo tenue del fuego en la parte baja. */
-.glass { position: absolute; inset: 0; pointer-events: none;
+/* El suelo en primer plano: oscuro, con el reflejo del fuego alrededor del brasero. */
+.ground { position: absolute; left: 0; right: 0; bottom: 0; height: 40%; pointer-events: none;
   background:
-    radial-gradient(ellipse 46% 40% at 50% 108%, rgba(255, 150, 70, calc(.2 * var(--lvl))), transparent 70%),
-    linear-gradient(to bottom, rgba(6, 8, 13, .45), transparent 22%, transparent 70%, rgba(6, 8, 13, .4)); }
-/* Parteluces: dos montantes verticales y un travesaño. */
-.mullions { position: absolute; inset: 0; pointer-events: none;
-  background:
-    linear-gradient(var(--wood), var(--wood)) 33.33% 0 / 10px 100% no-repeat,
-    linear-gradient(var(--wood), var(--wood)) 66.66% 0 / 10px 100% no-repeat,
-    linear-gradient(var(--wood), var(--wood)) 0 24% / 100% 8px no-repeat;
-  filter: drop-shadow(0 0 3px rgba(0, 0, 0, .7)); }
-.sill { position: absolute; left: calc(5vw - 16px); right: calc(5vw - 16px); top: var(--split); height: 14px; border-radius: 2px;
-  background: linear-gradient(#34241a, #17100b);
-  box-shadow: 0 1px 0 rgba(255, 180, 110, calc(.18 * var(--lvl))) inset, 0 10px 18px rgba(0, 0, 0, .6); }
-
-/* Chimenea de piedra con repisa de madera, justo bajo el alféizar. */
-.chimney { position: absolute; left: 50%; top: calc(var(--split) + 34px); bottom: var(--bar); transform: translateX(-50%); width: min(560px, 92vw); padding: 34px 44px 0; pointer-events: none;
-  border-radius: 4px 4px 0 0;
-  background:
-    radial-gradient(ellipse 75% 95% at 50% 100%, rgba(255, 150, 70, calc(.42 * var(--lvl))), transparent 75%),
-    linear-gradient(rgba(0, 0, 0, .55) 2px, transparent 2px) 0 0 / 100% 32px,
-    linear-gradient(90deg, rgba(0, 0, 0, .5) 2px, transparent 2px) 0 0 / 84px 64px,
-    linear-gradient(90deg, rgba(0, 0, 0, .5) 2px, transparent 2px) 42px 32px / 84px 64px,
-    linear-gradient(var(--stone), #17120f);
-  box-shadow: 0 0 50px rgba(0, 0, 0, .75), inset 0 0 40px rgba(0, 0, 0, .5); }
-.mantel { position: absolute; left: -26px; right: -26px; top: -14px; height: 18px; border-radius: 2px;
-  background: linear-gradient(#3a281c, #1a110b);
-  box-shadow: 0 8px 14px rgba(0, 0, 0, .65), 0 -1px 0 rgba(255, 180, 110, calc(.12 * var(--lvl))), 0 1px 0 rgba(255, 170, 100, calc(.35 * var(--lvl))) inset; }
-.firebox { position: relative; height: 100%; overflow: hidden; border-radius: 50% 50% 0 0 / 46% 46% 0 0;
-  background: radial-gradient(ellipse 80% 70% at 50% 100%, rgba(120, 44, 14, calc(.25 + .55 * var(--lvl))), #0d0806 60%, #030303 100%);
-  box-shadow: inset 0 0 46px 12px #000, 0 0 0 3px rgba(0, 0, 0, .75), 0 0 0 5px rgba(255, 150, 70, calc(.14 * var(--lvl))), 0 0 30px rgba(255, 140, 60, calc(.35 * var(--lvl))); }
+    radial-gradient(ellipse 38% 46% at 50% 74%, rgba(255, 140, 60, calc(.34 * var(--lvl))), transparent 72%),
+    radial-gradient(ellipse 85% 62% at 50% 100%, var(--dark) 58%, rgba(6, 6, 7, .85) 76%, transparent 100%),
+    linear-gradient(to top, var(--dark) 30%, rgba(6, 6, 7, .92) 52%, rgba(6, 6, 7, .55) 78%, transparent); }
+/* La luz del fuego: tiñe el suelo y la parte baja del paisaje, y parpadea. */
+.glow { position: absolute; left: 50%; top: 72%; width: 170vmin; height: 120vmin; transform: translate(-50%, -50%); opacity: 0; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(ellipse at center, rgba(255, 140, 60, .4), rgba(255, 130, 55, .15) 30%, rgba(255, 120, 50, .05) 52%, transparent 68%); }
+/* Brasero: cuenco de hierro en silueta, con el borde y las brasas encendidos por el fuego. */
+.pit { position: absolute; left: 50%; bottom: calc(var(--bar) + 1.5vh); transform: translateX(-50%); width: min(400px, 76vw, 62vh); aspect-ratio: 420 / 480; pointer-events: none;
+  filter: drop-shadow(0 14px 16px rgba(0, 0, 0, .7)); }
+.bowl { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; display: block; }
+.bowl .ember { opacity: calc(.12 + .88 * var(--lvl)); }
+.bowl .rim { opacity: calc(.9 * var(--lvl)); }
+.bowl .belly { opacity: calc(.28 * var(--lvl)); }
+.flames { position: absolute; left: 0; right: 0; top: 0; bottom: 23.3%; }
 #fire { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* Vídeo de fuego real: el modo "screen" vuelve transparente lo negro del clip. */
-#fireVideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center 60%; mix-blend-mode: screen; opacity: 0; }
-
-/* Suelo de madera con el reflejo del fuego y losa del hogar. */
-.floor { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--bar) + 6px);
-  background:
-    radial-gradient(ellipse 42% 160% at 50% 0, rgba(255, 140, 60, calc(.38 * var(--lvl))), transparent 70%),
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, .5) 0 2px, transparent 2px 140px),
-    linear-gradient(#1c130d, #0b0806); }
-.hearthstone { position: absolute; left: 50%; bottom: calc(var(--bar) - 8px); transform: translateX(-50%); width: min(700px, 100vw); height: 14px; pointer-events: none; border-radius: 2px;
-  background: linear-gradient(#3a2f27, #17120f);
-  box-shadow: 0 -1px 0 rgba(255, 170, 100, calc(.35 * var(--lvl))), 0 6px 14px rgba(0, 0, 0, .6); }
-/* La luz del fuego: una sola capa que tiñe pared, alféizar, piedra y suelo, y parpadea. */
-.glow { position: absolute; left: 50%; top: 80%; width: 190vmin; height: 130vmin; transform: translate(-50%, -50%); opacity: 0; pointer-events: none; mix-blend-mode: screen;
-  background: radial-gradient(ellipse at center, rgba(255, 140, 60, .42), rgba(255, 130, 55, .16) 30%, rgba(255, 120, 50, .05) 52%, transparent 68%); }
-.vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 95% 90% at 50% 62%, transparent 50%, rgba(3, 3, 4, .78) 100%); }
-body.unlit .backdrop { filter: brightness(.6) saturate(.8); }
+/* Vídeo de llamas sobre fondo negro: el modo "screen" vuelve transparente el negro. */
+#fireVideo { position: absolute; left: -10%; bottom: 0; width: 120%; height: 115%; object-fit: contain; object-position: center bottom; mix-blend-mode: screen; opacity: 0; }
+.vignette { position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(to bottom, rgba(4, 5, 8, .5), transparent 20%), radial-gradient(ellipse 100% 95% at 50% 55%, transparent 55%, rgba(3, 3, 4, .7) 100%); }
+body.unlit .backdrop { filter: brightness(.62) saturate(.8); }
 
 /* Cabecera */
 .top { position: fixed; left: 0; right: 0; top: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 18px 20px; }
@@ -104,7 +69,7 @@ body.unlit .backdrop { filter: brightness(.6) saturate(.8); }
 .tag { display: inline-block; margin-top: 8px; padding: 3px 9px; border: 1px solid var(--line); border-radius: 99px; font-size: 12px; color: var(--ash); background: var(--smoke); }
 
 /* Encendido y final */
-.hearth { position: fixed; inset: 0 0 43% 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center; transition: opacity .9s ease; }
+.hearth { position: fixed; inset: 0 0 40% 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center; transition: opacity .9s ease; }
 .hearth h2 { font-family: var(--display); font-weight: 400; font-size: clamp(34px, 6.5vw, 64px); line-height: 1.02; margin: 0; max-width: 14ch; text-wrap: balance; }
 .hearth p { margin: 0; color: var(--ash); max-width: 40ch; }
 .times { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
@@ -133,16 +98,7 @@ body.embers .done { opacity: 1; pointer-events: auto; }
 @media (max-width: 520px) {
   .bar { gap: 6px; padding: 8px 10px 12px; }
   .btn { padding: 6px 10px; font-size: 13px; }
-  :root { --bar: 104px; --split: 50%; }
-  .window { left: 4vw; right: 4vw; border-width: 9px; }
-  .sill { left: calc(4vw - 10px); right: calc(4vw - 10px); }
-  .chimney { padding: 24px 26px 0; }
-  .mantel { left: -12px; right: -12px; }
-  .mullions { background: linear-gradient(var(--wood), var(--wood)) 50% 0 / 8px 100% no-repeat, linear-gradient(var(--wood), var(--wood)) 0 24% / 100% 7px no-repeat; }
-}
-/* En pantallas bajas la chimenea gana sitio al ventanal. */
-@media (max-height: 720px) and (min-width: 521px) {
-  :root { --split: 49%; }
+  :root { --bar: 104px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
