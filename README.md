@@ -30,11 +30,11 @@ El sitio funciona sin ningún archivo: mientras falten, dibuja una ilustración 
 ```json
 { "id": "valle-de-aran", "name": "Valle de Arán", "region": "Lleida",
   "images": [
-    { "file": "valle-de-aran-1.jpg", "credit": { "name": "Autor / Unsplash", "url": "https://unsplash.com/photos/..." } }
+    { "file": "valle-de-aran-1.jpg", "focus": "50% 30%", "credit": { "name": "Autor / Unsplash", "url": "https://unsplash.com/photos/..." } }
   ] }
 ```
 
-Las fotos ya elegidas se bajan con `bash scripts/descargar-fotos.sh`. Para un paisaje nuevo, copia una entrada completa (incluido `fallback`) y cambia `id`, `name` y `region`.
+`focus` indica qué parte de la foto debe quedar visible cuando se recorta (horizontal y vertical, como `object-position` en CSS). Las fotos de día se oscurecen solas hacia un tono de anochecer. Para un paisaje nuevo, copia una entrada completa (incluido `fallback`) y cambia `id`, `name` y `region`.
 
 **Fuego.** Clips de fuego sobre fondo oscuro en `public/video/` y sus nombres en `site.config.json` → `fireVideo` (uno o una lista; se elige uno al azar). Se superponen con `mix-blend-mode: screen`, que vuelve transparente el negro. Para dejarlos sin audio, ligeros y en bucle sin corte:
 

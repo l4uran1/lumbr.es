@@ -69,7 +69,7 @@
     cur = s;
     drawFallback(s.fallback);
     var img = s.images && s.images.length ? s.images[Math.floor(Math.random() * s.images.length)] : null;
-    if (img) { photo.hidden = false; photo.alt = s.name + ', ' + s.region; photo.src = '/img/' + img.file; setTag(img.credit); }
+    if (img) { photo.hidden = false; photo.alt = s.name + ', ' + s.region; photo.style.objectPosition = img.focus || '50% 50%'; photo.src = '/img/' + img.file; setTag(img.credit); }
     else { photo.hidden = true; photo.removeAttribute('src'); setTag(null); }
     $('placeName').textContent = s.name; $('placeRegion').textContent = s.region;
     document.title = 'Lumbre en ' + s.name + ' (' + s.region + ') · Lumbr.es';
@@ -179,7 +179,7 @@
     }
     st.boost = Math.max(0, st.boost - dt * .5); target = Math.min(1.25, target + st.boost * .3);
     st.level += (target - st.level) * Math.min(1, dt * 1.2);
-    if (fireVideo) { fireVideo.style.opacity = Math.min(1, st.level + (st.embers ? .08 : 0)).toFixed(3); fireVideo.style.transform = 'scale(' + (.75 + Math.min(1.1, st.level) * .25).toFixed(3) + ')'; }
+    if (fireVideo) { fireVideo.style.opacity = Math.min(1, st.level + (st.embers ? .08 : 0)).toFixed(3); }
     else drawCanvasFire(dt, now);
     document.documentElement.style.setProperty('--lvl', Math.min(1, st.level).toFixed(3));
     $('glow').style.opacity = (st.level * (.8 + Math.random() * .12)).toFixed(3);

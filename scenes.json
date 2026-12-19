@@ -1,38 +1,27 @@
 [
   { "id": "valle-de-aran", "name": "Valle de Arán", "region": "Lleida",
     "images": [
-      {"file": "valle-de-aran-1.jpg", "credit": {"name": "Fernando Puente / Unsplash", "url": "https://unsplash.com/photos/GbiF3bEqCpo"}},
-      {"file": "valle-de-aran-2.jpg", "credit": {"name": "Martí Alonso / Unsplash", "url": "https://unsplash.com/photos/-9xnpit2CgQ"}}
+      {"file": "valle-de-aran-1.jpg", "focus": "50% 30%", "credit": {"name": "Fernando Puente / Unsplash", "url": "https://unsplash.com/photos/GbiF3bEqCpo"}}
     ],
     "fallback": {"seed": 11, "sky": ["#070b1f", "#1f2a55", "#b8604a"], "ridges": ["#2c3760", "#1a2242", "#0d1226"], "peak": 1.6, "stars": 1, "trees": 1} },
   { "id": "picos-de-europa", "name": "Picos de Europa", "region": "Asturias",
     "images": [
-      {"file": "picos-de-europa-1.jpg", "credit": {"name": "Quick PS / Unsplash", "url": "https://unsplash.com/photos/HWdvT20lGFk"}},
-      {"file": "picos-de-europa-2.jpg", "credit": {"name": "Kaja Kadlecova / Unsplash", "url": "https://unsplash.com/photos/ZJnRi-JZu4Y"}}
+      {"file": "picos-de-europa-1.jpg", "focus": "50% 38%", "credit": {"name": "Javier Rincón / Unsplash", "url": "https://unsplash.com/photos/lSwy-mj3h4M"}}
     ],
     "fallback": {"seed": 23, "sky": ["#0b1322", "#33485f", "#d19a6c"], "ridges": ["#51626f", "#2b3b47", "#131e25"], "peak": 2.1, "stars": 0.4} },
   { "id": "cabo-de-gata", "name": "Cabo de Gata", "region": "Almería",
     "images": [
-      {"file": "cabo-de-gata-1.jpg", "credit": {"name": "Mariano Ferrer / Unsplash", "url": "https://unsplash.com/photos/Q_kfMjowpeQ"}},
-      {"file": "cabo-de-gata-2.jpg", "credit": {"name": "Alin Corneliu / Unsplash", "url": "https://unsplash.com/photos/zfGN0wraklY"}}
+      {"file": "cabo-de-gata-1.jpg", "focus": "50% 48%", "credit": {"name": "Natalia Sedova / Unsplash"}}
     ],
     "fallback": {"seed": 37, "sky": ["#150f2a", "#63345a", "#f0a060"], "ridges": ["#4d3049", "#231829"], "peak": 0.7, "water": 0.58, "stars": 0.5} },
-  { "id": "sierra-de-gredos", "name": "Sierra de Gredos", "region": "Ávila",
-    "images": [
-      {"file": "sierra-de-gredos-1.jpg", "credit": {"name": "Juan Fernandez / Unsplash", "url": "https://unsplash.com/photos/pLr7uuBiErE"}},
-      {"file": "sierra-de-gredos-2.jpg", "credit": {"name": "Héctor J. Rivas / Unsplash", "url": "https://unsplash.com/photos/iZTbPnPJhNE"}}
-    ],
-    "fallback": {"seed": 52, "sky": ["#0c1020", "#3a3558", "#e08a55"], "ridges": ["#473f5c", "#2a2740", "#141322"], "peak": 1.3, "stars": 0.8} },
-  { "id": "selva-de-irati", "name": "Selva de Irati", "region": "Navarra",
-    "images": [
-      {"file": "selva-de-irati-1.jpg", "credit": {"name": "Jordi Vich Navarro / Unsplash", "url": "https://unsplash.com/photos/jVU-byHUaY8"}},
-      {"file": "selva-de-irati-2.jpg", "credit": {"name": "José Noguera / Unsplash", "url": "https://unsplash.com/photos/i1Cwjg8erJ8"}}
-    ],
-    "fallback": {"seed": 68, "sky": ["#07140f", "#1d3a30", "#c9a35c"], "ridges": ["#24443a", "#15291f", "#0a1610"], "peak": 0.8, "trees": 2, "stars": 0.3} },
   { "id": "ribeira-sacra", "name": "Ribeira Sacra", "region": "Ourense",
     "images": [
-      {"file": "ribeira-sacra-1.jpg", "credit": {"name": "Andrea Balbona Pérez / Unsplash", "url": "https://unsplash.com/photos/spoAuX1s0Vw"}},
-      {"file": "ribeira-sacra-2.jpg", "credit": {"name": "Alejandro Piñero Amerio / Unsplash", "url": "https://unsplash.com/photos/zOb-vaMMgrQ"}}
+      {"file": "ribeira-sacra-1.jpg", "focus": "50% 42%", "credit": {"name": "Alejandro Piñero Amerio / Unsplash", "url": "https://unsplash.com/photos/zOb-vaMMgrQ"}}
     ],
-    "fallback": {"seed": 81, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 1.1, "water": 0.7, "stars": 0.7} }
+    "fallback": {"seed": 81, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 1.1, "water": 0.7, "stars": 0.7} },
+  { "id": "cabo-fisterra", "name": "Cabo Fisterra", "region": "A Coruña",
+    "images": [
+      {"file": "cabo-fisterra-1.jpg", "focus": "50% 55%", "credit": {"name": "Sergio Vilas / Unsplash"}}
+    ],
+    "fallback": {"seed": 94, "sky": ["#0b1226", "#3a4a72", "#e39a6a"], "ridges": ["#3a4663", "#161d30"], "peak": 0.9, "water": 0.56, "stars": 0.6} }
 ]
