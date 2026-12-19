@@ -20,7 +20,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--flame); outline
 [hidden] { display: none !important; }
 
 /* Escena: una lumbre al aire libre. El paisaje ocupa toda la pantalla y va algo desenfocado, como el fondo de una
-   foto con el fuego en primer plano; delante, el brasero en silueta. Una capa de luz cálida (.glow) parpadea sobre el suelo. */
+   foto con el fuego en primer plano; delante, una hoguera real sobre el suelo. Una capa de luz cálida (.glow) parpadea sobre el suelo. */
 :root { --lvl: 0; --bar: 60px; --dark: #060607; }
 .stage { position: fixed; inset: 0; overflow: hidden; background: var(--dark); }
 .backdrop { position: absolute; inset: -5%; animation: drift 46s ease-in-out infinite alternate; transition: filter 2.5s ease; }
@@ -44,20 +44,12 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--flame); outline
 /* La luz del fuego: tiñe el suelo y la parte baja del paisaje, y parpadea. */
 .glow { position: absolute; left: 50%; top: 72%; width: 170vmin; height: 120vmin; transform: translate(-50%, -50%); opacity: 0; pointer-events: none; mix-blend-mode: screen;
   background: radial-gradient(ellipse at center, rgba(255, 140, 60, .4), rgba(255, 130, 55, .15) 30%, rgba(255, 120, 50, .05) 52%, transparent 68%); }
-/* Brasero: cuenco de hierro en silueta, con el borde y las brasas encendidos por el fuego. */
-/* Sin transform ni filter en .pit: crearían un grupo aislado y el modo "screen" del vídeo dejaría de mezclarse con el paisaje. */
-.pit { position: absolute; left: 0; right: 0; margin: 0 auto; bottom: calc(var(--bar) + 1.5vh); width: min(400px, 76vw, 62vh); aspect-ratio: 420 / 480; pointer-events: none; }
-.bowl-front { filter: drop-shadow(0 14px 16px rgba(0, 0, 0, .7)); }
-/* Los leños reales del clip, recortados en una imagen fija detrás del vídeo: en el vídeo son negros
-   y con "screen" quedarían transparentes. Ocupa exactamente la misma caja que el vídeo. */
-.logs, #fireVideo { position: absolute; left: -10%; bottom: 0; width: 120%; height: 115%; object-fit: contain; object-position: center bottom; }
-.bowl { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; display: block; }
-.bowl .ember { opacity: calc(.12 + .88 * var(--lvl)); }
-.bowl .rim { opacity: calc(.9 * var(--lvl)); }
-.bowl .belly { opacity: calc(.28 * var(--lvl)); }
-.flames { position: absolute; left: 0; right: 0; top: 0; bottom: 23.3%; }
-#fire { position: absolute; inset: 0; width: 100%; height: 100%; }
-/* Vídeo de llamas sobre fondo negro: el modo "screen" vuelve transparente el negro. */
+/* La hoguera: leña y brasas reales (imagen fija recortada del clip) y, encima, las llamas del vídeo.
+   Sin transform ni filter en .pit: crearían un grupo aislado y el modo "screen" dejaría de mezclarse con el paisaje. */
+.pit { position: absolute; left: 0; right: 0; margin: 0 auto; bottom: calc(var(--bar) - 6px); width: min(520px, 88vw, 66vh); aspect-ratio: 800 / 720; pointer-events: none; }
+.logs, #fireVideo, #fire { position: absolute; inset: 0; width: 100%; height: 100%; }
+.logs { filter: brightness(calc(.55 + .45 * var(--lvl))); }
+/* El modo "screen" vuelve transparente el negro del clip y deja solo llamas y brasas. */
 #fireVideo { mix-blend-mode: screen; opacity: 0; }
 .vignette { position: absolute; inset: 0; pointer-events: none;
   background: linear-gradient(to bottom, rgba(4, 5, 8, .5), transparent 20%), radial-gradient(ellipse 100% 95% at 50% 55%, transparent 55%, rgba(3, 3, 4, .7) 100%); }
