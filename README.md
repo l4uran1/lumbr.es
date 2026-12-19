@@ -42,9 +42,9 @@ El sitio funciona sin ningún archivo: mientras falten, dibuja una ilustración 
 bash scripts/preparar-video.sh ~/Downloads/clip-de-mixkit.mp4 fuego-chimenea.mp4
 ```
 
-**Sonido del fuego.** Una grabación en bucle (MP3) en `public/audio/` y su nombre en `fireAudio`.
+**Sonido del fuego.** Una grabación en `public/audio/` y su nombre en `fireAudio`. Para que el bucle no tenga corte, `fireAudioLoop` marca en segundos el tramo que se repite: el archivo actual lleva medio segundo de margen a cada lado, de ahí `[0.5, 90.5]`. Sin `fireAudioLoop` se repite el archivo entero.
 
-**Música.** Las pistas (MP3) en `public/audio/` y sus nombres en `music`, por ejemplo `["calma-1.mp3", "calma-2.mp3"]`.
+**Música.** Las pistas (MP3) en `public/audio/` y sus nombres en `music`, por ejemplo `["calma-1.mp3", "calma-2.mp3"]`. Con la lista vacía no hay música y sus botones no aparecen.
 
 **Propina.** El enlace de Ko-fi o de Stripe en `tipUrl`. El botón "Echa un leño" aviva el fuego, suma 5 minutos y abre ese enlace.
 

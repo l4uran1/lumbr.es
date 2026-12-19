@@ -189,52 +189,56 @@
   requestAnimationFrame(frame);
 
   /* ---------- Sonido ---------- */
-  // Con archivos en site.config.json (fireAudio, music) se reproducen esos; si no, sonido sintetizado.
-  var fireOn = true, musicOn = true, track = 0, musicVol = 0;
-  var fireEl = null, musicEl = null;
-  if (CFG.fireAudio) { fireEl = new Audio('/audio/' + CFG.fireAudio); fireEl.loop = true; fireEl.volume = 0; }
+  // Fuego: la grabación de site.config.json -> fireAudio, en bucle exacto entre fireAudioLoop [inicio, fin] en segundos.
+  // Si no hay archivo o no se puede cargar, se usa un chisporroteo sintetizado.
+  // Música: solo si hay pistas en site.config.json -> music; si no, los botones de música no aparecen.
+  var fireOn = true, musicOn = true, track = 0, musicVol = 0, musicEl = null;
   var MUSIC = CFG.music || [];
   if (MUSIC.length) { track = Math.floor(Math.random() * MUSIC.length); musicEl = new Audio('/audio/' + MUSIC[track]); musicEl.loop = true; musicEl.volume = 0; }
+  else { $('tMusic').hidden = true; $('nextMusic').hidden = true; }
 
-  var ac = null, fireG, musicG, noiseBuf, musicTok = 0, crackT;
-  var TRACKS = [
-    [[110, 164.8, 220, 277.2], [98, 146.8, 196, 246.9], [130.8, 196, 261.6, 329.6], [87.3, 130.8, 174.6, 261.6]],
-    [[146.8, 220, 293.7, 349.2], [130.8, 196, 261.6, 392], [116.5, 174.6, 233.1, 349.2], [98, 146.8, 196, 293.7]],
-    [[123.5, 185, 246.9, 370], [164.8, 246.9, 329.6, 415.3], [110, 164.8, 220, 329.6], [92.5, 138.6, 185, 277.2]]
-  ];
-  function synthInit() {
+  var ac = null, fireG, noiseBuf, crackT, fireReal = false, synthOn = false;
+  function startSynthFire() {
+    if (synthOn || fireReal || !ac) return; synthOn = true;
+    noiseBuf = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate); var d = noiseBuf.getChannelData(0), l = 0;
+    for (var i = 0; i < d.length; i++) { var w = Math.random() * 2 - 1; l = (l + .02 * w) / 1.02; d[i] = l * 3.5; }
+    var src = ac.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
+    var lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700; src.connect(lp); lp.connect(fireG); src.start();
+    loopCrackle();
+  }
+  function loadFireAudio() {
+    fetch('/audio/' + CFG.fireAudio).then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then(function (buf) { return new Promise(function (ok, ko) { ac.decodeAudioData(buf, ok, ko); }); })
+      .then(function (audio) {
+        var src = ac.createBufferSource(); src.buffer = audio; src.loop = true;
+        var lp = CFG.fireAudioLoop;
+        if (lp && lp.length === 2 && lp[1] <= audio.duration) { src.loopStart = lp[0]; src.loopEnd = lp[1]; }
+        src.connect(fireG); src.start(0, src.loopStart || 0); fireReal = true;
+      })
+      .catch(startSynthFire);
+  }
+  function audioInit() {
     var C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
     ac = new C();
     fireG = ac.createGain(); fireG.gain.value = 0; fireG.connect(ac.destination);
-    musicG = ac.createGain(); musicG.gain.value = 0;
-    var dl = ac.createDelay(1); dl.delayTime.value = .42; var fb = ac.createGain(); fb.gain.value = .38;
-    musicG.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(ac.destination); musicG.connect(ac.destination);
-    noiseBuf = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate); var d = noiseBuf.getChannelData(0), l = 0;
-    for (var i = 0; i < d.length; i++) { var w = Math.random() * 2 - 1; l = (l + .02 * w) / 1.02; d[i] = l * 3.5; }
-    if (!fireEl) { var src = ac.createBufferSource(); src.buffer = noiseBuf; src.loop = true; var lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700; src.connect(lp); lp.connect(fireG); src.start(); }
+    if (CFG.fireAudio) loadFireAudio(); else startSynthFire();
     return true;
   }
   function audioStart() {
     try {
-      if (fireEl) fireEl.play().catch(function () {});
       if (musicEl) musicEl.play().catch(function () {});
-      if (!fireEl || !musicEl) {
-        if (!ac && !synthInit()) return;
-        if (ac.state === 'suspended') ac.resume();
-        if (!musicEl) { musicG.gain.cancelScheduledValues(ac.currentTime); musicG.gain.setTargetAtTime(musicOn ? .5 : 0, ac.currentTime, 1.5); playSynth(); }
-        if (!fireEl) { clearTimeout(crackT); loopCrackle(); }
-      }
+      if (!ac && !audioInit()) return;
+      if (ac.state === 'suspended') ac.resume();
     } catch (e) { say('Este navegador no ha dejado iniciar el sonido.'); }
   }
-  function audioEnd() { musicTok++; clearTimeout(crackT); if (ac && musicG) musicG.gain.setTargetAtTime(0, ac.currentTime, 3); }
+  function audioEnd() {}
   function audioLevel(dt) {
     var f = fireOn ? Math.min(1, st.level) : 0;
-    if (fireEl) fireEl.volume = Math.max(0, Math.min(1, f * .8));
-    else if (ac && fireG) fireG.gain.setTargetAtTime(f * .55, ac.currentTime, .3);
+    if (ac && fireG) fireG.gain.setTargetAtTime(f * (fireReal ? .95 : .55), ac.currentTime, .3);
     if (musicEl) { var t = (musicOn && st.lit && !st.embers) ? .6 : 0; musicVol += (t - musicVol) * Math.min(1, dt * .8); musicEl.volume = Math.max(0, Math.min(1, musicVol)); }
   }
   function crackle(v) {
-    if (!ac || !fireOn || fireEl) return;
+    if (!ac || !fireOn || fireReal || !noiseBuf) return;
     var s = ac.createBufferSource(); s.buffer = noiseBuf;
     var bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1400 + Math.random() * 3200; bp.Q.value = 1.2;
     var g = ac.createGain(), t = ac.currentTime, d = .02 + Math.random() * .07;
@@ -247,33 +251,12 @@
       loopCrackle();
     }, 90 + Math.random() * 520 / (.3 + st.level));
   }
-  function playSynth() {
-    var tok = ++musicTok, chords = TRACKS[track % TRACKS.length], i = 0;
-    (function next() {
-      if (tok !== musicTok || !ac) return; var t = ac.currentTime, len = 13;
-      chords[i % chords.length].forEach(function (f, n) {
-        [0, 4].forEach(function (det) {
-          var o = ac.createOscillator(), g = ac.createGain(), lp = ac.createBiquadFilter(), peak = .045 / (1 + n * .35);
-          o.type = det ? 'triangle' : 'sine'; o.frequency.value = f; o.detune.value = det + (Math.random() - .5) * 6;
-          lp.type = 'lowpass'; lp.frequency.value = 900;
-          g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(peak, t + 4.5); g.gain.setValueAtTime(peak, t + len - 5); g.gain.linearRampToValueAtTime(0, t + len + 2);
-          o.connect(lp); lp.connect(g); g.connect(musicG); o.start(t); o.stop(t + len + 2.2);
-        });
-      });
-      i++; setTimeout(next, (len - 3) * 1000);
-    })();
-  }
   $('tFire').onclick = function () { fireOn = !fireOn; this.setAttribute('aria-pressed', fireOn); };
-  $('tMusic').onclick = function () {
-    musicOn = !musicOn; this.setAttribute('aria-pressed', musicOn);
-    if (!musicEl && ac) musicG.gain.setTargetAtTime(musicOn && st.lit && !st.embers ? .5 : 0, ac.currentTime, .6);
-  };
+  $('tMusic').onclick = function () { musicOn = !musicOn; this.setAttribute('aria-pressed', musicOn); };
   $('nextMusic').onclick = function () {
-    var total = musicEl ? MUSIC.length : TRACKS.length;
-    if (total < 2) { say('Por ahora solo hay una música.'); return; }
-    track = (track + 1) % total;
-    if (musicEl) { musicVol = 0; musicEl.volume = 0; musicEl.src = '/audio/' + MUSIC[track]; if (st.lit && !st.embers) musicEl.play().catch(function () {}); }
-    else if (st.lit && !st.embers && ac) playSynth();
-    say('Música ' + (track + 1) + ' de ' + total + '.');
+    if (MUSIC.length < 2) { say('Por ahora solo hay una música.'); return; }
+    track = (track + 1) % MUSIC.length; musicVol = 0; musicEl.volume = 0; musicEl.src = '/audio/' + MUSIC[track];
+    if (st.lit && !st.embers) musicEl.play().catch(function () {});
+    say('Música ' + (track + 1) + ' de ' + MUSIC.length + '.');
   };
 })();

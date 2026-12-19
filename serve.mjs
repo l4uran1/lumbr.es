@@ -14,7 +14,18 @@ createServer(async (req, res) => {
   else if (!extname(p)) p += '/index.html';
   try {
     const body = await readFile(join('dist', p));
-    res.writeHead(200, { 'content-type': types[extname(p)] || 'application/octet-stream' });
+    const type = types[extname(p)] || 'application/octet-stream';
+    // Safari solo reproduce vídeo y audio si el servidor atiende peticiones por rangos.
+    const m = /^bytes=(\d*)-(\d*)$/.exec(req.headers.range || '');
+    if (m && (m[1] || m[2])) {
+      const start = m[1] ? Number(m[1]) : Math.max(0, body.length - Number(m[2]));
+      const end = m[1] && m[2] ? Math.min(Number(m[2]), body.length - 1) : body.length - 1;
+      if (start > end || start >= body.length) { res.writeHead(416, { 'content-range': `bytes */${body.length}` }); res.end(); return; }
+      res.writeHead(206, { 'content-type': type, 'accept-ranges': 'bytes', 'content-range': `bytes ${start}-${end}/${body.length}`, 'content-length': end - start + 1 });
+      res.end(body.subarray(start, end + 1));
+      return;
+    }
+    res.writeHead(200, { 'content-type': type, 'accept-ranges': 'bytes', 'content-length': body.length });
     res.end(body);
   } catch {
     res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
