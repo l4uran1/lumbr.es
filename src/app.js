@@ -97,9 +97,11 @@
   var first = byId(DATA.initial) || byPath();
   if (first) showScene(first, null, true); else showScene(randomScene(), 'replace', true);
   addEventListener('popstate', function () { var s = byPath(); if (s && s !== cur) showScene(s); });
-  $('nextScene').onclick = function () { showScene(nextUp || randomScene(), 'push'); };
+  $('nextScene').onclick = function () { showScene(nextUp || randomScene(), 'push'); track('Otro paisaje'); };
 
   /* ---------- Estado de la lumbre ---------- */
+  // Analítica: eventos con nombre; si el script no está cargado, no hace nada.
+  function track(name, data) { try { if (window.va) window.va('event', data ? { name: name, data: data } : { name: name }); } catch (e) {} }
   function setState(c) { var b = document.body.classList; b.remove('lit', 'unlit', 'embers'); c.split(' ').forEach(function (x) { b.add(x); }); }
   var st = { lit: false, embers: false, total: 15 * 60, left: 15 * 60, level: 0, boost: 0 };
   var noteT;
@@ -127,7 +129,7 @@
       e.preventDefault();
       if (!$('tipFrame').src) $('tipFrame').src = tipEmbed; // se carga solo la primera vez que se abre
       $('note').classList.remove('show');
-      tipBox.showModal();
+      tipBox.showModal(); track('Abre la propina');
     });
   }
   function fmt(s) { s = Math.max(0, Math.ceil(s)); var m = Math.floor(s / 60), x = s % 60; return (m < 10 ? '0' : '') + m + ':' + (x < 10 ? '0' : '') + x; }
@@ -138,6 +140,7 @@
   };
   function ignite() {
     st.lit = true; st.embers = false; st.left = st.total; setState('lit'); audioStart();
+    track('Enciende la lumbre', { minutos: Math.round(st.total / 60), paisaje: cur ? cur.id : '' });
     if (fireVideo) { try { fireVideo.play().catch(function () {}); } catch (e) {} }
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function () {}); } catch (e) {}
   }
@@ -146,7 +149,7 @@
   $('log').onclick = function () {
     if (!st.lit || st.embers) { say('Primero enciende la lumbre.'); return; }
     st.boost = 1; st.left += 300; st.total = Math.max(st.total, st.left);
-    crackle(1); crackle(.8);
+    crackle(1); crackle(.8); track('Echa un leño');
     // El leño es gratis; la propina se ofrece al lado, sin abrir nada por su cuenta.
     say('Un leño más: 5 minutos extra.', CFG.tipUrl ? { url: CFG.tipUrl, text: '¿Invitas tú a uno?' } : null);
   };
@@ -240,7 +243,7 @@
       target = SPEEDS[st.speed].lvl;
       st.left -= dt; var tail = Math.max(20, st.total * .25);
       if (st.left < tail) target *= .12 + .88 * Math.max(0, st.left / tail);
-      if (st.left <= 0) { st.embers = true; setState('lit embers'); audioEnd(); }
+      if (st.left <= 0) { st.embers = true; setState('lit embers'); audioEnd(); track('Lumbre consumida'); }
       $('clock').textContent = fmt(st.left);
     }
     st.boost = Math.max(0, st.boost - dt * .5); target = Math.min(1.25, target + st.boost * .3);
@@ -295,14 +298,35 @@
     if (CFG.fireAudio) loadFireAudio(); else startSynthFire();
     return true;
   }
+  // iPhone: con el interruptor de silencio puesto, Web Audio no suena. Se evita declarando la sesión como
+  // "reproducción" (Safari recientes) y, además, dejando sonar en bucle un audio mudo en un elemento <audio>,
+  // que hace que el sistema trate la página como un reproductor.
+  var silentEl = null;
+  function unlockAudio() {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+    try {
+      if (!silentEl) {
+        var n = 2000, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = function (o, t) { for (var i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); };
+        w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+        v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true);
+        for (var i = 44; i < b.length; i++) b[i] = 128;
+        silentEl = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' })));
+        silentEl.loop = true; silentEl.setAttribute('playsinline', ''); silentEl.setAttribute('x-webkit-airplay', 'deny');
+      }
+      var p = silentEl.play(); if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
   function audioStart() {
+    unlockAudio();
     try {
       if (musicEl) musicEl.play().catch(function () {});
       if (!ac && !audioInit()) return;
-      if (ac.state === 'suspended') ac.resume();
+      if (ac.state !== 'running') ac.resume();
     } catch (e) { say('Este navegador no ha dejado iniciar el sonido.'); }
   }
   function audioEnd() {}
+  // Al volver a la pestaña (o tras una llamada), iOS deja el audio interrumpido: se reanuda.
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && ac && st.lit && ac.state !== 'running') { try { ac.resume(); } catch (e) {} } });
   function audioLevel(dt) {
     var f = fireOn ? Math.min(1, st.level) : 0;
     var sp = SPEEDS[st.speed];

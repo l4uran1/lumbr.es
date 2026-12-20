@@ -10,6 +10,20 @@
 <meta property="og:description" content="{{DESC}}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{{CANONICAL}}">
+<meta property="og:image" content="{{SITE}}/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="Lumbr.es">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="{{SITE}}/og.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lumbr.es">
 <meta name="theme-color" content="#0a0d14">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -54,7 +68,7 @@
     <button class="chip" data-min="30" aria-pressed="false">30 min</button>
   </div>
   <button class="light" id="light">Enciende la lumbre</button>
-</section>
+{{LEGAL_LINKS}}</section>
 
 <section class="done" id="done" aria-live="polite">
   <h2>La lumbre se ha consumido</h2>
@@ -107,5 +121,6 @@
 
 <script id="data" type="application/json">{{DATA}}</script>
 <script src="/app.js" defer></script>
+{{ANALYTICS}}
 </body>
 </html>

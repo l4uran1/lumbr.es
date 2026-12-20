@@ -8,5 +8,12 @@
     0.5,
     90.5
   ],
-  "fireLogs": "fuego-llamas-lenos.png"
+  "fireLogs": "fuego-llamas-lenos.png",
+  "analyticsScript": "/_vercel/insights/script.js",
+  "legal": {
+    "owner": "",
+    "email": "",
+    "nif": "",
+    "address": ""
+  }
 }

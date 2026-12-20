@@ -116,6 +116,9 @@ body.fs .bar .btn:hover, body.fs .bar .btn:focus-visible { opacity: 1; }
 @media (max-width: 520px) {
   .bar { gap: 6px; padding: 8px 10px 10px; }
   .btn { width: 38px; height: 38px; }
+  /* En móvil, el texto de inicio empieza por debajo del nombre del lugar para que no se pisen. */
+  .hearth { inset: 124px 0 30% 0; justify-content: flex-start; gap: 14px; padding: 8px 20px; }
+  .hearth h2 { font-size: 32px; }
 }
 /* Pantallas muy bajas (móvil en horizontal): más suelo oscuro para que el fuego no quede en el aire. */
 @media (max-height: 500px) {
@@ -135,3 +138,18 @@ body.fs .bar .btn:hover, body.fs .bar .btn:focus-visible { opacity: 1; }
 .tipbox p { margin: 0; font-size: 13px; color: var(--ash); }
 .tipbox iframe { width: 100%; height: min(640px, 64vh); border: 0; border-radius: 10px; background: #f9f9f9; }
 .tipbox-out { font-size: 13px; color: var(--flame); text-align: center; text-underline-offset: 3px; }
+
+/* Enlaces legales en la portada y páginas de texto (aviso legal, privacidad). */
+.legal { margin: 2px 0 0; font-size: 12px; color: var(--ash); opacity: .6; }
+.legal a { text-decoration: none; }
+.legal a:hover { text-decoration: underline; }
+body.doc { overflow: auto; }
+.doc-page { max-width: 66ch; margin: 0 auto; padding: 28px 20px 64px; }
+.doc-page h1 { font-family: var(--display); font-weight: 400; font-size: clamp(32px, 6vw, 46px); line-height: 1.05; margin: 28px 0 4px; text-wrap: balance; }
+.doc-page h2 { font-size: 16px; font-weight: 600; margin: 28px 0 6px; color: var(--flame); }
+.doc-page p, .doc-page li { color: #d9d1c6; }
+.doc-page ul { padding-left: 20px; display: grid; gap: 8px; }
+.doc-page a { color: var(--flame); text-underline-offset: 3px; }
+.doc-page .brand { color: var(--ink); }
+.doc-date { color: var(--ash); font-size: 13px; }
+.doc-back { margin-top: 36px; }

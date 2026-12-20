@@ -50,6 +50,12 @@ bash scripts/preparar-video.sh ~/Downloads/clip-de-mixkit.mp4 fuego-chimenea.mp4
 
 Guarda junto a cada archivo de terceros su origen y su licencia (ver `CREDITOS.md`).
 
+**Analítica.** `analyticsScript` es la ruta del script de Vercel Web Analytics (hay que activarla en el panel de Vercel, pestaña Analytics). Vacío o ausente, no se carga nada. Se envían cinco eventos: encender, lumbre consumida, echar un leño, abrir la propina y cambiar de paisaje.
+
+**Aviso legal y privacidad.** Rellena `legal` con `owner` (titular) y `email`; `nif` y `address` son opcionales. Mientras falten titular o correo, las páginas `/aviso-legal/` y `/privacidad/` no se generan ni se enlazan. Los textos están en `src/aviso-legal.html` y `src/privacidad.html`.
+
+**Icono e imagen al compartir.** `public/favicon.svg` es el original; de él salen los PNG (`rsvg-convert -w 180 -h 180 public/favicon.svg -o public/apple-touch-icon.png`, y lo mismo para 32, 192 y 512). `public/og.jpg` (1200×630) es la imagen que aparece al compartir el enlace.
+
 ## Despliegue
 
 Comando de build `node build.mjs`, carpeta de salida `dist`.
