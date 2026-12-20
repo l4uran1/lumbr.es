@@ -114,6 +114,28 @@
     if (link) { var l = document.createElement('a'); l.href = link.url; l.target = '_blank'; l.rel = 'noopener'; l.textContent = link.text; n.appendChild(l); }
     n.classList.add('show'); clearTimeout(noteT); noteT = setTimeout(function () { n.classList.remove('show'); }, link ? 7000 : 3600);
   }
+  // Compartir: el enlace es el del paisaje que se está viendo. En móvil abre el menú del sistema; si no lo hay, copia el enlace.
+  function copyText(t) {
+    if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(t).catch(function () { return copyOld(t); });
+    return copyOld(t);
+  }
+  function copyOld(t) {
+    return new Promise(function (ok, no) {
+      var a = document.createElement('textarea'); a.value = t; a.setAttribute('readonly', ''); a.style.cssText = 'position:fixed;left:-99px;top:0;opacity:0';
+      document.body.appendChild(a); a.select(); var done = false; try { done = document.execCommand('copy'); } catch (e) {}
+      a.remove(); if (done) ok(); else no();
+    });
+  }
+  $('share').onclick = function () {
+    var url = location.origin + (cur ? '/' + cur.id + '/' : '/');
+    var data = { title: 'Lumbr.es', text: 'Una pausa junto al fuego' + (cur ? ' en ' + cur.name : '') + '.', url: url };
+    if (navigator.share) {
+      navigator.share(data).then(function () { logEvent('Comparte', { via: 'menu' }); }).catch(function () {}); // si cancela, no pasa nada
+      return;
+    }
+    copyText(url).then(function () { say('Enlace copiado. Pégalo donde quieras.'); logEvent('Comparte', { via: 'copia' }); },
+      function () { say('Copia este enlace: ' + url); });
+  };
   if (CFG.tipUrl) { $('tipLink').href = CFG.tipUrl; $('tipLink').hidden = false; }
   // Si la propina es de Ko-fi y el navegador tiene <dialog>, los enlaces a tipUrl abren el panel de Ko-fi en un modal.
   // Si no, siguen abriendo Ko-fi en una pestaña nueva, como antes.
