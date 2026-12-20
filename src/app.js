@@ -97,11 +97,11 @@
   var first = byId(DATA.initial) || byPath();
   if (first) showScene(first, null, true); else showScene(randomScene(), 'replace', true);
   addEventListener('popstate', function () { var s = byPath(); if (s && s !== cur) showScene(s); });
-  $('nextScene').onclick = function () { showScene(nextUp || randomScene(), 'push'); track('Otro paisaje'); };
+  $('nextScene').onclick = function () { showScene(nextUp || randomScene(), 'push'); logEvent('Otro paisaje'); };
 
   /* ---------- Estado de la lumbre ---------- */
   // Analítica: eventos con nombre; si el script no está cargado, no hace nada.
-  function track(name, data) { try { if (window.va) window.va('event', data ? { name: name, data: data } : { name: name }); } catch (e) {} }
+  function logEvent(name, data) { try { if (window.va) window.va('event', data ? { name: name, data: data } : { name: name }); } catch (e) {} }
   function setState(c) { var b = document.body.classList; b.remove('lit', 'unlit', 'embers'); c.split(' ').forEach(function (x) { b.add(x); }); }
   var st = { lit: false, embers: false, total: 15 * 60, left: 15 * 60, level: 0, boost: 0 };
   var noteT;
@@ -129,7 +129,7 @@
       e.preventDefault();
       if (!$('tipFrame').src) $('tipFrame').src = tipEmbed; // se carga solo la primera vez que se abre
       $('note').classList.remove('show');
-      tipBox.showModal(); track('Abre la propina');
+      tipBox.showModal(); logEvent('Abre la propina');
     });
   }
   function fmt(s) { s = Math.max(0, Math.ceil(s)); var m = Math.floor(s / 60), x = s % 60; return (m < 10 ? '0' : '') + m + ':' + (x < 10 ? '0' : '') + x; }
@@ -140,7 +140,7 @@
   };
   function ignite() {
     st.lit = true; st.embers = false; st.left = st.total; setState('lit'); audioStart();
-    track('Enciende la lumbre', { minutos: Math.round(st.total / 60), paisaje: cur ? cur.id : '' });
+    logEvent('Enciende la lumbre', { minutos: Math.round(st.total / 60), paisaje: cur ? cur.id : '' });
     if (fireVideo) { try { fireVideo.play().catch(function () {}); } catch (e) {} }
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function () {}); } catch (e) {}
   }
@@ -149,7 +149,7 @@
   $('log').onclick = function () {
     if (!st.lit || st.embers) { say('Primero enciende la lumbre.'); return; }
     st.boost = 1; st.left += 300; st.total = Math.max(st.total, st.left);
-    crackle(1); crackle(.8); track('Echa un leño');
+    crackle(1); crackle(.8); logEvent('Echa un leño');
     // El leño es gratis; la propina se ofrece al lado, sin abrir nada por su cuenta.
     say('Un leño más: 5 minutos extra.', CFG.tipUrl ? { url: CFG.tipUrl, text: '¿Invitas tú a uno?' } : null);
   };
@@ -243,7 +243,7 @@
       target = SPEEDS[st.speed].lvl;
       st.left -= dt; var tail = Math.max(20, st.total * .25);
       if (st.left < tail) target *= .12 + .88 * Math.max(0, st.left / tail);
-      if (st.left <= 0) { st.embers = true; setState('lit embers'); audioEnd(); track('Lumbre consumida'); }
+      if (st.left <= 0) { st.embers = true; setState('lit embers'); audioEnd(); logEvent('Lumbre consumida'); }
       $('clock').textContent = fmt(st.left);
     }
     st.boost = Math.max(0, st.boost - dt * .5); target = Math.min(1.25, target + st.boost * .3);
