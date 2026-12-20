@@ -86,6 +86,7 @@
       else { photo.hidden = true; photo.removeAttribute('src'); setTag(null); }
       $('placeName').textContent = s.name; $('placeRegion').textContent = s.region;
       document.title = 'Lumbre en ' + s.name + ' (' + s.region + ') · Lumbr.es';
+      backdrop.classList.toggle('asis', Boolean(img && img.dusk === false)); // fotos que ya son de atardecer: sin velo azul
       backdrop.classList.remove('out');
       nextUp = randomScene(); nextUp.next = pickImg(nextUp); if (nextUp.next) loadImg(nextUp.next);
     }

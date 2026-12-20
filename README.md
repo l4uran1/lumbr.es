@@ -34,7 +34,7 @@ El sitio funciona sin ningún archivo: mientras falten, dibuja una ilustración 
   ] }
 ```
 
-`focus` indica qué parte de la foto debe quedar visible cuando se recorta (horizontal y vertical, como `object-position` en CSS). Las fotos de día se oscurecen solas hacia un tono de anochecer. Para un paisaje nuevo, copia una entrada completa (incluido `fallback`) y cambia `id`, `name` y `region`.
+`focus` indica qué parte de la foto debe quedar visible cuando se recorta (horizontal y vertical, como `object-position` en CSS). Las fotos de día se oscurecen solas hacia un tono de anochecer. Si la foto ya es de atardecer o de noche, añade `"dusk": false` a esa imagen para que no se le aplique el velo azul. Para un paisaje nuevo, copia una entrada completa (incluido `fallback`) y cambia `id`, `name` y `region`.
 
 **Fuego.** Clips de fuego sobre fondo oscuro en `public/video/` y sus nombres en `site.config.json` → `fireVideo` (uno o una lista; se elige uno al azar). Se superponen con `mix-blend-mode: screen`, que vuelve transparente el negro. `fireLogs` es opcional: una imagen fija con la leña del clip, que se coloca detrás del vídeo en su misma caja para que los troncos sean opacos. Para dejar un clip sin audio, ligero y en bucle sin corte:
 
