@@ -22,8 +22,7 @@ const legalLinks = hasLegal ? '  <p class="legal"><a href="/aviso-legal/">Aviso 
 const propose = legal.email ? `mailto:${legal.email}?subject=${encodeURIComponent('Propongo un lugar para Lumbr.es')}` : '';
 // Con suggestKey (clave pública de Web3Forms) en site.config.json, las propuestas van por formulario en /lugares/; sin ella, por correo.
 const suggestKey = config.suggestKey || '';
-const proposeHref = suggestKey ? '/lugares/#proponer' : propose;
-const moreLinks = `  <p class="more"><a href="/lugares/">Elige lugar</a>${proposeHref ? ` · <a href="${esc(proposeHref)}">Propón el tuyo</a>` : ''}</p>\n`;
+const moreLinks = '  <p class="more"><a href="/lugares/">Elige lugar</a></p>\n';
 
 function page(scene) {
   const title = scene ? `Lumbre en ${scene.name} (${scene.region}) · Lumbr.es` : 'Lumbr.es · Una pausa junto al fuego';
