@@ -51,7 +51,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--flame); outline
    Sin transform ni filter en .pit: crearían un grupo aislado y el modo "screen" dejaría de mezclarse con el paisaje. */
 .pit { position: absolute; left: 0; right: 0; margin: 0 auto; bottom: calc(var(--bar) + 7vh); width: min(600px, 96vw, 76vh); aspect-ratio: 800 / 514; pointer-events: none; }
 .logs, #fireVideo, #fire { position: absolute; inset: 0; width: 100%; height: 100%; }
-.logs { filter: brightness(calc(.35 + .65 * var(--lvl))); }
+/* Apagada, la leña queda en penumbra y sin color de brasa; al arder recupera luz y color. */
+.logs { filter: brightness(calc(.3 + .7 * var(--lvl))) saturate(calc(.2 + .8 * var(--lvl))); }
 /* El modo "screen" vuelve transparente lo oscuro del clip y deja solo las llamas. */
 #fireVideo { mix-blend-mode: screen; opacity: 0; }
 /* La luz del fuego sobre el suelo y la parte baja del paisaje; parpadea. */
