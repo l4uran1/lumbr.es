@@ -24,7 +24,7 @@ Apunta aquí cada archivo de terceros en cuanto lo añadas: de dónde sale, qui�
 | `public/img/zarautz-1.jpg` | https://unsplash.com/photos/WfZu11Kg6Jk | Jarno Colijn | Licencia Unsplash | 2026-12-20 |
 | `public/img/ronda-1.jpg` | https://unsplash.com/photos/djKUvvna4oM | Alex | Licencia Unsplash | 2026-12-20 |
 | `public/img/panticosa-1.jpg` | https://unsplash.com/photos/rdfrilD-aZE | pablo sánchez | Licencia Unsplash | 2026-12-20 |
-| `public/img/la-manga-1.jpg` | https://pixabay.com/photos/landscape-people-sea-darling-4916079/ | Enrique (ELG21) | Licencia de contenido de Pixabay | 2026-12-20 |
+| `public/img/la-manga-1.jpg` (y `public/og/la-manga.jpg`, que la incluye recortada y oscurecida) | https://commons.wikimedia.org/wiki/File:Vista_del_Puerto_Tom%C3%A1s_Maestre_-_La_Manga_Del_Mar_Menor_-_panoramio.jpg | Bernardo Reis | CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0); exige citar autor y licencia, y compartir las adaptaciones con la misma licencia | 2026-12-20 |
 | `public/img/cabo-de-palos-1.jpg` | https://pixabay.com/photos/lighthouse-sunset-reddish-darling-7348384/ | Manuel Torres Garcia (AMDUMA) | Licencia de contenido de Pixabay | 2026-12-20 |
 | `public/video/fuego-llamas.mp4` y `fuego-llamas-lenos.png` | https://www.pexels.com/video/a-burning-wood-on-a-fireplace-4609480/ | ArtHouse Studio (https://www.pexels.com/@arthousestudio/) | Licencia Pexels | 2026-12-19 |
 | `public/audio/fuego.mp3` | Freesound, sonido 501417: https://freesound.org/s/501417/ | visionear | CC0 | 2026-12-19 |
