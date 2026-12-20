@@ -65,21 +65,39 @@
   function byId(id) { for (var i = 0; i < SCENES.length; i++) if (SCENES[i].id === id) return SCENES[i]; return null; }
   function byPath() { return byId(location.pathname.replace(/^\/|\/$/g, '')); }
   function randomScene() { var pool = SCENES.filter(function (s) { return s !== cur; }); return pool[Math.floor(Math.random() * pool.length)]; }
-  function showScene(s, mode) {
-    cur = s;
-    drawFallback(s.fallback);
-    var img = s.images && s.images.length ? s.images[Math.floor(Math.random() * s.images.length)] : null;
-    if (img) { photo.hidden = false; photo.alt = s.name + ', ' + s.region; photo.style.objectPosition = img.focus || '50% 50%'; photo.src = '/img/' + img.file; setTag(img.credit); }
-    else { photo.hidden = true; photo.removeAttribute('src'); setTag(null); }
-    $('placeName').textContent = s.name; $('placeRegion').textContent = s.region;
-    document.title = 'Lumbre en ' + s.name + ' (' + s.region + ') · Lumbr.es';
+  // Cambio de paisaje: la foto nueva se descarga y decodifica antes de tocar nada; mientras, el fondo se funde a oscuro.
+  // Luego cambian a la vez foto, encuadre, nombre y crédito, y se vuelve a ver. Así la foto anterior nunca se
+  // descoloca con el encuadre de la siguiente. Además se deja precargado el siguiente paisaje al azar.
+  var showTok = 0, nextUp = null, backdrop = document.querySelector('.backdrop');
+  function pickImg(s) { return s.images && s.images.length ? s.images[Math.floor(Math.random() * s.images.length)] : null; }
+  function loadImg(img) {
+    var i = new Image(); i.src = '/img/' + img.file;
+    return (i.decode ? i.decode() : new Promise(function (ok, ko) { i.onload = ok; i.onerror = ko; })).catch(function () {});
+  }
+  function showScene(s, mode, instant) {
+    cur = s; var tok = ++showTok;
+    var img = s.next || pickImg(s); s.next = null;
     var url = '/' + s.id + '/';
     try { if (mode === 'push') history.pushState(null, '', url); else if (mode === 'replace') history.replaceState(null, '', url); } catch (e) {}
+    function apply() {
+      if (tok !== showTok) return; // ya se ha pedido otro paisaje
+      drawFallback(s.fallback);
+      if (img) { photo.hidden = false; photo.alt = s.name + ', ' + s.region; photo.style.objectPosition = img.focus || '50% 50%'; photo.src = '/img/' + img.file; setTag(img.credit); }
+      else { photo.hidden = true; photo.removeAttribute('src'); setTag(null); }
+      $('placeName').textContent = s.name; $('placeRegion').textContent = s.region;
+      document.title = 'Lumbre en ' + s.name + ' (' + s.region + ') · Lumbr.es';
+      backdrop.classList.remove('out');
+      nextUp = randomScene(); nextUp.next = pickImg(nextUp); if (nextUp.next) loadImg(nextUp.next);
+    }
+    if (instant) { apply(); return; }
+    backdrop.classList.add('out');
+    var fade = new Promise(function (ok) { setTimeout(ok, 350); });
+    Promise.all([img ? loadImg(img) : null, fade]).then(apply);
   }
   var first = byId(DATA.initial) || byPath();
-  if (first) showScene(first); else showScene(randomScene(), 'replace');
+  if (first) showScene(first, null, true); else showScene(randomScene(), 'replace', true);
   addEventListener('popstate', function () { var s = byPath(); if (s && s !== cur) showScene(s); });
-  $('nextScene').onclick = function () { showScene(randomScene(), 'push'); };
+  $('nextScene').onclick = function () { showScene(nextUp || randomScene(), 'push'); };
 
   /* ---------- Estado de la lumbre ---------- */
   function setState(c) { var b = document.body.classList; b.remove('lit', 'unlit', 'embers'); c.split(' ').forEach(function (x) { b.add(x); }); }

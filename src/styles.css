@@ -22,7 +22,8 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--flame); outline
 /* Escena: una lumbre al aire libre. El paisaje ocupa toda la pantalla, nítido; delante, la hoguera sobre el suelo en penumbra. Una capa de luz cálida (.glow) parpadea sobre el suelo. */
 :root { --lvl: 0; --bar: 60px; --dark: #060607; }
 .stage { position: fixed; inset: 0; overflow: hidden; background: var(--dark); }
-.backdrop { position: absolute; inset: -5%; animation: drift 46s ease-in-out infinite alternate; transition: filter 2.5s ease; }
+.backdrop { position: absolute; inset: -5%; animation: drift 46s ease-in-out infinite alternate; transition: filter 2.5s ease, opacity .35s ease; }
+.backdrop.out { opacity: 0; } /* fundido a oscuro al cambiar de paisaje */
 .backdrop canvas, .backdrop img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 /* Las fotos de día se llevan a un tono de anochecer; el paisaje se ve nítido. */
 .backdrop img { filter: brightness(.8) contrast(1.06) saturate(.88); }
