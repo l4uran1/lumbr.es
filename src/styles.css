@@ -1,4 +1,9 @@
 /* Un solo mundo visual: noche, brasa y humo. Escena a pantalla completa, controles en una franja inferior. */
+/* Tipografías alojadas en el propio sitio (public/fonts), sin conexión con servidores de terceros. */
+@font-face { font-family: "Instrument Serif"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/instrument-serif-400.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-style: normal; font-weight: 400; font-display: swap; src: url("/fonts/figtree-400.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-style: normal; font-weight: 500; font-display: swap; src: url("/fonts/figtree-500.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-style: normal; font-weight: 600; font-display: swap; src: url("/fonts/figtree-600.woff2") format("woff2"); }
 :root {
   color-scheme: dark;
   --night: #0a0d14;
