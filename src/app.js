@@ -105,7 +105,7 @@
 
   /* ---------- Estado de la lumbre ---------- */
   // Analítica: eventos con nombre; si el script no está cargado, no hace nada.
-  function logEvent(name, data) { try { if (window.va) window.va('event', data ? { name: name, data: data } : { name: name }); } catch (e) {} }
+  function logEvent(name, data) { try { if (window.lumbreEvent) window.lumbreEvent(name, data); } catch (e) {} }
   function setState(c) { var b = document.body.classList; b.remove('lit', 'unlit', 'embers'); c.split(' ').forEach(function (x) { b.add(x); }); }
   // El mensaje de fin de lumbre nace oculto en el HTML y se habilita aquí, ya con los estilos cargados.
   $('done').hidden = false;

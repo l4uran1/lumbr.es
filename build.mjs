@@ -9,10 +9,22 @@ const tpl = await readFile('src/template.html', 'utf8');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const site = config.siteUrl.replace(/\/$/, '');
 
-// Analítica: solo se incluye si site.config.json -> analyticsScript tiene la ruta del script.
-const analytics = config.analyticsScript
-  ? `<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>\n<script defer src="${esc(config.analyticsScript)}"></script>`
-  : '';
+// Analítica. Vercel Web Analytics (analyticsScript) cuenta visitas; sus eventos propios solo se guardan en el plan de pago.
+// Umami Cloud (umamiId = "website ID") es gratuito, sin cookies, y sí guarda los eventos. Cada uno se incluye solo si está configurado.
+// Todas las páginas envían sus eventos con window.lumbreEvent(nombre, datos), que reparte a lo que haya.
+const umamiId = config.umamiId || '';
+const analytics = (config.analyticsScript || umamiId) ? [
+  '<script>',
+  config.analyticsScript ? 'window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };' : '',
+  'window.lumbreEvent = function (n, d) {',
+  config.analyticsScript ? "  try { window.va('event', d ? { name: n, data: d } : { name: n }); } catch (e) {}" : '',
+  // Umami carga en diferido: si el evento llega antes que el script, se reintenta durante unos segundos.
+  umamiId ? '  (function send(k) { if (window.umami) { try { window.umami.track(n, d || undefined); } catch (e) {} } else if (k < 20) setTimeout(function () { send(k + 1); }, 500); })(0);' : '',
+  '};',
+  '</script>',
+  config.analyticsScript ? `<script defer src="${esc(config.analyticsScript)}"></script>` : '',
+  umamiId ? `<script defer src="https://cloud.umami.is/script.js" data-website-id="${esc(umamiId)}" data-exclude-hash="true" data-exclude-search="true"></script>` : '',
+].filter(Boolean).join('\n') : '';
 // Páginas legales: solo se generan (y se enlazan) cuando site.config.json -> legal trae titular y correo.
 const legal = config.legal || {};
 const hasLegal = Boolean(legal.owner && legal.email);
@@ -63,7 +75,7 @@ if (hasLegal) {
   const who = [legal.owner, legal.nif && `NIF ${legal.nif}`, legal.address].filter(Boolean).map(esc).join(', ');
   const mail = `<a href="mailto:${esc(legal.email)}">${esc(legal.email)}</a>`;
   for (const [slug, title] of [['aviso-legal', 'Aviso legal'], ['privacidad', 'Política de privacidad']]) {
-    const body = (await readFile(`src/${slug}.html`, 'utf8')).split('{{WHO}}').join(who).split('{{OWNER}}').join(esc(legal.owner)).split('{{MAIL}}').join(mail).split('{{DATE}}').join(today).split('{{FORM_NOTE}}').join(suggestKey ? ' Si propones un lugar con el formulario, el texto que escribas nos llega por correo a través del servicio Web3Forms; no pedimos tu nombre ni tu correo, así que no escribas datos personales en él.' : '');
+    const body = (await readFile(`src/${slug}.html`, 'utf8')).split('{{WHO}}').join(who).split('{{OWNER}}').join(esc(legal.owner)).split('{{MAIL}}').join(mail).split('{{DATE}}').join(today).split('{{UMAMI_NOTE}}').join(umamiId ? ' Para lo mismo se usa también Umami, otro servicio de estadísticas sin cookies.' : '').split('{{FORM_NOTE}}').join(suggestKey ? ' Si propones un lugar con el formulario, el texto que escribas nos llega por correo a través del servicio Web3Forms; no pedimos tu nombre ni tu correo, así que no escribas datos personales en él.' : '');
     await mkdir(`dist/${slug}`, { recursive: true });
     await writeFile(`dist/${slug}/index.html`, doc.split('{{TITLE}}').join(title).split('{{CANONICAL}}').join(esc(`${site}/${slug}/`)).split('{{BODY}}').join(body));
   }
@@ -95,7 +107,7 @@ if (hasLegal) {
         method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ access_key: ${JSON.stringify(suggestKey)}, subject: 'Lugar propuesto para Lumbr.es: ' + place, from_name: 'Lumbr.es', lugar: place, motivo: why || '(sin motivo)' })
       }).then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.success) throw new Error(); }); })
-        .then(function () { f.reset(); note.textContent = 'Recibido. Gracias por proponerlo.'; if (window.va) window.va('event', { name: 'Propone un lugar' }); })
+        .then(function () { f.reset(); note.textContent = 'Recibido. Gracias por proponerlo.'; if (window.lumbreEvent) window.lumbreEvent('Propone un lugar'); })
         .catch(function () { note.textContent = 'No se ha podido enviar. Prueba otra vez en un rato${legal.email ? ` o escríbenos a ${esc(legal.email)}` : ''}.'; })
         .then(function () { btn.disabled = false; });
     });
@@ -104,7 +116,7 @@ if (hasLegal) {
 ` : mailLine;
   const body = `  <p>Elige dónde quieres encender la lumbre.</p>\n  <ul class="places">\n${items}\n  </ul>\n` + (form ? `  <h2 id="proponer">¿Echas de menos un lugar?</h2>\n${form}` : '');
   await mkdir('dist/lugares', { recursive: true });
-  await writeFile('dist/lugares/index.html', doc.split('{{TITLE}}').join('Lugares').split('{{CANONICAL}}').join(esc(`${site}/lugares/`)).split('{{BODY}}').join(body));
+  await writeFile('dist/lugares/index.html', doc.replace('</body>', `${analytics}\n</body>`).split('{{TITLE}}').join('Lugares').split('{{CANONICAL}}').join(esc(`${site}/lugares/`)).split('{{BODY}}').join(body));
 }
 // Página para preparar un regalo: se indexa y lleva su propia imagen al compartir.
 {
