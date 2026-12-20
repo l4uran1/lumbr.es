@@ -100,7 +100,27 @@
     n.classList.add('show'); clearTimeout(noteT); noteT = setTimeout(function () { n.classList.remove('show'); }, link ? 7000 : 3600);
   }
   if (CFG.tipUrl) { $('tipLink').href = CFG.tipUrl; $('tipLink').hidden = false; }
-  function fmt(s) { if (!st.total) return 'Sin fin'; s = Math.max(0, Math.ceil(s)); var m = Math.floor(s / 60), x = s % 60; return (m < 10 ? '0' : '') + m + ':' + (x < 10 ? '0' : '') + x; }
+  // Si la propina es de Ko-fi y el navegador tiene <dialog>, los enlaces a tipUrl abren el panel de Ko-fi en un modal.
+  // Si no, siguen abriendo Ko-fi en una pestaña nueva, como antes.
+  var tipBox = $('tipBox'), tipEmbed = null;
+  if (CFG.tipUrl && /^https:\/\/(www\.)?ko-fi\.com\//.test(CFG.tipUrl) && tipBox && tipBox.showModal) {
+    tipEmbed = CFG.tipUrl.split('?')[0].replace(/\/?$/, '/') + '?hidefeed=true&widget=true&embed=true&preview=true';
+    $('tipOut').href = CFG.tipUrl;
+    $('tipClose').onclick = function () { tipBox.close(); };
+    tipBox.addEventListener('click', function (e) { // clic fuera del panel (en el fondo oscuro)
+      var r = tipBox.getBoundingClientRect();
+      if (e.target === tipBox && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) tipBox.close();
+    });
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a');
+      if (!a || a.id === 'tipOut' || a.getAttribute('href') !== CFG.tipUrl) return;
+      e.preventDefault();
+      if (!$('tipFrame').src) $('tipFrame').src = tipEmbed; // se carga solo la primera vez que se abre
+      $('note').classList.remove('show');
+      tipBox.showModal();
+    });
+  }
+  function fmt(s) { s = Math.max(0, Math.ceil(s)); var m = Math.floor(s / 60), x = s % 60; return (m < 10 ? '0' : '') + m + ':' + (x < 10 ? '0' : '') + x; }
   $('times').onclick = function (e) {
     var b = e.target.closest('button'); if (!b) return;
     [].forEach.call(this.children, function (c) { c.setAttribute('aria-pressed', c === b); });
@@ -115,11 +135,28 @@
   $('again').onclick = function () { st.lit = false; st.embers = false; setState('unlit'); st.left = st.total; $('clock').textContent = fmt(st.left); };
   $('log').onclick = function () {
     if (!st.lit || st.embers) { say('Primero enciende la lumbre.'); return; }
-    st.boost = 1; if (st.total) { st.left += 300; st.total = Math.max(st.total, st.left); }
+    st.boost = 1; st.left += 300; st.total = Math.max(st.total, st.left);
     crackle(1); crackle(.8);
     // El leño es gratis; la propina se ofrece al lado, sin abrir nada por su cuenta.
     say('Un leño más: 5 minutos extra.', CFG.tipUrl ? { url: CFG.tipUrl, text: '¿Invitas tú a uno?' } : null);
   };
+  // Velocidad de la lumbre: rápida (la de siempre), intermedia y baja. Cambia el ritmo del vídeo (rate),
+  // lo viva que se ve la llama (lvl) y el sonido: más bajo (vol) y más apagado, sin agudos (cut, en Hz).
+  // Se recuerda la última elegida.
+  var SPEEDS = [
+    { name: 'rápida', rate: 1, lvl: 1, vol: 1, cut: 18000 },
+    { name: 'intermedia', rate: .75, lvl: .86, vol: .85, cut: 3200 },
+    { name: 'baja', rate: .55, lvl: .72, vol: .7, cut: 1500 }
+  ];
+  try { st.speed = Math.min(2, Math.max(0, +localStorage.getItem('lumbres.speed') || 0)); } catch (e) { st.speed = 0; }
+  function setSpeed(i, tell) {
+    st.speed = i; var sp = SPEEDS[i], b = $('speed'), t = 'Velocidad de la lumbre: ' + sp.name;
+    b.dataset.speed = i; b.setAttribute('aria-label', t); b.title = t;
+    if (fireVideo) { fireVideo.defaultPlaybackRate = sp.rate; fireVideo.playbackRate = sp.rate; }
+    try { localStorage.setItem('lumbres.speed', i); } catch (e) {}
+    if (tell) say('Lumbre ' + sp.name + '.');
+  }
+  $('speed').onclick = function () { setSpeed((st.speed + 1) % SPEEDS.length, true); };
   // Pantalla completa: la clase "fs" esconde los controles. Si el navegador no deja usar la pantalla completa
   // real (por ejemplo, Safari en iPhone), se queda igualmente en este modo limpio dentro de la ventana.
   function setFs(on) { document.body.classList.toggle('fs', on); var b = $('full'), t = on ? 'Salir de pantalla completa' : 'Pantalla completa'; b.setAttribute('aria-label', t); b.title = t; }
@@ -146,6 +183,7 @@
     fireVideo.src = '/video/' + fv; fireVideo.hidden = false; $('fire').hidden = true;
     if (CFG.fireLogs) { var lg = $('fireLogs'); lg.onerror = function () { this.hidden = true; }; lg.src = '/video/' + CFG.fireLogs; lg.hidden = false; }
   }
+  setSpeed(st.speed); // aplica la velocidad recordada al vídeo y al botón
   var fc = $('fire'), fx = fc.getContext('2d'), FW = 0, FH = 0, parts = [];
   function sizeFire() { var r = fc.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); FW = r.width; FH = r.height; fc.width = FW * d; fc.height = FH * d; fx.setTransform(d, 0, 0, d, 0, 0); }
   sizeFire(); addEventListener('resize', sizeFire);
@@ -187,18 +225,16 @@
     // Nivel objetivo: pleno mientras arde, baja en el último cuarto y queda en brasas al final.
     var target = 0;
     if (st.lit && !st.embers) {
-      target = 1;
-      if (st.total) {
-        st.left -= dt; var tail = Math.max(20, st.total * .25);
-        if (st.left < tail) target = .12 + .88 * Math.max(0, st.left / tail);
-        if (st.left <= 0) { st.embers = true; setState('lit embers'); audioEnd(); }
-        $('clock').textContent = fmt(st.left);
-      } else $('clock').textContent = 'Sin fin';
+      target = SPEEDS[st.speed].lvl;
+      st.left -= dt; var tail = Math.max(20, st.total * .25);
+      if (st.left < tail) target *= .12 + .88 * Math.max(0, st.left / tail);
+      if (st.left <= 0) { st.embers = true; setState('lit embers'); audioEnd(); }
+      $('clock').textContent = fmt(st.left);
     }
     st.boost = Math.max(0, st.boost - dt * .5); target = Math.min(1.25, target + st.boost * .3);
     st.level += (target - st.level) * Math.min(1, dt * 1.2);
     if (fireVideo) { fireVideo.style.opacity = Math.min(1, st.level + (st.embers ? .08 : 0)).toFixed(3); }
-    else drawCanvasFire(dt, now);
+    else drawCanvasFire(dt * SPEEDS[st.speed].rate, now);
     document.documentElement.style.setProperty('--lvl', Math.min(1, st.level).toFixed(3));
     // Parpadeo suave: el objetivo cambia unas diez veces por segundo y la luz lo sigue con inercia.
     flickT -= dt; if (flickT <= 0) { flickT = .06 + Math.random() * .1; flickTo = .78 + Math.random() * .22; }
@@ -218,7 +254,7 @@
   if (MUSIC.length) { track = Math.floor(Math.random() * MUSIC.length); musicEl = new Audio('/audio/' + MUSIC[track]); musicEl.loop = true; musicEl.volume = 0; }
   else { $('tMusic').hidden = true; $('nextMusic').hidden = true; }
 
-  var ac = null, fireG, noiseBuf, crackT, fireReal = false, synthOn = false;
+  var ac = null, fireG, fireLP, noiseBuf, crackT, fireReal = false, synthOn = false;
   function startSynthFire() {
     if (synthOn || fireReal || !ac) return; synthOn = true;
     noiseBuf = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate); var d = noiseBuf.getChannelData(0), l = 0;
@@ -241,7 +277,9 @@
   function audioInit() {
     var C = window.AudioContext || window.webkitAudioContext; if (!C) return false;
     ac = new C();
-    fireG = ac.createGain(); fireG.gain.value = 0; fireG.connect(ac.destination);
+    fireG = ac.createGain(); fireG.gain.value = 0;
+    fireLP = ac.createBiquadFilter(); fireLP.type = 'lowpass'; fireLP.frequency.value = SPEEDS[st.speed].cut;
+    fireG.connect(fireLP); fireLP.connect(ac.destination);
     if (CFG.fireAudio) loadFireAudio(); else startSynthFire();
     return true;
   }
@@ -255,7 +293,8 @@
   function audioEnd() {}
   function audioLevel(dt) {
     var f = fireOn ? Math.min(1, st.level) : 0;
-    if (ac && fireG) fireG.gain.setTargetAtTime(f * (fireReal ? .95 : .55), ac.currentTime, .3);
+    var sp = SPEEDS[st.speed];
+    if (ac && fireG) { fireG.gain.setTargetAtTime(f * sp.vol * (fireReal ? .95 : .55), ac.currentTime, .3); fireLP.frequency.setTargetAtTime(sp.cut, ac.currentTime, .4); }
     if (musicEl) { var t = (musicOn && st.lit && !st.embers) ? .6 : 0; musicVol += (t - musicVol) * Math.min(1, dt * .8); musicEl.volume = Math.max(0, Math.min(1, musicVol)); }
   }
   function crackle(v) {
@@ -270,7 +309,7 @@
     crackT = setTimeout(function () {
       if (st.lit && st.level > .08) { crackle(st.level); if (Math.random() < .35) setTimeout(function () { crackle(st.level * .7); }, 50 + Math.random() * 90); }
       loopCrackle();
-    }, 90 + Math.random() * 520 / (.3 + st.level));
+    }, (90 + Math.random() * 520 / (.3 + st.level)) / SPEEDS[st.speed].rate);
   }
   $('tFire').onclick = function () { fireOn = !fireOn; this.setAttribute('aria-pressed', fireOn); };
   $('tMusic').onclick = function () { musicOn = !musicOn; this.setAttribute('aria-pressed', musicOn); };

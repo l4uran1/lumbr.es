@@ -83,6 +83,10 @@ body.embers .done { opacity: 1; pointer-events: auto; }
 .btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--smoke); transition: opacity .6s ease, border-color .2s; }
 .btn:hover { border-color: var(--ash); }
 .btn svg { display: block; }
+/* Velocidad de la lumbre: la aguja del cuentarrevoluciones baja de rápida (0) a intermedia (1) y baja (2). */
+.speed .needle { transform-origin: 12px 17px; transition: transform .4s ease; }
+.speed[data-speed="1"] .needle { transform: rotate(-48deg); }
+.speed[data-speed="2"] .needle { transform: rotate(-96deg); }
 .btn .off, .btn[aria-pressed="false"] .on { display: none; }
 .btn[aria-pressed="false"] .off { display: block; }
 .btn[aria-pressed="false"] { color: var(--ash); }
@@ -96,18 +100,19 @@ body.embers .done { opacity: 1; pointer-events: auto; }
 .note a { color: var(--flame); margin-left: 6px; white-space: nowrap; }
 .tip { display: block; margin-top: 18px; font-size: 14px; color: var(--flame); text-underline-offset: 3px; }
 
-/* Pantalla completa: solo el fuego y el paisaje. Título y lugar se atenúan; de los controles quedan
-   el contador y el icono para salir, discretos hasta que se pasa el ratón o se toca. */
+/* Pantalla completa: solo el fuego y el paisaje. Título y lugar se atenúan; los controles siguen todos,
+   pero difuminados, sin borde ni fondo, hasta que se pasa el ratón, se toca o se llega con el teclado. */
 .top { transition: opacity .8s ease; }
 body.fs .top { opacity: .32; pointer-events: none; }
 body.fs .tag { opacity: .35; }
 body.fs .bar { background: none; }
-body.fs .bar .btn:not(#full) { display: none; }
-body.fs .clock, body.fs #full { opacity: .38; }
-body.fs #full { border-color: transparent; background: none; }
+body.fs .clock { opacity: .22; }
+body.fs .bar .btn { opacity: .14; border-color: transparent; background: none; }
 body.fs #full .enter { display: none; }
 body.fs #full .exit { display: block; }
-body.fs .bar:hover .clock, body.fs .bar:hover #full, body.fs #full:focus-visible { opacity: .95; }
+body.fs .bar:hover .clock, body.fs .bar:focus-within .clock { opacity: .95; }
+body.fs .bar:hover .btn, body.fs .bar:focus-within .btn { opacity: .75; }
+body.fs .bar .btn:hover, body.fs .bar .btn:focus-visible { opacity: 1; }
 
 @media (max-width: 520px) {
   .bar { gap: 6px; padding: 8px 10px 10px; }
@@ -121,3 +126,13 @@ body.fs .bar:hover .clock, body.fs .bar:hover #full, body.fs #full:focus-visible
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Modal de propina: el panel de Ko-fi dentro de la web, con el fuego detrás. */
+.tipbox { width: min(94vw, 440px); max-height: 92vh; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: var(--night); color: var(--ink); display: none; flex-direction: column; gap: 10px; }
+.tipbox[open] { display: flex; }
+.tipbox::backdrop { background: rgba(6, 6, 7, .6); backdrop-filter: blur(3px); }
+.tipbox-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.tipbox h2 { margin: 0; font: 400 26px/1.1 var(--display); }
+.tipbox p { margin: 0; font-size: 13px; color: var(--ash); }
+.tipbox iframe { width: 100%; height: min(640px, 64vh); border: 0; border-radius: 10px; background: #f9f9f9; }
+.tipbox-out { font-size: 13px; color: var(--flame); text-align: center; text-underline-offset: 3px; }

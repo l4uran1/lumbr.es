@@ -52,7 +52,6 @@
     <button class="chip" data-min="5" aria-pressed="false">5 min</button>
     <button class="chip" data-min="15" aria-pressed="true">15 min</button>
     <button class="chip" data-min="30" aria-pressed="false">30 min</button>
-    <button class="chip" data-min="0" aria-pressed="false">Sin fin</button>
   </div>
   <button class="light" id="light">Enciende la lumbre</button>
 </section>
@@ -66,6 +65,9 @@
 
 <nav class="bar" aria-label="Controles">
   <span class="clock" id="clock">15:00</span>
+  <button class="btn speed" id="speed" data-speed="0" aria-label="Velocidad de la lumbre: rápida" title="Velocidad de la lumbre: rápida">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 17a8.5 8.5 0 1 1 17 0"/><path class="needle" d="M12 17l4.6-5.2"/><circle cx="12" cy="17" r="1.2" fill="currentColor"/></svg>
+  </button>
   <button class="btn" id="tFire" aria-pressed="true" aria-label="Sonido del fuego" title="Sonido del fuego">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="on"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18 6.5a8 8 0 0 1 0 11"/></svg>
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="off"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4z"/><path d="M16 9.5l5 5"/><path d="M21 9.5l-5 5"/></svg>
@@ -92,6 +94,19 @@
   </button>
 </nav>
 <div class="note" id="note" role="status"></div>
+
+<!-- Propina sin salir de la web: el panel de Ko-fi dentro de un modal. El enlace de abajo es el plan B si no carga. -->
+<dialog class="tipbox" id="tipBox" aria-labelledby="tipTitle">
+  <div class="tipbox-head">
+    <h2 id="tipTitle">Echa un leño a Lumbr.es</h2>
+    <button class="btn" id="tipClose" aria-label="Cerrar" title="Cerrar">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <p>Gracias por mantener viva la lumbre. El pago lo gestiona Ko-fi, de forma segura.</p>
+  <iframe id="tipFrame" title="Propina en Ko-fi" loading="lazy"></iframe>
+  <a class="tipbox-out" id="tipOut" target="_blank" rel="noopener">¿No carga? Ábrelo en Ko-fi</a>
+</dialog>
 
 <script id="data" type="application/json">{{DATA}}</script>
 <script src="/app.js" defer></script>
