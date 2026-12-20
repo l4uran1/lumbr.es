@@ -116,7 +116,15 @@ body.embers .done { opacity: 1; pointer-events: auto; transition: opacity 2s eas
 .gift input:focus-visible { outline: 2px solid var(--flame); outline-offset: 2px; }
 /* Lumbre regalada: el titular lleva una frase más larga. */
 .hearth h2.gifted { font-size: clamp(28px, 4.6vw, 46px); max-width: 18ch; }
-.more { margin: 4px 0 0; font-size: 13px; color: var(--ash); }
+.gift-link { display: inline-flex; align-items: center; gap: 7px; margin-top: 4px; font-size: 14px; color: var(--ink); opacity: .85; text-underline-offset: 3px; text-decoration-color: rgba(244, 236, 226, .35); }
+.gift-link:hover { opacity: 1; }
+/* El nombre del lugar abre la lista de lugares. */
+.place-link { display: block; color: inherit; text-decoration: none; }
+.place-link h1 svg { display: inline-block; margin-left: 6px; vertical-align: middle; opacity: .55; }
+.place-link:hover h1 svg { opacity: 1; }
+.tvbox { width: min(92vw, 380px); }
+.tvbox ul { margin: 2px 0 0; padding-left: 18px; display: grid; gap: 8px; font-size: 14px; color: #d9d1c6; }
+.tvbox p { font-size: 14px; }
 .hearth .gift-note { font-family: var(--display); font-size: clamp(19px, 2.6vw, 24px); color: var(--flame); max-width: 26ch; margin-top: -6px; text-wrap: balance; }
 /* Página para preparar un regalo */
 .doc-page .lead { font-size: 17px; }
@@ -130,7 +138,6 @@ body.embers .done { opacity: 1; pointer-events: auto; transition: opacity 2s eas
 .giftout input { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--night); color: var(--ink); font: inherit; font-size: 14px; }
 .giftout-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .doc-page .giftout-actions .chip { color: var(--ink); text-decoration: none; font-size: 14px; }
-.more a { text-underline-offset: 3px; text-decoration-color: rgba(244, 236, 226, .3); }
 .suggest { display: grid; gap: 8px; max-width: 440px; margin-top: 10px; }
 .suggest label { font-size: 14px; color: #d9d1c6; margin-top: 6px; }
 .suggest label span { color: var(--ash); }

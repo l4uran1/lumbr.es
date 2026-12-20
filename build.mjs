@@ -18,11 +18,11 @@ const legal = config.legal || {};
 const hasLegal = Boolean(legal.owner && legal.email);
 const legalLinks = hasLegal ? '  <p class="legal"><a href="/aviso-legal/">Aviso legal</a> · <a href="/privacidad/">Privacidad</a></p>\n' : '';
 
-// Enlaces de la portada: la lista de lugares y, si hay correo de contacto, proponer uno nuevo.
+// Bajo el botón de la portada, un único enlace: regalar una lumbre. La lista de lugares se abre desde el nombre del lugar.
 const propose = legal.email ? `mailto:${legal.email}?subject=${encodeURIComponent('Propongo un lugar para Lumbr.es')}` : '';
 // Con suggestKey (clave pública de Web3Forms) en site.config.json, las propuestas van por formulario en /lugares/; sin ella, por correo.
 const suggestKey = config.suggestKey || '';
-const moreLinks = '  <p class="more"><a href="/lugares/">Elige lugar</a> · <a href="/regala/">Regala una lumbre</a> · <a href="/regala/#tele">En la tele</a></p>\n';
+const moreLinks = '  <a class="gift-link" href="/regala/"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M3 7h18v3H3z"/><path d="M12 7v13"/><path d="M12 7c-1.200-3-5-3.500-5-1.200C7 7 10 7 12 7zm0 0c1.200-3 5-3.500 5-1.200C17 7 14 7 12 7z"/></svg>Regala una lumbre</a>\n';
 
 function page(scene) {
   const title = scene ? `Lumbre en ${scene.name} (${scene.region}) · Lumbr.es` : 'Lumbr.es · Una pausa junto al fuego';

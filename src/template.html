@@ -53,8 +53,10 @@
 <header class="top">
   <a class="brand" href="/">lumbr<span>.</span>es</a>
   <div class="place">
-    <h1 id="placeName">{{PLACE}}</h1>
-    <p id="placeRegion">{{REGION}}</p>
+    <a class="place-link" href="/lugares/" aria-label="Elegir otro lugar" title="Elegir otro lugar">
+      <h1><span id="placeName">{{PLACE}}</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></h1>
+      <p id="placeRegion">{{REGION}}</p>
+    </a>
     <span class="tag" id="placeTag" hidden></span>
   </div>
 </header>
@@ -108,12 +110,32 @@
   <button class="btn log" id="log" aria-label="Echa un leño: 5 minutos más" title="Echa un leño: 5 minutos más">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 3.5c.8 2.8 4.5 4.600 4.5 9a4.5 4.5 0 0 1-9 0c0-1.8.9-3.200 1.900-4.200.1 1.400.7 2.400 1.5 2.5C11 9 10.3 6 11 3.5z"/><path d="M19 3v5"/><path d="M16.5 5.5h5"/></svg>
   </button>
+  <button class="btn" id="tv" aria-label="Cómo ponerla en la tele" title="Cómo ponerla en la tele" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8.5 20.5h7"/><path d="M12 17v3.5"/></svg>
+  </button>
   <button class="btn" id="full" aria-label="Pantalla completa" title="Pantalla completa">
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="enter"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="exit"><path d="M9 4v5H4"/><path d="M15 4v5h5"/><path d="M9 20v-5H4"/><path d="M15 20v-5h5"/></svg>
   </button>
 </nav>
 <div class="note" id="note" role="status" hidden></div>
+
+<!-- Ayuda para poner la lumbre en la tele -->
+<dialog class="tipbox tvbox" id="tvBox" aria-labelledby="tvTitle">
+  <div class="tipbox-head">
+    <h2 id="tvTitle">En la tele</h2>
+    <button class="btn" id="tvClose" aria-label="Cerrar" title="Cerrar">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <ul>
+    <li><strong>iPhone, iPad o Mac:</strong> «Duplicar pantalla» (AirPlay).</li>
+    <li><strong>Android o Chrome:</strong> «Enviar» a un Chromecast o Google TV.</li>
+    <li><strong>Portátil:</strong> un cable HDMI.</li>
+    <li><strong>Smart TV:</strong> abre lumbr.es en su navegador.</li>
+  </ul>
+  <p>Luego enciende la lumbre y pulsa pantalla completa.</p>
+</dialog>
 
 <!-- Propina sin salir de la web: el panel de Ko-fi dentro de un modal. El enlace de abajo es el plan B si no carga. -->
 <dialog class="tipbox" id="tipBox" aria-labelledby="tipTitle">

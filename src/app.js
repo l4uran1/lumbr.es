@@ -154,6 +154,11 @@
     copyText(url).then(function () { say('Enlace copiado. Pégalo donde quieras.'); logEvent('Comparte', { via: 'copia', regalo: via }); },
       function () { say('Copia este enlace: ' + url); });
   };
+  // Ayuda para la tele: un panel breve desde el icono de la barra. Sin <dialog>, lleva a la página que lo explica.
+  var tvBox = $('tvBox');
+  $('tv').onclick = function () { if (tvBox.showModal) { tvBox.showModal(); logEvent('Abre la ayuda de la tele'); } else location.href = '/regala/#tele'; };
+  $('tvClose').onclick = function () { tvBox.close(); };
+  tvBox.addEventListener('click', function (e) { if (e.target === tvBox) tvBox.close(); });
   if (CFG.tipUrl) { $('tipLink').href = CFG.tipUrl; $('tipLink').hidden = false; }
   // Si la propina es de Ko-fi y el navegador tiene <dialog>, los enlaces a tipUrl abren el panel de Ko-fi en un modal.
   // Si no, siguen abriendo Ko-fi en una pestaña nueva, como antes.
