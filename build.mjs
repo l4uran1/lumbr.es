@@ -1,6 +1,7 @@
 // Genera el sitio estático en dist/: una página por paisaje (/valle-de-aran/) más la home.
 // Sin dependencias: basta con Node 18 o superior.
 import { readFile, writeFile, mkdir, cp, rm } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 
 const scenes = JSON.parse(await readFile('scenes.json', 'utf8'));
 const config = JSON.parse(await readFile('site.config.json', 'utf8'));
@@ -31,6 +32,8 @@ function page(scene) {
     REGION: esc(scene ? scene.region : ''),
     DATA: data,
     SITE: esc(site),
+    // Imagen al compartir: la del paisaje (public/og/<id>.jpg) si existe; si no, la general.
+    OGIMG: esc(site + (scene && existsSync(`public/og/${scene.id}.jpg`) ? `/og/${scene.id}.jpg` : '/og.jpg')),
     LEGAL_LINKS: legalLinks,
     ANALYTICS: analytics,
   };
