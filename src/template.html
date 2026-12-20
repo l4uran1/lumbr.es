@@ -69,7 +69,7 @@
   <button class="light" id="light">Enciende la lumbre</button>
 {{LEGAL_LINKS}}</section>
 
-<section class="done" id="done" aria-live="polite">
+<section class="done" id="done" aria-live="polite" hidden>
   <h2>La lumbre se ha consumido</h2>
   <p>Ya puedes volver. Aquí seguirá cuando la necesites.</p>
   <button class="chip" id="again">Encender otra</button>
@@ -103,7 +103,7 @@
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="exit"><path d="M9 4v5H4"/><path d="M15 4v5h5"/><path d="M9 20v-5H4"/><path d="M15 20v-5h5"/></svg>
   </button>
 </nav>
-<div class="note" id="note" role="status"></div>
+<div class="note" id="note" role="status" hidden></div>
 
 <!-- Propina sin salir de la web: el panel de Ko-fi dentro de un modal. El enlace de abajo es el plan B si no carga. -->
 <dialog class="tipbox" id="tipBox" aria-labelledby="tipTitle">

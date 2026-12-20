@@ -82,10 +82,12 @@ body.unlit .backdrop { filter: brightness(.62) saturate(.8); }
 .light { padding: 14px 30px; border-radius: 99px; border: 0; background: var(--ember); color: #1b0e04; font-weight: 600; font-size: 17px; box-shadow: 0 0 44px rgba(255, 138, 61, .45); }
 .light:hover { background: var(--flame); }
 body.lit .hearth { opacity: 0; pointer-events: none; }
-.done { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); width: min(90vw, 460px); text-align: center; opacity: 0; pointer-events: none; transition: opacity 2s ease; }
+.done { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); width: min(90vw, 460px); text-align: center; opacity: 0; pointer-events: none; }
 .done h2 { font-family: var(--display); font-weight: 400; font-size: clamp(30px, 5vw, 46px); margin: 0 0 8px; text-wrap: balance; }
 .done p { margin: 0 0 16px; color: var(--ash); }
-body.embers .done { opacity: 1; pointer-events: auto; }
+/* El fundido solo se aplica al aparecer. Si estuviera en la regla base, al cargar la página el navegador
+   podía animar de visible a oculto y enseñar este mensaje durante un instante. */
+body.embers .done { opacity: 1; pointer-events: auto; transition: opacity 2s ease; }
 
 /* Controles: iconos, con el nombre en el título y en aria-label. */
 .bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 9px 16px 11px; background: linear-gradient(to top, rgba(6, 8, 13, .92), transparent); transition: opacity .6s ease; }

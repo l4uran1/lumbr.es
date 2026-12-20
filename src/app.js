@@ -104,11 +104,13 @@
   // Analítica: eventos con nombre; si el script no está cargado, no hace nada.
   function logEvent(name, data) { try { if (window.va) window.va('event', data ? { name: name, data: data } : { name: name }); } catch (e) {} }
   function setState(c) { var b = document.body.classList; b.remove('lit', 'unlit', 'embers'); c.split(' ').forEach(function (x) { b.add(x); }); }
+  // El mensaje de fin de lumbre nace oculto en el HTML y se habilita aquí, ya con los estilos cargados.
+  $('done').hidden = false;
   var st = { lit: false, embers: false, total: 15 * 60, left: 15 * 60, level: 0, boost: 0 };
   var noteT;
   // Aviso breve. Con "link" añade un enlace (se usa para la propina) y se queda algo más de tiempo.
   function say(t, link) {
-    var n = $('note'); n.textContent = t;
+    var n = $('note'); n.hidden = false; n.textContent = t;
     if (link) { var l = document.createElement('a'); l.href = link.url; l.target = '_blank'; l.rel = 'noopener'; l.textContent = link.text; n.appendChild(l); }
     n.classList.add('show'); clearTimeout(noteT); noteT = setTimeout(function () { n.classList.remove('show'); }, link ? 7000 : 3600);
   }
