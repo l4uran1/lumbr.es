@@ -92,7 +92,9 @@ body.embers .done { opacity: 1; pointer-events: auto; }
 #full .exit { display: none; }
 .clock { font-variant-numeric: tabular-nums; min-width: 58px; text-align: center; color: var(--flame); font-weight: 500; transition: opacity .6s ease; }
 .note { position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%); padding: 8px 14px; border-radius: 10px; background: var(--smoke); border: 1px solid var(--line); font-size: 13px; max-width: min(92vw, 440px); text-align: center; opacity: 0; transition: opacity .4s; pointer-events: none; }
-.note.show { opacity: 1; }
+.note.show { opacity: 1; pointer-events: auto; }
+.note a { color: var(--flame); margin-left: 6px; white-space: nowrap; }
+.tip { display: block; margin-top: 18px; font-size: 14px; color: var(--flame); text-underline-offset: 3px; }
 
 /* Pantalla completa: solo el fuego y el paisaje. Título y lugar se atenúan; de los controles quedan
    el contador y el icono para salir, discretos hasta que se pasa el ratón o se toca. */

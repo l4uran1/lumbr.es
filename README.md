@@ -46,7 +46,7 @@ bash scripts/preparar-video.sh ~/Downloads/clip-de-mixkit.mp4 fuego-chimenea.mp4
 
 **Música.** Las pistas (MP3) en `public/audio/` y sus nombres en `music`, por ejemplo `["calma-1.mp3", "calma-2.mp3"]`. Con la lista vacía no hay música y sus botones no aparecen.
 
-**Propina.** El enlace de Ko-fi o de Stripe en `tipUrl`. El botón "Echa un leño" aviva el fuego, suma 5 minutos y abre ese enlace.
+**Propina.** El enlace de Ko-fi o de Stripe en `tipUrl`. El botón de la llama aviva el fuego y suma 5 minutos, y el aviso que muestra incluye el enlace de propina; también aparece al consumirse la lumbre.
 
 Guarda junto a cada archivo de terceros su origen y su licencia (ver `CREDITOS.md`).
 

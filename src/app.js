@@ -93,7 +93,13 @@
   function setState(c) { var b = document.body.classList; b.remove('lit', 'unlit', 'embers'); c.split(' ').forEach(function (x) { b.add(x); }); }
   var st = { lit: false, embers: false, total: 15 * 60, left: 15 * 60, level: 0, boost: 0 };
   var noteT;
-  function say(t) { var n = $('note'); n.textContent = t; n.classList.add('show'); clearTimeout(noteT); noteT = setTimeout(function () { n.classList.remove('show'); }, 3600); }
+  // Aviso breve. Con "link" añade un enlace (se usa para la propina) y se queda algo más de tiempo.
+  function say(t, link) {
+    var n = $('note'); n.textContent = t;
+    if (link) { var l = document.createElement('a'); l.href = link.url; l.target = '_blank'; l.rel = 'noopener'; l.textContent = link.text; n.appendChild(l); }
+    n.classList.add('show'); clearTimeout(noteT); noteT = setTimeout(function () { n.classList.remove('show'); }, link ? 7000 : 3600);
+  }
+  if (CFG.tipUrl) { $('tipLink').href = CFG.tipUrl; $('tipLink').hidden = false; }
   function fmt(s) { if (!st.total) return 'Sin fin'; s = Math.max(0, Math.ceil(s)); var m = Math.floor(s / 60), x = s % 60; return (m < 10 ? '0' : '') + m + ':' + (x < 10 ? '0' : '') + x; }
   $('times').onclick = function (e) {
     var b = e.target.closest('button'); if (!b) return;
@@ -111,8 +117,8 @@
     if (!st.lit || st.embers) { say('Primero enciende la lumbre.'); return; }
     st.boost = 1; if (st.total) { st.left += 300; st.total = Math.max(st.total, st.left); }
     crackle(1); crackle(.8);
-    if (CFG.tipUrl) { say('Un leño más: 5 minutos extra. Gracias por avivar Lumbr.es.'); try { window.open(CFG.tipUrl, '_blank', 'noopener'); } catch (e) {} }
-    else say('Un leño más: 5 minutos extra.');
+    // El leño es gratis; la propina se ofrece al lado, sin abrir nada por su cuenta.
+    say('Un leño más: 5 minutos extra.', CFG.tipUrl ? { url: CFG.tipUrl, text: '¿Invitas tú a uno?' } : null);
   };
   // Pantalla completa: la clase "fs" esconde los controles. Si el navegador no deja usar la pantalla completa
   // real (por ejemplo, Safari en iPhone), se queda igualmente en este modo limpio dentro de la ventana.
