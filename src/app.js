@@ -148,7 +148,7 @@
     var min = Math.round((st.picked || st.total) / 60);
     var url = location.origin + (cur ? '/' + cur.id + '/' : '/') + (who ? giftHash(who, '', min) : '');
     var where = cur ? ' en ' + cur.name : '';
-    var data = { title: 'Lumbr.es', text: (who ? 'Te he dejado una lumbre encendida' : 'Una pausa junto al fuego') + where + '.', url: url };
+    var data = { title: 'Lumbr.es', text: (who ? 'Te regalo una lumbre' : 'Una pausa junto al fuego') + where + '.', url: url };
     var via = who ? 'con nombre' : 'sin nombre';
     giftReset();
     if (navigator.share) {
@@ -199,7 +199,7 @@
     try { if (location.hash) history.replaceState(null, '', location.pathname); } catch (e) {} // fuera del enlace antes de que lo vea la analítica
     var who = (q.de || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30);
     if (!who) return;
-    var t = $('hearthTitle'); t.textContent = who + ' te ha dejado una lumbre encendida'; t.classList.add('gifted');
+    var t = $('hearthTitle'); t.textContent = who + ' te regala una lumbre'; t.classList.add('gifted'); $('light').textContent = 'Enciéndela';
     var note = (q.nota || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
     if (note) { var n = $('hearthNote'); n.textContent = '«' + note + '»'; n.hidden = false; }
     var chip = $('times').querySelector('[data-min="' + (+q.min || 0) + '"]'); if (chip) chip.click();

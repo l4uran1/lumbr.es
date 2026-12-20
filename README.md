@@ -56,7 +56,7 @@ Guarda junto a cada archivo de terceros su origen y su licencia (ver `CREDITOS.m
 
 **Cambio de paisaje.** Mientras la lumbre arde, el paisaje cambia solo cada `sceneMinutes` minutos (`site.config.json`; `0` lo desactiva). El botón de otro paisaje reinicia la cuenta.
 
-**Regalar una lumbre.** Al consumirse, «Regala esta lumbre» pide un nombre opcional y comparte el enlace del paisaje con `#Nombre`. Quien lo abre ve «Nombre te ha dejado una lumbre encendida» y la duración ya elegida. Esa parte del enlace no llega al servidor y se quita de la barra de direcciones al cargar.
+**Regalar una lumbre.** Al consumirse, «Regala esta lumbre» pide un nombre opcional y comparte el enlace del paisaje con `#Nombre`. Quien lo abre ve «Nombre te regala una lumbre», con el botón «Enciéndela», y la duración ya elegida. Esa parte del enlace no llega al servidor y se quita de la barra de direcciones al cargar.
 
 **Enlace de regalo.** `lumbr.es/<lugar>/#Nombre:Dedicatoria:minutos`: los espacios van como `_`, la dedicatoria y los minutos son opcionales (sin minutos son 2 horas). Los enlaces antiguos (`#de=…&min=…`) siguen funcionando.
 

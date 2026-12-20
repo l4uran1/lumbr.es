@@ -108,7 +108,7 @@ if (hasLegal) {
 }
 // Página para preparar un regalo: se indexa y lleva su propia imagen al compartir.
 {
-  const title = 'Regala una lumbre', desc = 'Regala una lumbre encendida frente a un paisaje de España, lista para poner en la tele durante la cena de Navidad.';
+  const title = 'Regala una lumbre', desc = 'Regala una lumbre frente a un paisaje de España, lista para encender y poner en la tele durante la cena de Navidad.';
   const img = existsSync('public/og-regala.jpg') ? '/og-regala.jpg' : '/og.jpg';
   const head = `<meta name="description" content="${esc(desc)}">
 <meta property="og:title" content="${esc(title)} · Lumbr.es">
