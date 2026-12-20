@@ -1,0 +1,82 @@
+  <p class="lead">Elige un lugar, firma con tu nombre y envía el enlace. Quien lo abra verá una lumbre encendida de tu parte, lista para poner en la tele durante la cena.</p>
+
+  <form class="suggest giftmaker" id="maker" novalidate>
+    <label for="gmName">Tu nombre</label>
+    <input id="gmName" type="text" maxlength="30" autocomplete="given-name" placeholder="Para que sepan de quién es">
+
+    <label for="gmNote">Dedicatoria <span>(opcional)</span></label>
+    <input id="gmNote" type="text" maxlength="80" placeholder="Para la cena de Nochebuena">
+
+    <label for="gmPlace">Lugar</label>
+    <select id="gmPlace">
+      <option value="">Sorpresa (uno al azar)</option>
+{{OPTIONS}}
+    </select>
+
+    <span class="label" id="gmTimeLabel">Duración</span>
+    <div class="times" id="gmTimes" role="group" aria-labelledby="gmTimeLabel">
+      <button type="button" class="chip" data-min="15" aria-pressed="false">15 min</button>
+      <button type="button" class="chip" data-min="30" aria-pressed="false">30 min</button>
+      <button type="button" class="chip" data-min="120" aria-pressed="true">2 h</button>
+    </div>
+
+    <button class="light" type="submit">Preparar el regalo</button>
+    <p class="suggest-note" id="gmMsg" role="status"></p>
+  </form>
+
+  <div class="giftout" id="gmOut" hidden>
+    <h2>Tu lumbre está lista</h2>
+    <p>Envía este enlace a quien quieras:</p>
+    <input id="gmLink" type="text" readonly aria-label="Enlace del regalo">
+    <div class="giftout-actions">
+      <button class="chip" id="gmShare" type="button">Compartir</button>
+      <button class="chip" id="gmCopy" type="button">Copiar enlace</button>
+      <a class="chip" id="gmOpen" target="_blank" rel="noopener">Ver cómo queda</a>
+    </div>
+  </div>
+
+  <h2 id="tele">Cómo ponerla en la tele</h2>
+  <ul>
+    <li><strong>Desde iPhone, iPad o Mac.</strong> Abre el enlace y usa «Duplicar pantalla» (AirPlay) hacia un Apple TV o una tele compatible.</li>
+    <li><strong>Desde Android o desde Chrome en el ordenador.</strong> Usa «Enviar» hacia un Chromecast o una tele con Google TV.</li>
+    <li><strong>Con un portátil.</strong> Conéctalo a la tele con un cable HDMI.</li>
+    <li><strong>En el navegador de la propia tele.</strong> Escribe lumbr.es y elige el lugar.</li>
+  </ul>
+  <p>Después enciende la lumbre y pulsa el botón de pantalla completa: se quedan solo el paisaje y el fuego. El sonido sale por la tele, y el paisaje va cambiando solo cada pocos minutos.</p>
+
+  <script>
+  (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var min = 120, url = '', text = '';
+    function clean(v, n) { return v.replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n); }
+    function ev(name, data) { try { if (window.va) window.va('event', { name: name, data: data }); } catch (e) {} }
+    try { $('gmName').value = localStorage.getItem('lumbres.name') || ''; } catch (e) {}
+    $('gmTimes').onclick = function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      [].forEach.call(this.children, function (c) { c.setAttribute('aria-pressed', c === b); });
+      min = +b.dataset.min;
+    };
+    $('maker').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var who = clean($('gmName').value, 30), note = clean($('gmNote').value, 80), sel = $('gmPlace'), place = sel.value;
+      if (!who) { $('gmMsg').textContent = 'Escribe tu nombre para firmar el regalo.'; $('gmName').focus(); return; }
+      $('gmMsg').textContent = '';
+      try { localStorage.setItem('lumbres.name', who); } catch (err) {}
+      url = location.origin + '/' + (place ? place + '/' : '') + '#de=' + encodeURIComponent(who) + '&min=' + min + (note ? '&nota=' + encodeURIComponent(note) : '');
+      text = 'Te he dejado una lumbre encendida' + (place ? ' en ' + sel.options[sel.selectedIndex].dataset.name : '') + '. Ábrela y ponla en la tele durante la cena.';
+      $('gmLink').value = url; $('gmOpen').href = url;
+      $('gmShare').hidden = !navigator.share;
+      $('gmOut').hidden = false; $('gmOut').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      ev('Crea un regalo', { minutos: min, lugar: place || 'sorpresa', dedicatoria: note ? 'sí' : 'no' });
+    });
+    $('gmShare').onclick = function () {
+      navigator.share({ title: 'Lumbr.es', text: text, url: url }).then(function () { ev('Comparte', { via: 'menu', regalo: 'página' }); }).catch(function () {});
+    };
+    $('gmCopy').onclick = function () {
+      var b = this, full = text + ' ' + url;
+      function ok() { b.textContent = 'Copiado'; setTimeout(function () { b.textContent = 'Copiar enlace'; }, 2200); ev('Comparte', { via: 'copia', regalo: 'página' }); }
+      function old() { var i = $('gmLink'); i.value = full; i.select(); var done = false; try { done = document.execCommand('copy'); } catch (e) {} i.value = url; if (done) ok(); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(full).then(ok, old); else old();
+    };
+  })();
+  </script>

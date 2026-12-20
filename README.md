@@ -58,6 +58,8 @@ Guarda junto a cada archivo de terceros su origen y su licencia (ver `CREDITOS.m
 
 **Regalar una lumbre.** Al consumirse, «Regala esta lumbre» pide un nombre opcional y comparte el enlace del paisaje con `#de=Nombre&min=15`. Quien lo abre ve «Nombre te ha dejado una lumbre encendida» y la duración ya elegida. Esa parte del enlace no llega al servidor y se quita de la barra de direcciones al cargar.
 
+**Página de regalo.** `/regala/` (`src/regala.html`) prepara el enlace sin tener que encender nada: nombre, dedicatoria opcional (`nota=`), lugar o sorpresa y duración. Incluye cómo poner la lumbre en la tele. Su imagen al compartir es `public/og-regala.jpg`.
+
 **Lugares.** `/lugares/` lista todos los paisajes e invita a proponer uno nuevo: con `suggestKey` (clave pública de Web3Forms) en `site.config.json` hay un formulario que llega por correo; sin ella, un enlace de correo a `legal.email`. La portada enlaza la lista.
 
 **Icono e imagen al compartir.** `public/favicon.svg` es el original; de él salen los PNG (`rsvg-convert -w 180 -h 180 public/favicon.svg -o public/apple-touch-icon.png`, y lo mismo para 32, 192 y 512). `public/og.jpg` (1200×630) es la imagen que aparece al compartir la portada. Cada paisaje tiene la suya en `public/og/<id>.jpg` (misma medida: la foto con el tono de anochecer, la hoguera, el nombre del lugar y la marca); si a un paisaje nuevo le falta, su página usa la general.

@@ -4,6 +4,7 @@
   var DATA = JSON.parse($('data').textContent);
   var SCENES = DATA.scenes;
   var CFG = DATA.config;
+  var GIFT = location.hash.slice(1); // se lee ya: al elegir paisaje en la portada cambia la dirección y la almohadilla se pierde
 
   /* ---------- Paisajes ---------- */
   // Cada paisaje puede tener varias fotos (scenes.json -> images) y se elige una al azar.
@@ -180,14 +181,16 @@
     [].forEach.call(this.children, function (c) { c.setAttribute('aria-pressed', c === b); });
     st.total = (+b.dataset.min) * 60; st.picked = st.total; st.left = st.total; $('clock').textContent = fmt(st.left);
   };
-  // Lumbre regalada: si el enlace trae #de=Nombre, lo dice el titular y deja elegida la duración de quien la envió.
+  // Lumbre regalada: si el enlace trae #de=Nombre, lo dice el titular, muestra la dedicatoria (nota=) y deja elegida la duración.
   (function () {
-    var h = location.hash.slice(1); if (!h) return;
+    var h = GIFT; if (!h) return;
     var q = {}; h.split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) { try { q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } catch (e) {} } });
-    try { history.replaceState(null, '', location.pathname); } catch (e) {} // fuera del enlace antes de que lo vea la analítica
+    try { if (location.hash) history.replaceState(null, '', location.pathname); } catch (e) {} // fuera del enlace antes de que lo vea la analítica
     var who = (q.de || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30);
     if (!who) return;
     var t = $('hearthTitle'); t.textContent = who + ' te ha dejado una lumbre encendida'; t.classList.add('gifted');
+    var note = (q.nota || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    if (note) { var n = $('hearthNote'); n.textContent = '«' + note + '»'; n.hidden = false; }
     var chip = $('times').querySelector('[data-min="' + (+q.min || 0) + '"]'); if (chip) chip.click();
     logEvent('Abre un regalo');
   })();

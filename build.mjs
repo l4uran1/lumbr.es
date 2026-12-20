@@ -22,7 +22,7 @@ const legalLinks = hasLegal ? '  <p class="legal"><a href="/aviso-legal/">Aviso 
 const propose = legal.email ? `mailto:${legal.email}?subject=${encodeURIComponent('Propongo un lugar para Lumbr.es')}` : '';
 // Con suggestKey (clave pública de Web3Forms) en site.config.json, las propuestas van por formulario en /lugares/; sin ella, por correo.
 const suggestKey = config.suggestKey || '';
-const moreLinks = '  <p class="more"><a href="/lugares/">Elige lugar</a></p>\n';
+const moreLinks = '  <p class="more"><a href="/lugares/">Elige lugar</a> · <a href="/regala/">Regala una lumbre</a> · <a href="/regala/#tele">En la tele</a></p>\n';
 
 function page(scene) {
   const title = scene ? `Lumbre en ${scene.name} (${scene.region}) · Lumbr.es` : 'Lumbr.es · Una pausa junto al fuego';
@@ -106,8 +106,31 @@ if (hasLegal) {
   await mkdir('dist/lugares', { recursive: true });
   await writeFile('dist/lugares/index.html', doc.split('{{TITLE}}').join('Lugares').split('{{CANONICAL}}').join(esc(`${site}/lugares/`)).split('{{BODY}}').join(body));
 }
+// Página para preparar un regalo: se indexa y lleva su propia imagen al compartir.
+{
+  const title = 'Regala una lumbre', desc = 'Regala una lumbre encendida frente a un paisaje de España, lista para poner en la tele durante la cena de Navidad.';
+  const img = existsSync('public/og-regala.jpg') ? '/og-regala.jpg' : '/og.jpg';
+  const head = `<meta name="description" content="${esc(desc)}">
+<meta property="og:title" content="${esc(title)} · Lumbr.es">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="${esc(site)}/regala/">
+<meta property="og:image" content="${esc(site + img)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="Lumbr.es">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="${esc(site + img)}">
+`;
+  const doc = (await readFile('src/legal.html', 'utf8')).replace('<meta name="robots" content="noindex">\n', head).replace('</body>', `${analytics}\n</body>`);
+  const options = [...scenes].sort((a, b) => a.name.localeCompare(b.name, 'es')).map((s) => `      <option value="${esc(s.id)}" data-name="${esc(s.name)}">${esc(s.name)} · ${esc(s.region)}</option>`).join('\n');
+  const body = (await readFile('src/regala.html', 'utf8')).split('{{OPTIONS}}').join(options);
+  await mkdir('dist/regala', { recursive: true });
+  await writeFile('dist/regala/index.html', doc.split('{{TITLE}}').join(title).split('{{CANONICAL}}').join(esc(`${site}/regala/`)).split('{{BODY}}').join(body));
+}
 const legalUrls = hasLegal ? ['/aviso-legal/', '/privacidad/'] : [];
-const urls = ['/', '/lugares/', ...scenes.map((s) => `/${s.id}/`), ...legalUrls].map((u) => `  <url><loc>${site}${u}</loc></url>`).join('\n');
+const urls = ['/', '/regala/', '/lugares/', ...scenes.map((s) => `/${s.id}/`), ...legalUrls].map((u) => `  <url><loc>${site}${u}</loc></url>`).join('\n');
 await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
 await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${site}/sitemap.xml\n`);
 console.log(`dist/ listo: ${scenes.length} paisajes.`);
