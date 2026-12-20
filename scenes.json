@@ -26,77 +26,77 @@
     "fallback": {"seed": 94, "sky": ["#0b1226", "#3a4a72", "#e39a6a"], "ridges": ["#3a4663", "#161d30"], "peak": 0.9, "water": 0.56, "stars": 0.6} },
   { "id": "ordesa", "name": "Ordesa", "region": "Huesca",
     "images": [
-      {"file": "ordesa-1.jpg", "focus": "50% 40%", "credit": {"name": "Mateo Krossler / Unsplash"}}
+      {"file": "ordesa-1.jpg", "focus": "50% 40%", "credit": {"name": "Mateo Krossler / Unsplash", "url": "https://unsplash.com/photos/YyaKU3tgklA"}}
     ],
     "fallback": {"seed": 101, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 1.0, "stars": 0.6} },
   { "id": "aiguestortes", "name": "Aigüestortes", "region": "Lleida",
     "images": [
-      {"file": "aiguestortes-1.jpg", "focus": "50% 45%", "credit": {"name": "Manuel Torres Garcia / Unsplash"}}
+      {"file": "aiguestortes-1.jpg", "focus": "50% 45%", "credit": {"name": "Manuel Torres Garcia / Unsplash", "url": "https://unsplash.com/photos/hKjGQJ-bC6E"}}
     ],
     "fallback": {"seed": 108, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 1.3, "stars": 0.6} },
   { "id": "lagos-de-covadonga", "name": "Lagos de Covadonga", "region": "Asturias",
     "images": [
-      {"file": "lagos-de-covadonga-1.jpg", "focus": "50% 40%", "credit": {"name": "Santiago Lacarta / Unsplash"}}
+      {"file": "lagos-de-covadonga-1.jpg", "focus": "50% 40%", "credit": {"name": "Santiago Lacarta / Unsplash", "url": "https://unsplash.com/photos/2JBlR1A80Gs"}}
     ],
     "fallback": {"seed": 115, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 1.6, "stars": 0.6} },
   { "id": "teide", "name": "Teide", "region": "Tenerife",
     "images": [
-      {"file": "teide-1.jpg", "focus": "55% 55%", "credit": {"name": "Maciek Sulkowski / Unsplash"}, "dusk": false}
+      {"file": "teide-1.jpg", "focus": "55% 55%", "credit": {"name": "Maciek Sulkowski / Unsplash", "url": "https://unsplash.com/photos/XMXEl9VzOiE"}, "dusk": false}
     ],
     "fallback": {"seed": 122, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 1.9, "stars": 0.6} },
   { "id": "zumaia", "name": "Zumaia", "region": "Gipuzkoa",
     "images": [
-      {"file": "zumaia-1.jpg", "focus": "60% 45%", "credit": {"name": "Laura Agustí / Unsplash"}, "dusk": false}
+      {"file": "zumaia-1.jpg", "focus": "60% 45%", "credit": {"name": "Laura Agustí / Unsplash", "url": "https://unsplash.com/photos/ck7EiOYVxYA"}, "dusk": false}
     ],
     "fallback": {"seed": 129, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 1.0, "stars": 0.6} },
   { "id": "faro-de-trafalgar", "name": "Faro de Trafalgar", "region": "Cádiz",
     "images": [
-      {"file": "faro-de-trafalgar-1.jpg", "focus": "35% 55%", "credit": {"name": "Martin / Unsplash"}, "dusk": false}
+      {"file": "faro-de-trafalgar-1.jpg", "focus": "35% 55%", "credit": {"name": "Martin / Unsplash", "url": "https://unsplash.com/photos/6txSrXgZon0"}, "dusk": false}
     ],
     "fallback": {"seed": 136, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 1.3, "stars": 0.6} },
   { "id": "bardenas-reales", "name": "Bardenas Reales", "region": "Navarra",
     "images": [
-      {"file": "bardenas-reales-1.jpg", "focus": "50% 40%", "credit": {"name": "JP Desvigne / Unsplash"}}
+      {"file": "bardenas-reales-1.jpg", "focus": "50% 40%", "credit": {"name": "JP Desvigne / Unsplash", "url": "https://unsplash.com/photos/WiM43fK2ZVE"}}
     ],
     "fallback": {"seed": 143, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 1.6, "stars": 0.6} },
   { "id": "palafrugell", "name": "Palafrugell", "region": "Girona",
     "images": [
-      {"file": "palafrugell-1.jpg", "focus": "50% 35%", "credit": {"name": "Susan Flynn / Unsplash"}}
+      {"file": "palafrugell-1.jpg", "focus": "50% 35%", "credit": {"name": "Susan Flynn / Unsplash", "url": "https://unsplash.com/photos/cHOkA_U_CPM"}}
     ],
     "fallback": {"seed": 150, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 1.9, "stars": 0.6} },
   { "id": "casares", "name": "Casares", "region": "Málaga",
     "images": [
-      {"file": "casares-1.jpg", "focus": "50% 40%", "credit": {"name": "Francisco Moreno / Unsplash"}}
+      {"file": "casares-1.jpg", "focus": "50% 40%", "credit": {"name": "Francisco Moreno / Unsplash", "url": "https://unsplash.com/photos/ovgRb5WLWMQ"}}
     ],
     "fallback": {"seed": 157, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 1.0, "stars": 0.6} },
   { "id": "la-alhambra", "name": "La Alhambra", "region": "Granada",
     "images": [
-      {"file": "la-alhambra-1.jpg", "focus": "50% 45%", "credit": {"name": "Maddie Leopardo / Unsplash"}}
+      {"file": "la-alhambra-1.jpg", "focus": "50% 45%", "credit": {"name": "Maddie Leopardo / Unsplash", "url": "https://unsplash.com/photos/mWB0Ea2gHw8"}}
     ],
     "fallback": {"seed": 164, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 1.3, "stars": 0.6} },
   { "id": "mallorca", "name": "Mallorca", "region": "Illes Balears",
     "images": [
-      {"file": "mallorca-1.jpg", "focus": "50% 35%", "credit": {"name": "DJ Nick Otronic / Unsplash"}}
+      {"file": "mallorca-1.jpg", "focus": "50% 35%", "credit": {"name": "DJ Nick Otronic / Unsplash", "url": "https://unsplash.com/photos/2AY5PayT0iM"}}
     ],
     "fallback": {"seed": 171, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 1.6, "stars": 0.6} },
   { "id": "cadaques", "name": "Cadaqués", "region": "Girona",
     "images": [
-      {"file": "cadaques-1.jpg", "focus": "50% 40%", "credit": {"name": "Boris Hadjur / Unsplash"}}
+      {"file": "cadaques-1.jpg", "focus": "50% 40%", "credit": {"name": "Boris Hadjur / Unsplash", "url": "https://unsplash.com/photos/6w0eSicAcq4"}}
     ],
     "fallback": {"seed": 178, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 1.9, "stars": 0.6} },
   { "id": "zarautz", "name": "Zarautz", "region": "Gipuzkoa",
     "images": [
-      {"file": "zarautz-1.jpg", "focus": "50% 45%", "credit": {"name": "Jarno Colijn / Unsplash"}, "dusk": false}
+      {"file": "zarautz-1.jpg", "focus": "50% 45%", "credit": {"name": "Jarno Colijn / Unsplash", "url": "https://unsplash.com/photos/WfZu11Kg6Jk"}, "dusk": false}
     ],
     "fallback": {"seed": 185, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 1.0, "stars": 0.6} },
   { "id": "ronda", "name": "Ronda", "region": "Málaga",
     "images": [
-      {"file": "ronda-1.jpg", "focus": "50% 35%", "credit": {"name": "Alex / Unsplash"}}
+      {"file": "ronda-1.jpg", "focus": "50% 35%", "credit": {"name": "Alex / Unsplash", "url": "https://unsplash.com/photos/djKUvvna4oM"}}
     ],
     "fallback": {"seed": 192, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 1.3, "stars": 0.6} },
   { "id": "panticosa", "name": "Panticosa", "region": "Huesca",
     "images": [
-      {"file": "panticosa-1.jpg", "focus": "50% 50%", "credit": {"name": "pablo sánchez / Unsplash"}}
+      {"file": "panticosa-1.jpg", "focus": "50% 50%", "credit": {"name": "pablo sánchez / Unsplash", "url": "https://unsplash.com/photos/rdfrilD-aZE"}}
     ],
     "fallback": {"seed": 199, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 1.6, "stars": 0.6} }
 ]
