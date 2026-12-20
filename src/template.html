@@ -60,14 +60,15 @@
 </header>
 
 <section class="hearth" id="hearth">
-  <h2>Una pausa junto al fuego</h2>
+  <h2 id="hearthTitle">Una pausa junto al fuego</h2>
   <div class="times" id="times" role="group" aria-label="Duración de la lumbre">
     <button class="chip" data-min="5" aria-pressed="false">5 min</button>
     <button class="chip" data-min="15" aria-pressed="true">15 min</button>
     <button class="chip" data-min="30" aria-pressed="false">30 min</button>
+    <button class="chip" data-min="120" aria-pressed="false">2 h</button>
   </div>
   <button class="light" id="light">Enciende la lumbre</button>
-{{LEGAL_LINKS}}</section>
+{{MORE_LINKS}}{{LEGAL_LINKS}}</section>
 
 <section class="done" id="done" aria-live="polite" hidden>
   <h2>La lumbre se ha consumido</h2>
@@ -75,8 +76,12 @@
   <button class="chip" id="again">Encender otra</button>
   <button class="share" id="share" type="button">
     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M8 7.5 12 3.5l4 4"/><path d="M6 11.5v7a1.5 1.5 0 0 0 1.5 1.5h9a1.5 1.5 0 0 0 1.5-1.5v-7"/></svg>
-    <span>Compártela con quien la necesite</span>
+    <span>Regala esta lumbre</span>
   </button>
+  <form class="gift" id="gift" hidden>
+    <input id="giftName" type="text" maxlength="30" placeholder="Tu nombre (opcional)" autocomplete="given-name" aria-label="Tu nombre, para que sepan de quién es la lumbre">
+    <button class="chip" type="submit">Enviar</button>
+  </form>
   <a class="tip" id="tipLink" target="_blank" rel="noopener" hidden>¿Te ha sentado bien? Echa un leño a Lumbr.es</a>
 </section>
 

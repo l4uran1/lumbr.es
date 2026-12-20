@@ -54,6 +54,12 @@ Guarda junto a cada archivo de terceros su origen y su licencia (ver `CREDITOS.m
 
 **Aviso legal y privacidad.** Rellena `legal` con `owner` (titular) y `email`; `nif` y `address` son opcionales. Mientras falten titular o correo, las páginas `/aviso-legal/` y `/privacidad/` no se generan ni se enlazan. Los textos están en `src/aviso-legal.html` y `src/privacidad.html`.
 
+**Cambio de paisaje.** Mientras la lumbre arde, el paisaje cambia solo cada `sceneMinutes` minutos (`site.config.json`; `0` lo desactiva). El botón de otro paisaje reinicia la cuenta.
+
+**Regalar una lumbre.** Al consumirse, «Regala esta lumbre» pide un nombre opcional y comparte el enlace del paisaje con `#de=Nombre&min=15`. Quien lo abre ve «Nombre te ha dejado una lumbre encendida» y la duración ya elegida. Esa parte del enlace no llega al servidor y se quita de la barra de direcciones al cargar.
+
+**Lugares.** `/lugares/` lista todos los paisajes y, si hay correo en `legal.email`, invita a proponer uno nuevo. La portada enlaza ambas cosas.
+
 **Icono e imagen al compartir.** `public/favicon.svg` es el original; de él salen los PNG (`rsvg-convert -w 180 -h 180 public/favicon.svg -o public/apple-touch-icon.png`, y lo mismo para 32, 192 y 512). `public/og.jpg` (1200×630) es la imagen que aparece al compartir la portada. Cada paisaje tiene la suya en `public/og/<id>.jpg` (misma medida: la foto con el tono de anochecer, la hoguera, el nombre del lugar y la marca); si a un paisaje nuevo le falta, su página usa la general.
 
 ## Despliegue

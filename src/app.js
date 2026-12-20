@@ -98,7 +98,9 @@
   var first = byId(DATA.initial) || byPath();
   if (first) showScene(first, null, true); else showScene(randomScene(), 'replace', true);
   addEventListener('popstate', function () { var s = byPath(); if (s && s !== cur) showScene(s); });
-  $('nextScene').onclick = function () { showScene(nextUp || randomScene(), 'push'); logEvent('Otro paisaje'); };
+  // Mientras la lumbre arde, el paisaje cambia solo cada sceneMinutes (site.config.json; 0 lo desactiva).
+  var sceneT = 0, SCENE_EVERY = Math.max(0, +CFG.sceneMinutes || 0) * 60;
+  $('nextScene').onclick = function () { sceneT = 0; showScene(nextUp || randomScene(), 'push'); logEvent('Otro paisaje'); };
 
   /* ---------- Estado de la lumbre ---------- */
   // Analítica: eventos con nombre; si el script no está cargado, no hace nada.
@@ -126,14 +128,29 @@
       a.remove(); if (done) ok(); else no();
     });
   }
+  // Regalar la lumbre: primero pregunta el nombre (opcional) y luego comparte el enlace del paisaje.
+  // El nombre y la duración viajan tras la almohadilla (#de=Laura&min=15): esa parte del enlace no se envía al servidor.
+  var giftForm = $('gift'), giftName = $('giftName');
+  function giftReset() { giftForm.hidden = true; $('share').hidden = false; }
   $('share').onclick = function () {
-    var url = location.origin + (cur ? '/' + cur.id + '/' : '/');
-    var data = { title: 'Lumbr.es', text: 'Una pausa junto al fuego' + (cur ? ' en ' + cur.name : '') + '.', url: url };
+    try { giftName.value = localStorage.getItem('lumbres.name') || ''; } catch (e) {}
+    $('share').hidden = true; giftForm.hidden = false;
+  };
+  giftForm.onsubmit = function (e) {
+    e.preventDefault();
+    var who = giftName.value.replace(/\s+/g, ' ').trim().slice(0, 30);
+    try { if (who) localStorage.setItem('lumbres.name', who); else localStorage.removeItem('lumbres.name'); } catch (err) {}
+    var min = Math.round((st.picked || st.total) / 60);
+    var url = location.origin + (cur ? '/' + cur.id + '/' : '/') + (who ? '#de=' + encodeURIComponent(who) + '&min=' + min : '');
+    var where = cur ? ' en ' + cur.name : '';
+    var data = { title: 'Lumbr.es', text: (who ? 'Te he dejado una lumbre encendida' : 'Una pausa junto al fuego') + where + '.', url: url };
+    var via = who ? 'con nombre' : 'sin nombre';
+    giftReset();
     if (navigator.share) {
-      navigator.share(data).then(function () { logEvent('Comparte', { via: 'menu' }); }).catch(function () {}); // si cancela, no pasa nada
+      navigator.share(data).then(function () { logEvent('Comparte', { via: 'menu', regalo: via }); }).catch(function () {}); // si cancela, no pasa nada
       return;
     }
-    copyText(url).then(function () { say('Enlace copiado. Pégalo donde quieras.'); logEvent('Comparte', { via: 'copia' }); },
+    copyText(url).then(function () { say('Enlace copiado. Pégalo donde quieras.'); logEvent('Comparte', { via: 'copia', regalo: via }); },
       function () { say('Copia este enlace: ' + url); });
   };
   if (CFG.tipUrl) { $('tipLink').href = CFG.tipUrl; $('tipLink').hidden = false; }
@@ -157,20 +174,31 @@
       tipBox.showModal(); logEvent('Abre la propina');
     });
   }
-  function fmt(s) { s = Math.max(0, Math.ceil(s)); var m = Math.floor(s / 60), x = s % 60; return (m < 10 ? '0' : '') + m + ':' + (x < 10 ? '0' : '') + x; }
+  function fmt(s) { s = Math.max(0, Math.ceil(s)); var h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, x = s % 60; return (h ? h + ':' : '') + (m < 10 ? '0' : '') + m + ':' + (x < 10 ? '0' : '') + x; }
   $('times').onclick = function (e) {
     var b = e.target.closest('button'); if (!b) return;
     [].forEach.call(this.children, function (c) { c.setAttribute('aria-pressed', c === b); });
-    st.total = (+b.dataset.min) * 60; st.left = st.total; $('clock').textContent = fmt(st.left);
+    st.total = (+b.dataset.min) * 60; st.picked = st.total; st.left = st.total; $('clock').textContent = fmt(st.left);
   };
+  // Lumbre regalada: si el enlace trae #de=Nombre, lo dice el titular y deja elegida la duración de quien la envió.
+  (function () {
+    var h = location.hash.slice(1); if (!h) return;
+    var q = {}; h.split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) { try { q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } catch (e) {} } });
+    try { history.replaceState(null, '', location.pathname); } catch (e) {} // fuera del enlace antes de que lo vea la analítica
+    var who = (q.de || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30);
+    if (!who) return;
+    var t = $('hearthTitle'); t.textContent = who + ' te ha dejado una lumbre encendida'; t.classList.add('gifted');
+    var chip = $('times').querySelector('[data-min="' + (+q.min || 0) + '"]'); if (chip) chip.click();
+    logEvent('Abre un regalo');
+  })();
   function ignite() {
-    st.lit = true; st.embers = false; st.left = st.total; setState('lit'); audioStart();
+    st.lit = true; st.embers = false; st.left = st.total; sceneT = 0; setState('lit'); audioStart();
     logEvent('Enciende la lumbre', { minutos: Math.round(st.total / 60), paisaje: cur ? cur.id : '' });
     if (fireVideo) { try { fireVideo.play().catch(function () {}); } catch (e) {} }
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function () {}); } catch (e) {}
   }
   $('light').onclick = ignite;
-  $('again').onclick = function () { st.lit = false; st.embers = false; setState('unlit'); st.left = st.total; $('clock').textContent = fmt(st.left); };
+  $('again').onclick = function () { giftReset(); st.lit = false; st.embers = false; setState('unlit'); st.total = st.picked || st.total; st.left = st.total; $('clock').textContent = fmt(st.left); };
   $('log').onclick = function () {
     if (!st.lit || st.embers) { say('Primero enciende la lumbre.'); return; }
     st.boost = 1; st.left += 300; st.total = Math.max(st.total, st.left);
@@ -270,6 +298,7 @@
       if (st.left < tail) target *= .12 + .88 * Math.max(0, st.left / tail);
       if (st.left <= 0) { st.embers = true; setState('lit embers'); audioEnd(); logEvent('Lumbre consumida'); }
       $('clock').textContent = fmt(st.left);
+      if (SCENE_EVERY && !st.embers) { sceneT += dt; if (sceneT >= SCENE_EVERY) { sceneT = 0; showScene(nextUp || randomScene(), 'replace'); } }
     }
     st.boost = Math.max(0, st.boost - dt * .5); target = Math.min(1.25, target + st.boost * .3);
     st.level += (target - st.level) * Math.min(1, dt * 1.2);

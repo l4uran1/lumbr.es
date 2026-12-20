@@ -18,6 +18,10 @@ const legal = config.legal || {};
 const hasLegal = Boolean(legal.owner && legal.email);
 const legalLinks = hasLegal ? '  <p class="legal"><a href="/aviso-legal/">Aviso legal</a> · <a href="/privacidad/">Privacidad</a></p>\n' : '';
 
+// Enlaces de la portada: la lista de lugares y, si hay correo de contacto, proponer uno nuevo.
+const propose = legal.email ? `mailto:${legal.email}?subject=${encodeURIComponent('Propongo un lugar para Lumbr.es')}` : '';
+const moreLinks = `  <p class="more"><a href="/lugares/">Elige lugar</a>${propose ? ` · <a href="${esc(propose)}">Propón el tuyo</a>` : ''}</p>\n`;
+
 function page(scene) {
   const title = scene ? `Lumbre en ${scene.name} (${scene.region}) · Lumbr.es` : 'Lumbr.es · Una pausa junto al fuego';
   const desc = scene
@@ -34,6 +38,7 @@ function page(scene) {
     SITE: esc(site),
     // Imagen al compartir: la del paisaje (public/og/<id>.jpg) si existe; si no, la general.
     OGIMG: esc(site + (scene && existsSync(`public/og/${scene.id}.jpg`) ? `/og/${scene.id}.jpg` : '/og.jpg')),
+    MORE_LINKS: moreLinks,
     LEGAL_LINKS: legalLinks,
     ANALYTICS: analytics,
   };
@@ -61,8 +66,16 @@ if (hasLegal) {
     await writeFile(`dist/${slug}/index.html`, doc.split('{{TITLE}}').join(title).split('{{CANONICAL}}').join(esc(`${site}/${slug}/`)).split('{{BODY}}').join(body));
   }
 }
+// Lista de lugares, ordenada por nombre. Reutiliza la plantilla de las páginas de texto, pero sí se indexa.
+{
+  const doc = (await readFile('src/legal.html', 'utf8')).replace('<meta name="robots" content="noindex">\n', '<meta name="description" content="Todos los paisajes de España donde encender una lumbre en Lumbr.es.">\n');
+  const items = [...scenes].sort((a, b) => a.name.localeCompare(b.name, 'es')).map((s) => `    <li><a href="/${s.id}/">${esc(s.name)}</a><span>${esc(s.region)}</span></li>`).join('\n');
+  const body = `  <p>Elige dónde quieres encender la lumbre.</p>\n  <ul class="places">\n${items}\n  </ul>\n` + (propose ? `  <h2>¿Echas de menos un lugar?</h2>\n  <p>Dinos cuál y por qué es especial para ti: <a href="${esc(propose)}">${esc(legal.email)}</a>.</p>\n` : '');
+  await mkdir('dist/lugares', { recursive: true });
+  await writeFile('dist/lugares/index.html', doc.split('{{TITLE}}').join('Lugares').split('{{CANONICAL}}').join(esc(`${site}/lugares/`)).split('{{BODY}}').join(body));
+}
 const legalUrls = hasLegal ? ['/aviso-legal/', '/privacidad/'] : [];
-const urls = ['/', ...scenes.map((s) => `/${s.id}/`), ...legalUrls].map((u) => `  <url><loc>${site}${u}</loc></url>`).join('\n');
+const urls = ['/', '/lugares/', ...scenes.map((s) => `/${s.id}/`), ...legalUrls].map((u) => `  <url><loc>${site}${u}</loc></url>`).join('\n');
 await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
 await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${site}/sitemap.xml\n`);
 console.log(`dist/ listo: ${scenes.length} paisajes.`);

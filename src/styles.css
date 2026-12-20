@@ -109,7 +109,19 @@ body.embers .done { opacity: 1; pointer-events: auto; transition: opacity 2s eas
 .note a { color: var(--flame); margin-left: 6px; white-space: nowrap; }
 .share { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 20px auto 0; padding: 6px 10px; background: none; border: 0; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; opacity: .85; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255,255,255,.35); }
 .share:hover, .share:focus-visible { opacity: 1; }
-.share + .tip { margin-top: 8px; }
+.share + .tip, .gift + .tip { margin-top: 8px; }
+.gift { display: flex; justify-content: center; gap: 8px; margin: 18px auto 4px; }
+.gift input { width: min(56vw, 220px); padding: 7px 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--smoke); color: var(--ink); font: inherit; font-size: 16px; }
+.gift input::placeholder { color: var(--ash); opacity: .8; }
+.gift input:focus-visible { outline: 2px solid var(--flame); outline-offset: 2px; }
+/* Lumbre regalada: el titular lleva una frase más larga. */
+.hearth h2.gifted { font-size: clamp(28px, 4.6vw, 46px); max-width: 18ch; }
+.more { margin: 4px 0 0; font-size: 13px; color: var(--ash); }
+.more a { text-underline-offset: 3px; text-decoration-color: rgba(244, 236, 226, .3); }
+.doc-page .places { list-style: none; padding: 0; margin: 22px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px 22px; }
+.doc-page .places a { font-family: var(--display); font-size: 22px; text-decoration: none; color: var(--ink); }
+.doc-page .places a:hover { color: var(--flame); }
+.doc-page .places span { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--ash); margin-top: -2px; }
 .tip { display: block; margin-top: 18px; font-size: 14px; color: var(--flame); text-underline-offset: 3px; }
 
 /* Pantalla completa: solo el fuego y el paisaje. Título y lugar se atenúan; los controles siguen todos,
