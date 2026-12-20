@@ -56,9 +56,11 @@ Guarda junto a cada archivo de terceros su origen y su licencia (ver `CREDITOS.m
 
 **Cambio de paisaje.** Mientras la lumbre arde, el paisaje cambia solo cada `sceneMinutes` minutos (`site.config.json`; `0` lo desactiva). El botón de otro paisaje reinicia la cuenta.
 
-**Regalar una lumbre.** Al consumirse, «Regala esta lumbre» pide un nombre opcional y comparte el enlace del paisaje con `#de=Nombre&min=15`. Quien lo abre ve «Nombre te ha dejado una lumbre encendida» y la duración ya elegida. Esa parte del enlace no llega al servidor y se quita de la barra de direcciones al cargar.
+**Regalar una lumbre.** Al consumirse, «Regala esta lumbre» pide un nombre opcional y comparte el enlace del paisaje con `#Nombre`. Quien lo abre ve «Nombre te ha dejado una lumbre encendida» y la duración ya elegida. Esa parte del enlace no llega al servidor y se quita de la barra de direcciones al cargar.
 
-**Página de regalo.** `/regala/` (`src/regala.html`) prepara el enlace sin tener que encender nada: nombre, dedicatoria opcional (`nota=`), lugar o sorpresa y duración. Incluye cómo poner la lumbre en la tele; lo mismo, resumido, se abre desde el icono de la tele de la barra. La portada solo enlaza esta página. Su imagen al compartir es `public/og-regala.jpg`.
+**Enlace de regalo.** `lumbr.es/<lugar>/#Nombre:Dedicatoria:minutos`: los espacios van como `_`, la dedicatoria y los minutos son opcionales (sin minutos son 2 horas). Los enlaces antiguos (`#de=…&min=…`) siguen funcionando.
+
+**Página de regalo.** `/regala/` (`src/regala.html`) prepara el enlace sin tener que encender nada: nombre, dedicatoria opcional, lugar o sorpresa y duración. Incluye cómo poner la lumbre en la tele; lo mismo, resumido, se abre desde el icono de la tele de la barra. La portada solo enlaza esta página. Su imagen al compartir es `public/og-regala.jpg`.
 
 **Lugares.** `/lugares/` lista todos los paisajes e invita a proponer uno nuevo: con `suggestKey` (clave pública de Web3Forms) en `site.config.json` hay un formulario que llega por correo; sin ella, un enlace de correo a `legal.email`. Se llega pulsando el nombre del lugar, arriba a la derecha.
 

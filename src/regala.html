@@ -49,6 +49,8 @@
     var $ = function (id) { return document.getElementById(id); };
     var min = 120, url = '', text = '';
     function clean(v, n) { return v.replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n); }
+    function giftPart(t) { return t.replace(/[^\p{L}\p{N} .-]/gu, function (c) { return encodeURIComponent(c).replace(/[!'()*_~]/g, function (x) { return '%' + x.charCodeAt(0).toString(16).toUpperCase(); }); }).replace(/ /g, '_').replace(/\.$/, '%2E'); }
+    function giftHash(who, note, min) { var p = [giftPart(who)]; if (note || min !== 120) p.push(giftPart(note || '')); if (min !== 120) p.push(String(min)); return '#' + p.join(':'); }
     function ev(name, data) { try { if (window.va) window.va('event', { name: name, data: data }); } catch (e) {} }
     try { $('gmName').value = localStorage.getItem('lumbres.name') || ''; } catch (e) {}
     $('gmTimes').onclick = function (e) {
@@ -62,7 +64,7 @@
       if (!who) { $('gmMsg').textContent = 'Escribe tu nombre para firmar el regalo.'; $('gmName').focus(); return; }
       $('gmMsg').textContent = '';
       try { localStorage.setItem('lumbres.name', who); } catch (err) {}
-      url = location.origin + '/' + (place ? place + '/' : '') + '#de=' + encodeURIComponent(who) + '&min=' + min + (note ? '&nota=' + encodeURIComponent(note) : '');
+      url = location.origin + '/' + (place ? place + '/' : '') + giftHash(who, note, min);
       text = 'Te he dejado una lumbre encendida' + (place ? ' en ' + sel.options[sel.selectedIndex].dataset.name : '') + '. Ábrela y ponla en la tele durante la cena.';
       $('gmLink').value = url; $('gmOpen').href = url;
       $('gmShare').hidden = !navigator.share;

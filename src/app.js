@@ -130,7 +130,11 @@
     });
   }
   // Regalar la lumbre: primero pregunta el nombre (opcional) y luego comparte el enlace del paisaje.
-  // El nombre y la duración viajan tras la almohadilla (#de=Laura&min=15): esa parte del enlace no se envía al servidor.
+  // El nombre viaja tras la almohadilla (#Laura): esa parte del enlace no se envía al servidor.
+  // Formato corto y legible: #Nombre, #Nombre:Dedicatoria o #Nombre:Dedicatoria:minutos (los minutos solo si no son 120).
+  // Los espacios van como "_" y las letras con tilde tal cual; solo se codifican los signos que podrían cortar el enlace.
+  function giftPart(t) { return t.replace(/[^\p{L}\p{N} .-]/gu, function (c) { return encodeURIComponent(c).replace(/[!'()*_~]/g, function (x) { return '%' + x.charCodeAt(0).toString(16).toUpperCase(); }); }).replace(/ /g, '_').replace(/\.$/, '%2E'); }
+  function giftHash(who, note, min) { var p = [giftPart(who)]; if (note || min !== 120) p.push(giftPart(note || '')); if (min !== 120) p.push(String(min)); return '#' + p.join(':'); }
   var giftForm = $('gift'), giftName = $('giftName');
   function giftReset() { giftForm.hidden = true; $('share').hidden = false; }
   $('share').onclick = function () {
@@ -142,7 +146,7 @@
     var who = giftName.value.replace(/\s+/g, ' ').trim().slice(0, 30);
     try { if (who) localStorage.setItem('lumbres.name', who); else localStorage.removeItem('lumbres.name'); } catch (err) {}
     var min = Math.round((st.picked || st.total) / 60);
-    var url = location.origin + (cur ? '/' + cur.id + '/' : '/') + (who ? '#de=' + encodeURIComponent(who) + '&min=' + min : '');
+    var url = location.origin + (cur ? '/' + cur.id + '/' : '/') + (who ? giftHash(who, '', min) : '');
     var where = cur ? ' en ' + cur.name : '';
     var data = { title: 'Lumbr.es', text: (who ? 'Te he dejado una lumbre encendida' : 'Una pausa junto al fuego') + where + '.', url: url };
     var via = who ? 'con nombre' : 'sin nombre';
@@ -186,10 +190,12 @@
     [].forEach.call(this.children, function (c) { c.setAttribute('aria-pressed', c === b); });
     st.total = (+b.dataset.min) * 60; st.picked = st.total; st.left = st.total; $('clock').textContent = fmt(st.left);
   };
-  // Lumbre regalada: si el enlace trae #de=Nombre, lo dice el titular, muestra la dedicatoria (nota=) y deja elegida la duración.
+  // Lumbre regalada: si el enlace trae #Nombre o #Nombre:Dedicatoria, lo dice el titular, muestra la dedicatoria y deja elegida la duración.
   (function () {
     var h = GIFT; if (!h) return;
-    var q = {}; h.split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) { try { q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } catch (e) {} } });
+    var q = {}, dec = function (v) { try { return decodeURIComponent(v); } catch (e) { return v; } };
+    if (/(^|&)de=/.test(h)) h.split('&').forEach(function (kv) { var i = kv.indexOf('='); if (i > 0) q[kv.slice(0, i)] = dec(kv.slice(i + 1)); }); // enlaces antiguos
+    else { var parts = h.split(':').map(function (v) { return dec(v.replace(/_/g, ' ')); }); q.de = parts[0]; q.nota = parts[1] || ''; q.min = parts[2] || 120; }
     try { if (location.hash) history.replaceState(null, '', location.pathname); } catch (e) {} // fuera del enlace antes de que lo vea la analítica
     var who = (q.de || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30);
     if (!who) return;
