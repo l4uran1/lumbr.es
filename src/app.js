@@ -49,8 +49,8 @@
     sx.fillStyle = fg; sx.fillRect(0, H * .8, W, H * .2);
   }
 
-  var cur = null, favs = [];
-  try { favs = JSON.parse(localStorage.getItem('lumbres.favs') || '[]'); } catch (e) {}
+  var cur = null;
+  try { localStorage.removeItem('lumbres.favs'); } catch (e) {} // limpia los antiguos favoritos
   var photo = $('photo'), tag = $('placeTag');
   photo.onerror = function () { photo.hidden = true; setTag(null); };
   function setTag(credit) {
@@ -62,7 +62,6 @@
     } else tag.textContent = 'Ilustración provisional';
     tag.hidden = false;
   }
-  function setFav(on) { var b = $('fav'), t = on ? 'Quitar de guardados' : 'Guardar este paisaje'; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', t); b.title = t; }
   function byId(id) { for (var i = 0; i < SCENES.length; i++) if (SCENES[i].id === id) return SCENES[i]; return null; }
   function byPath() { return byId(location.pathname.replace(/^\/|\/$/g, '')); }
   function randomScene() { var pool = SCENES.filter(function (s) { return s !== cur; }); return pool[Math.floor(Math.random() * pool.length)]; }
@@ -74,7 +73,6 @@
     else { photo.hidden = true; photo.removeAttribute('src'); setTag(null); }
     $('placeName').textContent = s.name; $('placeRegion').textContent = s.region;
     document.title = 'Lumbre en ' + s.name + ' (' + s.region + ') · Lumbr.es';
-    setFav(favs.indexOf(s.id) > -1);
     var url = '/' + s.id + '/';
     try { if (mode === 'push') history.pushState(null, '', url); else if (mode === 'replace') history.replaceState(null, '', url); } catch (e) {}
   }
@@ -82,12 +80,6 @@
   if (first) showScene(first); else showScene(randomScene(), 'replace');
   addEventListener('popstate', function () { var s = byPath(); if (s && s !== cur) showScene(s); });
   $('nextScene').onclick = function () { showScene(randomScene(), 'push'); };
-  $('fav').onclick = function () {
-    var i = favs.indexOf(cur.id); if (i > -1) favs.splice(i, 1); else favs.push(cur.id);
-    try { localStorage.setItem('lumbres.favs', JSON.stringify(favs)); } catch (e) {}
-    var on = i < 0; setFav(on);
-    say(on ? 'Guardado en este navegador. Este paisaje tiene su propia dirección para volver.' : 'Quitado de favoritos.');
-  };
 
   /* ---------- Estado de la lumbre ---------- */
   function setState(c) { var b = document.body.classList; b.remove('lit', 'unlit', 'embers'); c.split(' ').forEach(function (x) { b.add(x); }); }
@@ -148,7 +140,9 @@
     { name: 'intermedia', rate: .75, lvl: .86, vol: .85, cut: 3200 },
     { name: 'baja', rate: .55, lvl: .72, vol: .7, cut: 1500 }
   ];
-  try { st.speed = Math.min(2, Math.max(0, +localStorage.getItem('lumbres.speed') || 0)); } catch (e) { st.speed = 0; }
+  // Por defecto, intermedia (1).
+  st.speed = 1;
+  try { var sv = localStorage.getItem('lumbres.speed'); if (sv !== null && SPEEDS[+sv]) st.speed = +sv; } catch (e) {}
   function setSpeed(i, tell) {
     st.speed = i; var sp = SPEEDS[i], b = $('speed'), t = 'Velocidad de la lumbre: ' + sp.name;
     b.dataset.speed = i; b.setAttribute('aria-label', t); b.title = t;

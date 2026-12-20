@@ -90,8 +90,6 @@ body.embers .done { opacity: 1; pointer-events: auto; }
 .btn .off, .btn[aria-pressed="false"] .on { display: none; }
 .btn[aria-pressed="false"] .off { display: block; }
 .btn[aria-pressed="false"] { color: var(--ash); }
-.btn.fav[aria-pressed="true"] { color: var(--ember); border-color: var(--ember); }
-.btn.fav[aria-pressed="true"] svg { fill: currentColor; }
 .btn.log { border-color: var(--ember); color: var(--flame); }
 #full .exit { display: none; }
 .clock { font-variant-numeric: tabular-nums; min-width: 58px; text-align: center; color: var(--flame); font-weight: 500; transition: opacity .6s ease; }
