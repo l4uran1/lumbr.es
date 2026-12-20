@@ -118,6 +118,14 @@ body.embers .done { opacity: 1; pointer-events: auto; transition: opacity 2s eas
 .hearth h2.gifted { font-size: clamp(28px, 4.6vw, 46px); max-width: 18ch; }
 .more { margin: 4px 0 0; font-size: 13px; color: var(--ash); }
 .more a { text-underline-offset: 3px; text-decoration-color: rgba(244, 236, 226, .3); }
+.suggest { display: grid; gap: 8px; max-width: 440px; margin-top: 10px; }
+.suggest label { font-size: 14px; color: #d9d1c6; margin-top: 6px; }
+.suggest label span { color: var(--ash); }
+.suggest input[type="text"], .suggest textarea { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--smoke); color: var(--ink); font: inherit; font-size: 16px; resize: vertical; }
+.suggest input:focus-visible, .suggest textarea:focus-visible { outline: 2px solid var(--flame); outline-offset: 2px; }
+.suggest .chip { justify-self: start; margin-top: 6px; color: var(--ink); }
+.suggest .chip:disabled { opacity: .5; }
+.suggest-note { min-height: 1.4em; margin: 0; font-size: 14px; color: var(--flame) !important; }
 .doc-page .places { list-style: none; padding: 0; margin: 22px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px 22px; }
 .doc-page .places a { font-family: var(--display); font-size: 22px; text-decoration: none; color: var(--ink); }
 .doc-page .places a:hover { color: var(--flame); }

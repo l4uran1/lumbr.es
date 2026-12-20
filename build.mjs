@@ -20,7 +20,10 @@ const legalLinks = hasLegal ? '  <p class="legal"><a href="/aviso-legal/">Aviso 
 
 // Enlaces de la portada: la lista de lugares y, si hay correo de contacto, proponer uno nuevo.
 const propose = legal.email ? `mailto:${legal.email}?subject=${encodeURIComponent('Propongo un lugar para Lumbr.es')}` : '';
-const moreLinks = `  <p class="more"><a href="/lugares/">Elige lugar</a>${propose ? ` · <a href="${esc(propose)}">Propón el tuyo</a>` : ''}</p>\n`;
+// Con suggestKey (clave pública de Web3Forms) en site.config.json, las propuestas van por formulario en /lugares/; sin ella, por correo.
+const suggestKey = config.suggestKey || '';
+const proposeHref = suggestKey ? '/lugares/#proponer' : propose;
+const moreLinks = `  <p class="more"><a href="/lugares/">Elige lugar</a>${proposeHref ? ` · <a href="${esc(proposeHref)}">Propón el tuyo</a>` : ''}</p>\n`;
 
 function page(scene) {
   const title = scene ? `Lumbre en ${scene.name} (${scene.region}) · Lumbr.es` : 'Lumbr.es · Una pausa junto al fuego';
@@ -61,7 +64,7 @@ if (hasLegal) {
   const who = [legal.owner, legal.nif && `NIF ${legal.nif}`, legal.address].filter(Boolean).map(esc).join(', ');
   const mail = `<a href="mailto:${esc(legal.email)}">${esc(legal.email)}</a>`;
   for (const [slug, title] of [['aviso-legal', 'Aviso legal'], ['privacidad', 'Política de privacidad']]) {
-    const body = (await readFile(`src/${slug}.html`, 'utf8')).split('{{WHO}}').join(who).split('{{OWNER}}').join(esc(legal.owner)).split('{{MAIL}}').join(mail).split('{{DATE}}').join(today);
+    const body = (await readFile(`src/${slug}.html`, 'utf8')).split('{{WHO}}').join(who).split('{{OWNER}}').join(esc(legal.owner)).split('{{MAIL}}').join(mail).split('{{DATE}}').join(today).split('{{FORM_NOTE}}').join(suggestKey ? ' Si propones un lugar con el formulario, el texto que escribas nos llega por correo a través del servicio Web3Forms; no pedimos tu nombre ni tu correo, así que no escribas datos personales en él.' : '');
     await mkdir(`dist/${slug}`, { recursive: true });
     await writeFile(`dist/${slug}/index.html`, doc.split('{{TITLE}}').join(title).split('{{CANONICAL}}').join(esc(`${site}/${slug}/`)).split('{{BODY}}').join(body));
   }
@@ -70,7 +73,37 @@ if (hasLegal) {
 {
   const doc = (await readFile('src/legal.html', 'utf8')).replace('<meta name="robots" content="noindex">\n', '<meta name="description" content="Todos los paisajes de España donde encender una lumbre en Lumbr.es.">\n');
   const items = [...scenes].sort((a, b) => a.name.localeCompare(b.name, 'es')).map((s) => `    <li><a href="/${s.id}/">${esc(s.name)}</a><span>${esc(s.region)}</span></li>`).join('\n');
-  const body = `  <p>Elige dónde quieres encender la lumbre.</p>\n  <ul class="places">\n${items}\n  </ul>\n` + (propose ? `  <h2>¿Echas de menos un lugar?</h2>\n  <p>Dinos cuál y por qué es especial para ti: <a href="${esc(propose)}">${esc(legal.email)}</a>.</p>\n` : '');
+  const mailLine = propose ? `  <p>Dinos cuál y por qué es especial para ti: <a href="${esc(propose)}">${esc(legal.email)}</a>.</p>\n` : '';
+  const form = suggestKey ? `  <form class="suggest" id="suggest" novalidate>
+    <label for="sgPlace">¿Qué lugar?</label>
+    <input id="sgPlace" name="lugar" type="text" maxlength="80" required placeholder="Un pueblo, una playa, un monte…">
+    <label for="sgWhy">¿Por qué es especial para ti? <span>(opcional)</span></label>
+    <textarea id="sgWhy" name="motivo" rows="3" maxlength="500"></textarea>
+    <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" hidden>
+    <button class="chip" type="submit">Enviar propuesta</button>
+    <p class="suggest-note" id="sgNote" role="status"></p>
+  </form>
+  <script>
+  (function () {
+    var f = document.getElementById('suggest'), note = document.getElementById('sgNote'), btn = f.querySelector('button');
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var place = f.lugar.value.trim(), why = f.motivo.value.trim();
+      if (!place) { note.textContent = 'Escribe el lugar que echas de menos.'; f.lugar.focus(); return; }
+      if (f.botcheck.checked) return;
+      btn.disabled = true; note.textContent = 'Enviando…';
+      fetch('https://api.web3forms.com/submit', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ access_key: ${JSON.stringify(suggestKey)}, subject: 'Lugar propuesto para Lumbr.es: ' + place, from_name: 'Lumbr.es', lugar: place, motivo: why || '(sin motivo)' })
+      }).then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.success) throw new Error(); }); })
+        .then(function () { f.reset(); note.textContent = 'Recibido. Gracias por proponerlo.'; if (window.va) window.va('event', { name: 'Propone un lugar' }); })
+        .catch(function () { note.textContent = 'No se ha podido enviar. Prueba otra vez en un rato${legal.email ? ` o escríbenos a ${esc(legal.email)}` : ''}.'; })
+        .then(function () { btn.disabled = false; });
+    });
+  })();
+  </script>
+` : mailLine;
+  const body = `  <p>Elige dónde quieres encender la lumbre.</p>\n  <ul class="places">\n${items}\n  </ul>\n` + (form ? `  <h2 id="proponer">¿Echas de menos un lugar?</h2>\n${form}` : '');
   await mkdir('dist/lugares', { recursive: true });
   await writeFile('dist/lugares/index.html', doc.split('{{TITLE}}').join('Lugares').split('{{CANONICAL}}').join(esc(`${site}/lugares/`)).split('{{BODY}}').join(body));
 }
