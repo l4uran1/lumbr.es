@@ -1,14 +1,14 @@
 {
   "siteUrl": "https://lumbr.es",
   "tipUrl": "https://ko-fi.com/lumbres",
-  "fireVideo": "fuego-llamas.mp4",
+  "fireVideo": "fuego-hoguera.mp4",
   "fireAudio": "fuego.mp3",
   "music": [],
   "fireAudioLoop": [
     0.5,
     90.5
   ],
-  "fireLogs": "fuego-llamas-lenos.png",
+  "fireLogs": "fuego-hoguera-base.png",
   "analyticsScript": "/_vercel/insights/script.js",
   "legal": {
     "owner": "Laura Escobar García",
@@ -16,5 +16,10 @@
     "nif": "",
     "address": ""
   },
-  "sceneMinutes": 5
+  "sceneMinutes": 5,
+  "fireBox": {
+    "aspect": "432 / 720",
+    "width": "min(300px, 70vw, 38vh)",
+    "bottom": "calc(var(--bar) + 1vh)"
+  }
 }

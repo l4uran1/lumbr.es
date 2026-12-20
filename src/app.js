@@ -248,6 +248,8 @@
     fireVideo = $('fireVideo');
     // Si el archivo no existe o no se puede reproducir, vuelve al fuego dibujado.
     fireVideo.onerror = function () { this.hidden = true; fireVideo = null; $('fire').hidden = false; $('fireLogs').hidden = true; sizeFire(); };
+    // Cada clip tiene su proporción: fireBox (site.config.json) ajusta la caja de la hoguera; sin él vale la del CSS.
+    if (CFG.fireBox) { var pit = $('pit'); if (CFG.fireBox.aspect) pit.style.aspectRatio = CFG.fireBox.aspect; if (CFG.fireBox.width) pit.style.width = CFG.fireBox.width; if (CFG.fireBox.bottom) pit.style.bottom = CFG.fireBox.bottom; }
     fireVideo.src = '/video/' + fv; fireVideo.hidden = false; $('fire').hidden = true;
     if (CFG.fireLogs) { var lg = $('fireLogs'); lg.onerror = function () { this.hidden = true; }; lg.src = '/video/' + CFG.fireLogs; lg.hidden = false; }
   }

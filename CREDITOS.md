@@ -25,6 +25,7 @@ Apunta aquí cada archivo de terceros en cuanto lo añadas: de dónde sale, qui�
 | `public/img/ronda-1.jpg` | https://unsplash.com/photos/djKUvvna4oM | Alex | Licencia Unsplash | 2026-12-20 |
 | `public/img/panticosa-1.jpg` | https://unsplash.com/photos/rdfrilD-aZE | pablo sánchez | Licencia Unsplash | 2026-12-20 |
 | `public/video/fuego-llamas.mp4` y `fuego-llamas-lenos.png` | https://www.pexels.com/video/a-burning-wood-on-a-fireplace-4609480/ | ArtHouse Studio (https://www.pexels.com/@arthousestudio/) | Licencia Pexels | 2026-12-19 |
+| `public/video/fuego-hoguera.mp4` y `fuego-hoguera-base.png` | https://www.pexels.com/video/captivating-campfire-flames-in-the-night-31341200/ | Ueda Bengu (https://www.pexels.com/@ueda-bengu-1233428594/) | Licencia Pexels | 2026-12-20 |
 | `public/audio/fuego.mp3` | Freesound, sonido 501417: https://freesound.org/s/501417/ | visionear | CC0 | 2026-12-19 |
 | `public/fonts/instrument-serif-400.woff2` | Google Fonts (vía Google Webfonts Helper), Instrument Serif v5 | Rodrigo Fuenzalida, Jordan Egstad | SIL Open Font License 1.1 | 2026-12-20 |
 | `public/fonts/figtree-*.woff2` | Google Fonts (vía Google Webfonts Helper), Figtree v9 | Erik Kennedy | SIL Open Font License 1.1 | 2026-12-20 |
