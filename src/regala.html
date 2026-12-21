@@ -27,14 +27,28 @@
   <div class="giftout" id="gmOut" hidden>
     <h2>Tu lumbre está lista</h2>
     <p>Envía este enlace a quien quieras:</p>
-    <input id="gmLink" type="text" readonly aria-label="Enlace del regalo">
-    <div class="giftout-actions">
-      <a class="chip" id="gmWa" target="_blank" rel="noopener">WhatsApp</a>
-      <a class="chip" id="gmMail">Correo</a>
-      <button class="chip" id="gmCopy" type="button">Copiar enlace</button>
-      <button class="chip" id="gmShare" type="button" hidden>Más…</button>
+    <div class="linkbox">
+      <input id="gmLink" type="text" readonly aria-label="Enlace del regalo">
+      <button class="btn" id="gmCopy" type="button" aria-label="Copiar el enlace" title="Copiar el enlace">
+        <svg class="i-copy" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+        <svg class="i-done" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>
+      </button>
     </div>
-    <p class="giftout-more"><a id="gmOpen" target="_blank" rel="noopener">Ver cómo queda</a></p>
+    <p class="suggest-note" id="gmCopied" role="status"></p>
+    <div class="giftout-actions">
+      <a class="btn" id="gmWa" target="_blank" rel="noopener" aria-label="Enviar por WhatsApp" title="Enviar por WhatsApp">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11.500a8 8 0 0 1-11.800 7L4 20l1.500-4.100A8 8 0 1 1 20 11.500z"/><path d="M9 9.200c0 3 2.800 5.800 5.800 5.800"/></svg>
+      </a>
+      <a class="btn" id="gmMail" aria-label="Enviar por correo" title="Enviar por correo">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5.500" width="18" height="13" rx="2"/><path d="M3.500 7.500l8.500 6 8.500-6"/></svg>
+      </a>
+      <a class="btn" id="gmOpen" target="_blank" rel="noopener" aria-label="Ver cómo queda" title="Ver cómo queda">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.500 12s3.500-6.500 9.500-6.500S21.500 12 21.500 12s-3.500 6.500-9.500 6.500S2.500 12 2.500 12z"/><circle cx="12" cy="12" r="2.800"/></svg>
+      </a>
+      <button class="btn" id="gmShare" type="button" aria-label="Más formas de compartir" title="Más formas de compartir" hidden>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M8 7.500 12 3.500l4 4"/><path d="M6 11.500v7a1.500 1.500 0 0 0 1.500 1.500h9a1.500 1.500 0 0 0 1.500-1.500v-7"/></svg>
+      </button>
+    </div>
   </div>
 
   <h2 id="tele">Cómo ponerla en la tele</h2>
@@ -82,11 +96,12 @@
     $('gmMail').onclick = function () { ev('Comparte', { via: 'correo', regalo: 'página' }); };
     // Copia solo el enlace, para que se pueda pegar tal cual en un navegador.
     $('gmCopy').onclick = function () {
-      var b = this;
-      function ok() { b.textContent = 'Copiado'; setTimeout(function () { b.textContent = 'Copiar enlace'; }, 2200); ev('Comparte', { via: 'copia', regalo: 'página' }); }
-      function old() { var i = $('gmLink'); i.focus(); i.select(); var done = false; try { done = document.execCommand('copy'); } catch (e) {} if (done) ok(); }
+      var b = this, msg = $('gmCopied');
+      function ok() { b.classList.add('copied'); msg.textContent = 'Enlace copiado.'; setTimeout(function () { b.classList.remove('copied'); msg.textContent = ''; }, 2200); ev('Comparte', { via: 'copia', regalo: 'página' }); }
+      function old() { var i = $('gmLink'); i.focus(); i.select(); var done = false; try { done = document.execCommand('copy'); } catch (e) {} if (done) ok(); else msg.textContent = 'Selecciona el enlace y cópialo a mano.'; }
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, old); else old();
     };
+    $('gmOpen').onclick = function () { ev('Ve cómo queda el regalo'); };
     // Si se llega desde una lumbre encendida (?lugar=zumaia), ese lugar viene ya elegido.
     try { var pre = new URLSearchParams(location.search).get('lugar'); if (pre && $('gmPlace').querySelector('option[value="' + pre.replace(/[^a-z0-9-]/g, '') + '"]')) $('gmPlace').value = pre; } catch (e) {}
   })();

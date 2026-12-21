@@ -135,10 +135,14 @@ body.embers .done { opacity: 1; pointer-events: auto; transition: opacity 2s eas
 .giftmaker .light { justify-self: start; margin-top: 14px; }
 .giftout { margin-top: 26px; padding: 16px 18px 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--smoke); max-width: 520px; }
 .doc-page .giftout h2 { margin-top: 0; }
-.giftout input { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--night); color: var(--ink); font: inherit; font-size: 14px; }
-.giftout-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-.doc-page .giftout-actions .chip { color: var(--ink); text-decoration: none; font-size: 14px; }
-.doc-page .giftout-more { margin: 12px 0 0; font-size: 13px; }
+.linkbox { position: relative; }
+.linkbox input { width: 100%; padding: 11px 52px 11px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--night); color: var(--ink); font: inherit; font-size: 14px; text-overflow: ellipsis; }
+.linkbox .btn { position: absolute; right: 5px; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; border-color: transparent; }
+.linkbox .btn .i-done, .linkbox .btn.copied .i-copy { display: none; }
+.linkbox .btn.copied .i-done { display: block; color: var(--flame); }
+.giftout .suggest-note { min-height: 1.3em; margin: 6px 0 0; font-size: 13px; }
+.giftout .btn { color: var(--ink); text-decoration: none; }
+.giftout-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
 .suggest { display: grid; gap: 8px; max-width: 440px; margin-top: 10px; }
 .suggest label { font-size: 14px; color: #d9d1c6; margin-top: 6px; }
 .suggest label span { color: var(--ash); }
