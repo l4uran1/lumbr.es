@@ -110,7 +110,7 @@
   function setState(c) { var b = document.body.classList; b.remove('lit', 'unlit', 'embers'); c.split(' ').forEach(function (x) { b.add(x); }); }
   // El mensaje de fin de lumbre nace oculto en el HTML y se habilita aquí, ya con los estilos cargados.
   $('done').hidden = false;
-  var st = { lit: false, embers: false, total: 15 * 60, left: 15 * 60, level: 0, boost: 0 };
+  var st = { lit: false, embers: false, total: 5 * 60, left: 5 * 60, level: 0, boost: 0 };
   var noteT;
   // Aviso breve. Con "link" añade un enlace (se usa para la propina) y se queda algo más de tiempo.
   function say(t, link) {
