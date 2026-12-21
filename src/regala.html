@@ -29,10 +29,12 @@
     <p>Envía este enlace a quien quieras:</p>
     <input id="gmLink" type="text" readonly aria-label="Enlace del regalo">
     <div class="giftout-actions">
-      <button class="chip" id="gmShare" type="button">Compartir</button>
+      <a class="chip" id="gmWa" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="chip" id="gmMail">Correo</a>
       <button class="chip" id="gmCopy" type="button">Copiar enlace</button>
-      <a class="chip" id="gmOpen" target="_blank" rel="noopener">Ver cómo queda</a>
+      <button class="chip" id="gmShare" type="button" hidden>Más…</button>
     </div>
+    <p class="giftout-more"><a id="gmOpen" target="_blank" rel="noopener">Ver cómo queda</a></p>
   </div>
 
   <h2 id="tele">Cómo ponerla en la tele</h2>
@@ -67,6 +69,8 @@
       url = location.origin + '/' + (place ? place + '/' : '') + giftHash(who, note, min);
       text = 'Te regalo una lumbre' + (place ? ' en ' + sel.options[sel.selectedIndex].dataset.name : '') + '. Ábrela y ponla en la tele durante la cena.';
       $('gmLink').value = url; $('gmOpen').href = url;
+      $('gmWa').href = 'https://wa.me/?text=' + encodeURIComponent(text + ' ' + url);
+      $('gmMail').href = 'mailto:?subject=' + encodeURIComponent(who + ' te regala una lumbre') + '&body=' + encodeURIComponent(text + '\n\n' + url);
       $('gmShare').hidden = !navigator.share;
       $('gmOut').hidden = false; $('gmOut').scrollIntoView({ behavior: 'smooth', block: 'center' });
       ev('Crea un regalo', { minutos: min, lugar: place || 'sorpresa', dedicatoria: note ? 'sí' : 'no' });
@@ -74,11 +78,16 @@
     $('gmShare').onclick = function () {
       navigator.share({ title: 'Lumbr.es', text: text, url: url }).then(function () { ev('Comparte', { via: 'menu', regalo: 'página' }); }).catch(function () {});
     };
+    $('gmWa').onclick = function () { ev('Comparte', { via: 'whatsapp', regalo: 'página' }); };
+    $('gmMail').onclick = function () { ev('Comparte', { via: 'correo', regalo: 'página' }); };
+    // Copia solo el enlace, para que se pueda pegar tal cual en un navegador.
     $('gmCopy').onclick = function () {
-      var b = this, full = text + ' ' + url;
+      var b = this;
       function ok() { b.textContent = 'Copiado'; setTimeout(function () { b.textContent = 'Copiar enlace'; }, 2200); ev('Comparte', { via: 'copia', regalo: 'página' }); }
-      function old() { var i = $('gmLink'); i.value = full; i.select(); var done = false; try { done = document.execCommand('copy'); } catch (e) {} i.value = url; if (done) ok(); }
-      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(full).then(ok, old); else old();
+      function old() { var i = $('gmLink'); i.focus(); i.select(); var done = false; try { done = document.execCommand('copy'); } catch (e) {} if (done) ok(); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(ok, old); else old();
     };
+    // Si se llega desde una lumbre encendida (?lugar=zumaia), ese lugar viene ya elegido.
+    try { var pre = new URLSearchParams(location.search).get('lugar'); if (pre && $('gmPlace').querySelector('option[value="' + pre.replace(/[^a-z0-9-]/g, '') + '"]')) $('gmPlace').value = pre; } catch (e) {}
   })();
   </script>

@@ -54,6 +54,8 @@ Guarda junto a cada archivo de terceros su origen y su licencia (ver `CREDITOS.m
 
 **Aviso legal y privacidad.** Rellena `legal` con `owner` (titular) y `email`; `nif` y `address` son opcionales. Mientras falten titular o correo, las páginas `/aviso-legal/` y `/privacidad/` no se generan ni se enlazan. Los textos están en `src/aviso-legal.html` y `src/privacidad.html`.
 
+**Permanencia y regalo mientras arde.** Con la lumbre encendida se envía «Sigue encendida» al minuto 1 y al 5. Al primer minuto aparece una vez, salvo en pantalla completa, el aviso «Regala esta lumbre», que lleva a `/regala/?lugar=<id>` con ese lugar ya elegido.
+
 **Analítica y eventos.** `analyticsScript` activa Vercel Web Analytics (visitas; sus eventos propios requieren plan de pago). `umamiId` (el «website ID» de Umami Cloud) añade Umami, que sí guarda los eventos en su plan gratuito. Todas las páginas envían eventos con `window.lumbreEvent(nombre, datos)`.
 
 **Cambio de paisaje.** Mientras la lumbre arde, el paisaje cambia solo cada `sceneMinutes` minutos (`site.config.json`; `0` lo desactiva). El botón de otro paisaje reinicia la cuenta.

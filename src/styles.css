@@ -138,6 +138,7 @@ body.embers .done { opacity: 1; pointer-events: auto; transition: opacity 2s eas
 .giftout input { width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--night); color: var(--ink); font: inherit; font-size: 14px; }
 .giftout-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .doc-page .giftout-actions .chip { color: var(--ink); text-decoration: none; font-size: 14px; }
+.doc-page .giftout-more { margin: 12px 0 0; font-size: 13px; }
 .suggest { display: grid; gap: 8px; max-width: 440px; margin-top: 10px; }
 .suggest label { font-size: 14px; color: #d9d1c6; margin-top: 6px; }
 .suggest label span { color: var(--ash); }

@@ -100,6 +100,7 @@
   if (first) showScene(first, null, true); else showScene(randomScene(), 'replace', true);
   addEventListener('popstate', function () { var s = byPath(); if (s && s !== cur) showScene(s); });
   // Mientras la lumbre arde, el paisaje cambia solo cada sceneMinutes (site.config.json; 0 lo desactiva).
+  var litT = 0, marks = {}, giftAsked = false;
   var sceneT = 0, SCENE_EVERY = Math.max(0, +CFG.sceneMinutes || 0) * 60;
   $('nextScene').onclick = function () { sceneT = 0; showScene(nextUp || randomScene(), 'push'); logEvent('Otro paisaje'); };
 
@@ -206,7 +207,7 @@
     logEvent('Abre un regalo');
   })();
   function ignite() {
-    st.lit = true; st.embers = false; st.left = st.total; sceneT = 0; setState('lit'); audioStart();
+    st.lit = true; st.embers = false; st.left = st.total; sceneT = 0; litT = 0; marks = {}; setState('lit'); audioStart();
     logEvent('Enciende la lumbre', { minutos: Math.round(st.total / 60), paisaje: cur ? cur.id : '' });
     if (fireVideo) { try { fireVideo.play().catch(function () {}); } catch (e) {} }
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function () {}); } catch (e) {}
@@ -312,6 +313,14 @@
       if (st.left < tail) target *= .12 + .88 * Math.max(0, st.left / tail);
       if (st.left <= 0) { st.embers = true; setState('lit embers'); audioEnd(); logEvent('Lumbre consumida'); }
       $('clock').textContent = fmt(st.left);
+      // Permanencia: una señal al minuto 1 y otra al 5. Al primer minuto, además, se ofrece regalar la lumbre
+      // (una vez por visita y nunca en pantalla completa, para no estorbar en la tele).
+      litT += dt;
+      if (!marks[1] && litT >= 60) {
+        marks[1] = true; logEvent('Sigue encendida', { minuto: 1 });
+        if (!giftAsked && !document.body.classList.contains('fs')) { giftAsked = true; say('¿A quién le sentaría bien?', { text: 'Regala esta lumbre', url: '/regala/' + (cur ? '?lugar=' + cur.id : '') }); logEvent('Ofrece el regalo'); }
+      }
+      if (!marks[5] && litT >= 300) { marks[5] = true; logEvent('Sigue encendida', { minuto: 5 }); }
       if (SCENE_EVERY && !st.embers) { sceneT += dt; if (sceneT >= SCENE_EVERY) { sceneT = 0; showScene(nextUp || randomScene(), 'replace'); } }
     }
     st.boost = Math.max(0, st.boost - dt * .5); target = Math.min(1.25, target + st.boost * .3);
