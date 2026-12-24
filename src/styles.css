@@ -125,6 +125,11 @@ body.embers .done { opacity: 1; pointer-events: auto; transition: opacity 2s eas
 .tvbox { width: min(92vw, 380px); }
 .tvbox ul { margin: 2px 0 0; padding-left: 18px; display: grid; gap: 8px; font-size: 14px; color: #d9d1c6; }
 .tvbox p { font-size: 14px; }
+.about-link { padding: 0; border: 0; background: none; color: var(--ash); font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(244, 236, 226, .25); cursor: pointer; }
+.about-link:hover { color: var(--ink); }
+.aboutbox { width: min(92vw, 460px); }
+#aboutBody { display: grid; gap: 10px; overflow-y: auto; }
+.aboutbox #aboutBody p { font-size: 14.5px; line-height: 1.55; color: #d9d1c6; }
 .hearth .gift-note { font-family: var(--display); font-size: clamp(19px, 2.6vw, 24px); color: var(--flame); max-width: 26ch; margin-top: -6px; text-wrap: balance; }
 /* Página para preparar un regalo */
 .doc-page .lead { font-size: 17px; }

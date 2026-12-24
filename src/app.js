@@ -54,6 +54,15 @@
   try { localStorage.removeItem('lumbres.favs'); } catch (e) {} // limpia los antiguos favoritos
   var photo = $('photo'), tag = $('placeTag');
   photo.onerror = function () { photo.hidden = true; setTag(null); };
+  // Panel «Sobre…»: el texto del paisaje que se está viendo. Sin texto, no hay enlace.
+  function setAbout(s) {
+    var has = Boolean(s.about && s.about.length), body = $('aboutBody');
+    $('aboutOpen').hidden = !has;
+    if (!has) return;
+    $('aboutName').textContent = s.name; $('aboutTitle').textContent = s.name;
+    body.textContent = '';
+    s.about.forEach(function (t) { var p = document.createElement('p'); p.textContent = t; body.appendChild(p); });
+  }
   function setTag(credit) {
     tag.textContent = '';
     if (credit && credit.name) {
@@ -87,6 +96,7 @@
       else { photo.hidden = true; photo.removeAttribute('src'); setTag(null); }
       $('placeName').textContent = s.name; $('placeRegion').textContent = s.region;
       document.title = 'Lumbre en ' + s.name + ' (' + s.region + ') · Lumbr.es';
+      setAbout(s);
       backdrop.classList.toggle('asis', Boolean(img && img.dusk === false)); // fotos que ya son de atardecer: sin velo azul
       backdrop.classList.remove('out');
       nextUp = randomScene(); nextUp.next = pickImg(nextUp); if (nextUp.next) loadImg(nextUp.next);
@@ -160,6 +170,10 @@
       function () { say('Copia este enlace: ' + url); });
   };
   // Ayuda para la tele: un panel breve desde el icono de la barra. Sin <dialog>, lleva a la página que lo explica.
+  var aboutBox = $('aboutBox');
+  $('aboutOpen').onclick = function () { if (aboutBox.showModal) { aboutBox.showModal(); logEvent('Abre sobre el lugar', { lugar: cur && cur.id }); } };
+  $('aboutClose').onclick = function () { aboutBox.close(); };
+  aboutBox.addEventListener('click', function (e) { if (e.target === aboutBox) aboutBox.close(); });
   var tvBox = $('tvBox');
   $('tv').onclick = function () { if (tvBox.showModal) { tvBox.showModal(); logEvent('Abre la ayuda de la tele'); } else location.href = '/regala/#tele'; };
   $('tvClose').onclick = function () { tvBox.close(); };

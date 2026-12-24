@@ -52,6 +52,9 @@ function page(scene) {
     SITE: esc(site),
     // Imagen al compartir: la del paisaje (public/og/<id>.jpg) si existe; si no, la general.
     OGIMG: esc(site + (scene && existsSync(`public/og/${scene.id}.jpg`) ? `/og/${scene.id}.jpg` : '/og.jpg')),
+    // Texto propio del lugar (scenes.json -> about): en el HTML, para que lo lean los buscadores; se abre en un panel.
+    ABOUT: scene && scene.about ? scene.about.map((p) => `<p>${esc(p)}</p>`).join('') : '',
+    ABOUT_HIDDEN: scene && scene.about ? '' : ' hidden',
     MORE_LINKS: moreLinks,
     LEGAL_LINKS: legalLinks,
     ANALYTICS: analytics,

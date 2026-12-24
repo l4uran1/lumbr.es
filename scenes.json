@@ -3,102 +3,182 @@
     "images": [
       {"file": "valle-de-aran-1.jpg", "focus": "50% 30%", "credit": {"name": "Fernando Puente / Unsplash", "url": "https://unsplash.com/photos/GbiF3bEqCpo"}}
     ],
+    "about": [
+      "El Valle de Arán es el único valle de Cataluña que mira al Atlántico: aquí tiene sus fuentes el Garona, que acaba pasando por Burdeos. Tiene lengua propia, el aranés, una variante del occitano, y pueblos de piedra y tejados de pizarra que se agrupan alrededor de iglesias románicas.",
+      "En invierno huele a leña y a nieve, y las noches son largas y frías. Es el sitio perfecto para encender una lumbre, mirar las montañas que cierran el valle y dejar que el día se apague despacio."
+    ],
     "fallback": {"seed": 11, "sky": ["#070b1f", "#1f2a55", "#b8604a"], "ridges": ["#2c3760", "#1a2242", "#0d1226"], "peak": 1.6, "stars": 1, "trees": 1} },
   { "id": "picos-de-europa", "name": "Picos de Europa", "region": "Asturias",
     "images": [
       {"file": "picos-de-europa-1.jpg", "focus": "50% 38%", "credit": {"name": "Javier Rincón / Unsplash", "url": "https://unsplash.com/photos/lSwy-mj3h4M"}}
+    ],
+    "about": [
+      "Los Picos de Europa son tres macizos de caliza entre Asturias, Cantabria y León, a muy pocos kilómetros del mar. En 1918 su macizo occidental, como Montaña de Covadonga, se convirtió en el primer parque nacional de España. Entre sus cumbres destaca el Naranjo de Bulnes, el Picu Urriellu, y entre sus gargantas, la ruta del Cares.",
+      "Es tierra de rebecos, de pastores y de quesos que maduran en cuevas, como el Cabrales. Cuando baja la niebla y la piedra se vuelve gris azulada, apetece sentarse junto al fuego y escuchar cómo crepita la leña."
     ],
     "fallback": {"seed": 23, "sky": ["#0b1322", "#33485f", "#d19a6c"], "ridges": ["#51626f", "#2b3b47", "#131e25"], "peak": 2.1, "stars": 0.4} },
   { "id": "cabo-de-gata", "name": "Cabo de Gata", "region": "Almería",
     "images": [
       {"file": "cabo-de-gata-1.jpg", "focus": "50% 48%", "credit": {"name": "Natalia Sedova / Unsplash", "url": "https://unsplash.com/photos/1exhuutw3qg"}}
     ],
+    "about": [
+      "Cabo de Gata, en Almería, es uno de los rincones más secos de Europa y uno de los más bellos del Mediterráneo. El Parque Natural de Cabo de Gata-Níjar se asienta sobre antiguos volcanes, que dejaron calas de arena oscura, acantilados ocres y el Arrecife de las Sirenas junto al faro.",
+      "Playas como Mónsul o Los Genoveses, salinas con flamencos y pueblos blancos como San José completan el paisaje. Al caer la tarde la luz se vuelve dorada y el mar se calma: una buena hora para encender la lumbre."
+    ],
     "fallback": {"seed": 37, "sky": ["#150f2a", "#63345a", "#f0a060"], "ridges": ["#4d3049", "#231829"], "peak": 0.7, "water": 0.58, "stars": 0.5} },
   { "id": "ribeira-sacra", "name": "Ribeira Sacra", "region": "Ourense",
     "images": [
       {"file": "ribeira-sacra-1.jpg", "focus": "50% 42%", "credit": {"name": "Alejandro Piñero Amerio / Unsplash", "url": "https://unsplash.com/photos/zOb-vaMMgrQ"}}
+    ],
+    "about": [
+      "La Ribeira Sacra se extiende por los cañones del Sil y del Miño, entre Ourense y Lugo. Según la tradición, su nombre viene de la cantidad de monasterios e iglesias que se levantaron en sus laderas, como el monasterio de Santo Estevo de Ribas de Sil, de origen románico.",
+      "Sus viñedos en terrazas imposibles son uno de los grandes ejemplos de la llamada viticultura heroica: la uva se vendimia a mano, y a veces se saca en barca por el río. En otoño los bosques se vuelven ocres y la niebla sube del río; pocas cosas sientan mejor entonces que una lumbre."
     ],
     "fallback": {"seed": 81, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 1.1, "water": 0.7, "stars": 0.7} },
   { "id": "cabo-fisterra", "name": "Cabo Fisterra", "region": "A Coruña",
     "images": [
       {"file": "cabo-fisterra-1.jpg", "focus": "50% 55%", "credit": {"name": "Sergio Vilas / Unsplash", "url": "https://unsplash.com/photos/xMO7ctAAfUo"}}
     ],
+    "about": [
+      "Durante siglos, Fisterra fue el fin del mundo conocido: su nombre viene del latín finis terrae, «el fin de la tierra», el lugar donde el sol se hundía en el océano. Hoy es la última etapa para muchos peregrinos que prolongan el Camino de Santiago hasta la Costa da Morte.",
+      "Junto al faro, el sol se hunde en el Atlántico más tarde que en casi toda la península. Hubo un tiempo en que los peregrinos quemaban allí sus botas; hoy está prohibido. Aquí basta con un fuego pequeño y el ruido del mar."
+    ],
     "fallback": {"seed": 94, "sky": ["#0b1226", "#3a4a72", "#e39a6a"], "ridges": ["#3a4663", "#161d30"], "peak": 0.9, "water": 0.56, "stars": 0.6} },
   { "id": "ordesa", "name": "Ordesa", "region": "Huesca",
     "images": [
       {"file": "ordesa-1.jpg", "focus": "50% 40%", "credit": {"name": "Mateo Krossler / Unsplash", "url": "https://unsplash.com/photos/YyaKU3tgklA"}}
+    ],
+    "about": [
+      "El Parque Nacional de Ordesa y Monte Perdido, en el Pirineo de Huesca, es uno de los dos primeros parques nacionales de España, de 1918. Paredes de roca de cientos de metros encierran un valle de hayas y abetos por el que corre el río Arazas, con cascadas como la Cola de Caballo.",
+      "Desde Torla se entra en un paisaje que parece hecho a otra escala, vigilado por el Monte Perdido y sobrevolado por el quebrantahuesos. Cuando refresca y el valle queda en sombra, llega el momento de la lumbre."
     ],
     "fallback": {"seed": 101, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 1.0, "stars": 0.6} },
   { "id": "aiguestortes", "name": "Aigüestortes", "region": "Lleida",
     "images": [
       {"file": "aiguestortes-1.jpg", "focus": "50% 45%", "credit": {"name": "Manuel Torres Garcia / Unsplash", "url": "https://unsplash.com/photos/hKjGQJ-bC6E"}}
     ],
+    "about": [
+      "Aigüestortes i Estany de Sant Maurici es el único parque nacional de Cataluña. Su nombre, «aguas torcidas», viene de los meandros que dibujan los ríos en los prados de alta montaña, salpicados por más de doscientos lagos de origen glaciar.",
+      "Sobre el estany de Sant Maurici se alzan los Encantats, dos picos gemelos con leyenda propia. Es un paisaje de granito, pino negro y agua fría, donde el silencio solo se rompe con el viento. Y con el crepitar de una buena lumbre."
+    ],
     "fallback": {"seed": 108, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 1.3, "stars": 0.6} },
   { "id": "lagos-de-covadonga", "name": "Lagos de Covadonga", "region": "Asturias",
     "images": [
       {"file": "lagos-de-covadonga-1.jpg", "focus": "50% 40%", "credit": {"name": "Santiago Lacarta / Unsplash", "url": "https://unsplash.com/photos/2JBlR1A80Gs"}}
+    ],
+    "about": [
+      "Los Lagos de Covadonga, el Enol y la Ercina, descansan a más de mil metros de altura en el macizo occidental de los Picos de Europa. Se llega por una carretera que sube desde el santuario de Covadonga entre curvas, vacas y, muchas veces, niebla.",
+      "Cuando las nubes se abren, las montañas se reflejan en el agua y los prados se vuelven de un verde casi irreal. Es un lugar para quedarse quieto, mirar y escuchar el fuego."
     ],
     "fallback": {"seed": 115, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 1.6, "stars": 0.6} },
   { "id": "teide", "name": "Teide", "region": "Tenerife",
     "images": [
       {"file": "teide-1.jpg", "focus": "55% 55%", "credit": {"name": "Maciek Sulkowski / Unsplash", "url": "https://unsplash.com/photos/XMXEl9VzOiE"}, "dusk": false}
     ],
+    "about": [
+      "El Teide, en Tenerife, es la montaña más alta de España: un volcán de 3.715 metros que se levanta sobre el océano. Su parque nacional, Patrimonio de la Humanidad, es un paisaje lunar de coladas de lava, retamas y tajinastes rojos en Las Cañadas.",
+      "Por encima del mar de nubes, el cielo es tan limpio que muy cerca, en Izaña, el Observatorio del Teide reúne telescopios de varios países. Al anochecer, con el frío de la altura, apetece una lumbre bajo ese cielo."
+    ],
     "fallback": {"seed": 122, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 1.9, "stars": 0.6} },
   { "id": "zumaia", "name": "Zumaia", "region": "Gipuzkoa",
     "images": [
       {"file": "zumaia-1.jpg", "focus": "60% 45%", "credit": {"name": "Laura Agustí / Unsplash", "url": "https://unsplash.com/photos/ck7EiOYVxYA"}, "dusk": false}
+    ],
+    "about": [
+      "Los acantilados de Zumaia, en la costa de Gipuzkoa, guardan más de sesenta millones de años de historia de la Tierra en sus capas de roca. Ese flysch, que se adentra en el mar como las páginas de un libro, forma parte del Geoparque de la Costa Vasca.",
+      "Desde la ermita de San Telmo se ve la playa de Itzurun, y cuando baja la marea aparecen las rasas de roca. Con el Cantábrico de fondo y el cielo cambiando a cada rato, una lumbre es el mejor refugio."
     ],
     "fallback": {"seed": 129, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 1.0, "stars": 0.6} },
   { "id": "faro-de-trafalgar", "name": "Faro de Trafalgar", "region": "Cádiz",
     "images": [
       {"file": "faro-de-trafalgar-1.jpg", "focus": "35% 55%", "credit": {"name": "Martin / Unsplash", "url": "https://unsplash.com/photos/6txSrXgZon0"}, "dusk": false}
     ],
+    "about": [
+      "El faro de Trafalgar se levanta en un antiguo islote unido a tierra por un tómbolo de arena, entre Los Caños de Meca y Zahora, en la costa de Cádiz. Frente a este cabo se libró en 1805 la batalla naval que lleva su nombre, y hoy es uno de los lugares más tranquilos para ver caer el sol sobre el Atlántico.",
+      "Dunas, pinares y el viento de levante dibujan una costa salvaje. Cuando el faro empieza a girar y el cielo se vuelve naranja, solo falta el sonido del fuego."
+    ],
     "fallback": {"seed": 136, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 1.3, "stars": 0.6} },
   { "id": "bardenas-reales", "name": "Bardenas Reales", "region": "Navarra",
     "images": [
       {"file": "bardenas-reales-1.jpg", "focus": "50% 40%", "credit": {"name": "JP Desvigne / Unsplash", "url": "https://unsplash.com/photos/WiM43fK2ZVE"}}
+    ],
+    "about": [
+      "Las Bardenas Reales, al sureste de Navarra, son un paisaje semidesértico de arcillas, yesos y areniscas que el agua y el viento llevan millones de años esculpiendo. Parque natural y reserva de la biosfera, su silueta más conocida es la de Castildetierra.",
+      "Por aquí pasaban los rebaños trashumantes desde el Pirineo, y aún hoy lo atraviesan cañadas. El cielo es enorme y las noches, muy estrelladas: un escenario perfecto para una lumbre."
     ],
     "fallback": {"seed": 143, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 1.6, "stars": 0.6} },
   { "id": "palafrugell", "name": "Palafrugell", "region": "Girona",
     "images": [
       {"file": "palafrugell-1.jpg", "focus": "50% 35%", "credit": {"name": "Susan Flynn / Unsplash", "url": "https://unsplash.com/photos/cHOkA_U_CPM"}}
     ],
+    "about": [
+      "Palafrugell, en el corazón de la Costa Brava, se asoma al mar por tres pueblos marineros: Calella de Palafrugell, Llafranc y Tamariu. Pinos, rocas y casas de pescadores se asoman a un agua muy clara, unidos por caminos de ronda que bordean la costa.",
+      "Desde el faro de Sant Sebastià se ve todo el litoral. En verano, Calella celebra su cantada de habaneras junto a la playa; fuera de temporada, el pueblo recupera su calma y apetece mirar el mar junto al fuego."
+    ],
     "fallback": {"seed": 150, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 1.9, "stars": 0.6} },
   { "id": "casares", "name": "Casares", "region": "Málaga",
     "images": [
       {"file": "casares-1.jpg", "focus": "50% 40%", "credit": {"name": "Francisco Moreno / Unsplash", "url": "https://unsplash.com/photos/ovgRb5WLWMQ"}}
+    ],
+    "about": [
+      "Casares es uno de los pueblos blancos más bonitos de Málaga: sus casas encaladas trepan por una colina coronada por los restos de un castillo. Aquí nació Blas Infante, y desde sus miradores se ve el Mediterráneo y, en días claros, Gibraltar y la costa de África.",
+      "A pocos kilómetros de la costa, conserva el ritmo tranquilo de la sierra. Cuando el sol tiñe las fachadas de rosa al atardecer, es buen momento para parar un rato."
     ],
     "fallback": {"seed": 157, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 1.0, "stars": 0.6} },
   { "id": "la-alhambra", "name": "La Alhambra", "region": "Granada",
     "images": [
       {"file": "la-alhambra-1.jpg", "focus": "50% 45%", "credit": {"name": "Maddie Leopardo / Unsplash", "url": "https://unsplash.com/photos/mWB0Ea2gHw8"}}
     ],
+    "about": [
+      "La Alhambra, la ciudad palatina de los nazaríes, se asienta sobre la colina de la Sabika en Granada, con las cumbres de Sierra Nevada a su espalda. Su nombre, al-Hamra, significa «la roja», quizá por el tono rojizo de la tierra de la colina; al atardecer, sus murallas parecen encenderse.",
+      "Desde el mirador de San Nicolás, en el Albaicín, se ve todo el conjunto, con el Generalife y sus jardines. Pocas vistas invitan tanto a quedarse en silencio, con el sonido del fuego de fondo."
+    ],
     "fallback": {"seed": 164, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 1.3, "stars": 0.6} },
   { "id": "mallorca", "name": "Mallorca", "region": "Illes Balears",
     "images": [
       {"file": "mallorca-1.jpg", "focus": "50% 35%", "credit": {"name": "DJ Nick Otronic / Unsplash", "url": "https://unsplash.com/photos/2AY5PayT0iM"}}
+    ],
+    "about": [
+      "Mallorca es mucho más que playa: la Serra de Tramuntana, Patrimonio de la Humanidad, recorre su costa noroeste entre bancales de piedra seca, olivos centenarios y pueblos de piedra que se asoman al mar.",
+      "En invierno los almendros florecen y la isla recupera su calma, con calas solitarias y una luz que ha atraído a pintores durante generaciones. Una lumbre frente al Mediterráneo es una buena forma de saborearla."
     ],
     "fallback": {"seed": 171, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 1.6, "stars": 0.6} },
   { "id": "cadaques", "name": "Cadaqués", "region": "Girona",
     "images": [
       {"file": "cadaques-1.jpg", "focus": "50% 40%", "credit": {"name": "Boris Hadjur / Unsplash", "url": "https://unsplash.com/photos/6w0eSicAcq4"}}
     ],
+    "about": [
+      "Cadaqués, en el Cap de Creus, es un pueblo de casas blancas y calles de pizarra que hasta finales del siglo XIX solo fue accesible por mar o por caminos de montaña. Ese aislamiento atrajo a artistas como Salvador Dalí, que vivió en la vecina Portlligat.",
+      "El Cap de Creus, el punto más oriental de la península, es un paisaje de roca esculpida por la tramuntana. Cuando sopla el viento y el mar se encrespa, nada como una lumbre."
+    ],
     "fallback": {"seed": 178, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 1.9, "stars": 0.6} },
   { "id": "zarautz", "name": "Zarautz", "region": "Gipuzkoa",
     "images": [
       {"file": "zarautz-1.jpg", "focus": "50% 45%", "credit": {"name": "Jarno Colijn / Unsplash", "url": "https://unsplash.com/photos/WfZu11Kg6Jk"}, "dusk": false}
+    ],
+    "about": [
+      "Zarautz tiene la playa más larga de Gipuzkoa, de unos dos kilómetros y medio, con un campo de dunas protegido en su extremo oriental y abierta a las olas del Cantábrico. Es uno de los lugares con más tradición surfista de España.",
+      "Entre Zarautz y Getaria, las viñas de txakoli bajan casi hasta el mar. Cuando el tiempo cambia, que en esta costa es a menudo, el paseo se vacía y lo que apetece es mirar el mar desde el calor del fuego."
     ],
     "fallback": {"seed": 185, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 1.0, "stars": 0.6} },
   { "id": "ronda", "name": "Ronda", "region": "Málaga",
     "images": [
       {"file": "ronda-1.jpg", "focus": "50% 35%", "credit": {"name": "Alex / Unsplash", "url": "https://unsplash.com/photos/djKUvvna4oM"}}
     ],
+    "about": [
+      "Ronda, en la serranía malagueña, se asoma a un tajo de unos cien metros excavado por el río Guadalevín. El Puente Nuevo une las dos partes de la ciudad sobre el abismo y es una de las imágenes más conocidas de Andalucía.",
+      "Viajeros y escritores como Rilke o Hemingway quedaron prendados de ella. Desde sus miradores, la vista se pierde en la serranía, y al atardecer la piedra se vuelve dorada: momento de encender la lumbre."
+    ],
     "fallback": {"seed": 192, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 1.3, "stars": 0.6} },
   { "id": "panticosa", "name": "Panticosa", "region": "Huesca",
     "images": [
       {"file": "panticosa-1.jpg", "focus": "50% 50%", "credit": {"name": "pablo sánchez / Unsplash", "url": "https://unsplash.com/photos/rdfrilD-aZE"}}
     ],
+    "about": [
+      "Panticosa está en el valle de Tena, en el Pirineo aragonés. Por encima del pueblo, a unos 1.600 metros, el Balneario de Panticosa ocupa un circo glaciar rodeado de cumbres de más de tres mil metros y salpicado de ibones, como llaman aquí a los lagos de montaña.",
+      "Es tierra de esquí en invierno y de excursiones en verano, con el olor a pino y a piedra mojada. Cuando cae la noche en el valle, una lumbre es la mejor compañía."
+    ],
     "fallback": {"seed": 199, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 1.6, "stars": 0.6} },
-  {"id": "la-manga", "name": "La Manga del Mar Menor", "region": "Murcia", "images": [{"file": "la-manga-1.jpg", "focus": "40% 50%", "credit": {"name": "Bernardo Reis / Wikimedia Commons, CC BY-SA 3.0", "url": "https://commons.wikimedia.org/wiki/File:Vista_del_Puerto_Tom%C3%A1s_Maestre_-_La_Manga_Del_Mar_Menor_-_panoramio.jpg"}}], "fallback": {"seed": 211, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 0.8, "stars": 0.6}},
-  {"id": "cabo-de-palos", "name": "Cabo de Palos", "region": "Murcia", "images": [{"file": "cabo-de-palos-1.jpg", "focus": "46% 42%", "credit": {"name": "Manuel Torres Garcia / Pixabay", "url": "https://pixabay.com/photos/lighthouse-sunset-reddish-darling-7348384/"}}], "fallback": {"seed": 223, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 0.8, "stars": 0.6}}
+  {"id": "la-manga", "name": "La Manga del Mar Menor", "region": "Murcia", "images": [{"file": "la-manga-1.jpg", "focus": "40% 50%", "credit": {"name": "Bernardo Reis / Wikimedia Commons, CC BY-SA 3.0", "url": "https://commons.wikimedia.org/wiki/File:Vista_del_Puerto_Tom%C3%A1s_Maestre_-_La_Manga_Del_Mar_Menor_-_panoramio.jpg"}}], "about": ["La Manga del Mar Menor es una estrecha lengua de arena de unos 21 kilómetros que separa el Mediterráneo del Mar Menor, una de las mayores lagunas de agua salada de Europa. A un lado, mar abierto; al otro, aguas tranquilas y templadas.", "Desde aquí se ven las islas del Mar Menor y, al norte, las salinas de San Pedro del Pinatar. Al atardecer, cuando el sol cae sobre la laguna, todo se vuelve calma."], "fallback": {"seed": 211, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 0.8, "stars": 0.6}},
+  {"id": "cabo-de-palos", "name": "Cabo de Palos", "region": "Murcia", "images": [{"file": "cabo-de-palos-1.jpg", "focus": "46% 42%", "credit": {"name": "Manuel Torres Garcia / Pixabay", "url": "https://pixabay.com/photos/lighthouse-sunset-reddish-darling-7348384/"}}], "about": ["Cabo de Palos, en Cartagena, es un pequeño pueblo de pescadores coronado por un faro del siglo XIX que marca el inicio de La Manga. Frente a su costa está la reserva marina de Cabo de Palos e Islas Hormigas, uno de los mejores fondos del Mediterráneo para bucear.", "Su puerto de barcas y sus calas de roca conservan un aire tranquilo. Cuando el faro se enciende y el mar se oscurece, solo falta el fuego."], "fallback": {"seed": 223, "sky": ["#0a1024", "#2b3a66", "#d97f6a"], "ridges": ["#33466e", "#1c2947", "#0e152a"], "peak": 0.8, "stars": 0.6}}
 ]
