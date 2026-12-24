@@ -28,7 +28,10 @@ const analytics = (config.analyticsScript || umamiId) ? [
 // Páginas legales: solo se generan (y se enlazan) cuando site.config.json -> legal trae titular y correo.
 const legal = config.legal || {};
 const hasLegal = Boolean(legal.owner && legal.email);
-const legalLinks = hasLegal ? '  <p class="legal"><a href="/aviso-legal/">Aviso legal</a> · <a href="/privacidad/">Privacidad</a></p>\n' : '';
+const legalLinks = hasLegal ? '    <p class="legal"><a href="/aviso-legal/">Aviso legal</a> · <a href="/privacidad/">Privacidad</a></p>\n' : '';
+
+// Plantilla de las páginas de texto, con los enlaces legales al pie.
+const legalTpl = (await readFile('src/legal.html', 'utf8')).split('{{LEGAL_LINKS}}').join(legalLinks);
 
 // Bajo el botón de la portada, un único enlace: regalar una lumbre. La lista de lugares se abre desde el nombre del lugar.
 const propose = legal.email ? `mailto:${legal.email}?subject=${encodeURIComponent('Propongo un lugar para Lumbr.es')}` : '';
@@ -36,16 +39,25 @@ const propose = legal.email ? `mailto:${legal.email}?subject=${encodeURIComponen
 const suggestKey = config.suggestKey || '';
 const moreLinks = '  <a class="gift-link" href="/regala/"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M3 7h18v3H3z"/><path d="M12 7v13"/><path d="M12 7c-1.200-3-5-3.500-5-1.200C7 7 10 7 12 7zm0 0c1.200-3 5-3.500 5-1.200C17 7 14 7 12 7z"/></svg>Regala una lumbre</a>\n';
 
-function page(scene) {
+function page(scene, special) {
+  if (special) return pageFrom(special);
   const title = scene ? `Lumbre en ${scene.name} (${scene.region}) · Lumbr.es` : 'Lumbr.es · Una pausa junto al fuego';
   const desc = scene
-    ? `Enciende una lumbre frente a ${scene.name}, ${scene.region}. Fuego, música tranquila y un temporizador para parar un rato.`
+    ? `Enciende una lumbre frente a ${scene.name}, ${scene.region}. Fuego, sonido de leña y un temporizador para parar un rato.`
     : 'Una chimenea frente a paisajes de España. Enciende la lumbre, elige cuánto dura y para un rato.';
-  const data = JSON.stringify({ scenes, config, initial: scene ? scene.id : null }).replace(/</g, '\\u003c');
+  return pageFrom({ scene, title, desc, path: scene ? `/${scene.id}/` : '/' });
+}
+// Página a partir de sus datos: un paisaje, la portada o una página especial (como /nochevieja/, con su propio modo).
+function pageFrom({ scene = null, title, desc, path, mode = null, hearth = 'Una pausa junto al fuego', note = '' }) {
+  const data = JSON.stringify({ scenes, config, initial: scene ? scene.id : null, mode }).replace(/</g, '\\u003c');
   const vars = {
     TITLE: esc(title),
     DESC: esc(desc),
-    CANONICAL: esc(site + (scene ? `/${scene.id}/` : '/')),
+    CANONICAL: esc(site + path),
+    HEARTH_TITLE: esc(hearth),
+    HEARTH_NOTE: esc(note),
+    HEARTH_NOTE_HIDDEN: note ? '' : ' hidden',
+    HEARTH_NOTE_CLASS: mode ? 'nye-note' : 'gift-note',
     PLACE: esc(scene ? scene.name : ''),
     REGION: esc(scene ? scene.region : ''),
     DATA: data,
@@ -72,8 +84,16 @@ for (const s of scenes) {
   await mkdir(`dist/${s.id}`, { recursive: true });
   await writeFile(`dist/${s.id}/index.html`, page(s));
 }
+// Nochevieja: la lumbre arde hasta medianoche y da los cuartos y las doce campanadas con la hora del dispositivo.
+await mkdir('dist/nochevieja', { recursive: true });
+await writeFile('dist/nochevieja/index.html', page(null, {
+  title: 'Nochevieja junto al fuego, con campanadas · Lumbr.es',
+  desc: 'Una chimenea frente a paisajes de España que arde hasta medianoche y da las doce campanadas. Ponla en la tele y despide el año junto al fuego.',
+  path: '/nochevieja/', mode: 'nochevieja', hearth: 'Nochevieja junto al fuego',
+  note: 'Arde hasta medianoche y da los cuartos y las doce campanadas.',
+}));
 if (hasLegal) {
-  const doc = await readFile('src/legal.html', 'utf8');
+  const doc = legalTpl;
   const today = new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
   const who = [legal.owner, legal.nif && `NIF ${legal.nif}`, legal.address].filter(Boolean).map(esc).join(', ');
   const mail = `<a href="mailto:${esc(legal.email)}">${esc(legal.email)}</a>`;
@@ -85,7 +105,7 @@ if (hasLegal) {
 }
 // Lista de lugares, ordenada por nombre. Reutiliza la plantilla de las páginas de texto, pero sí se indexa.
 {
-  const doc = (await readFile('src/legal.html', 'utf8')).replace('<meta name="robots" content="noindex">\n', '<meta name="description" content="Todos los paisajes de España donde encender una lumbre en Lumbr.es.">\n');
+  const doc = legalTpl.replace('<meta name="robots" content="noindex">\n', '<meta name="description" content="Todos los paisajes de España donde encender una lumbre en Lumbr.es.">\n');
   const items = [...scenes].sort((a, b) => a.name.localeCompare(b.name, 'es')).map((s) => `    <li><a href="/${s.id}/">${esc(s.name)}</a><span>${esc(s.region)}</span></li>`).join('\n');
   const mailLine = propose ? `  <p>Dinos cuál y por qué es especial para ti: <a href="${esc(propose)}">${esc(legal.email)}</a>.</p>\n` : '';
   const form = suggestKey ? `  <form class="suggest" id="suggest" novalidate>
@@ -138,14 +158,14 @@ if (hasLegal) {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="${esc(site + img)}">
 `;
-  const doc = (await readFile('src/legal.html', 'utf8')).replace('<meta name="robots" content="noindex">\n', head).replace('</body>', `${analytics}\n</body>`);
+  const doc = legalTpl.replace('<meta name="robots" content="noindex">\n', head).replace('</body>', `${analytics}\n</body>`);
   const options = [...scenes].sort((a, b) => a.name.localeCompare(b.name, 'es')).map((s) => `      <option value="${esc(s.id)}" data-name="${esc(s.name)}">${esc(s.name)} · ${esc(s.region)}</option>`).join('\n');
   const body = (await readFile('src/regala.html', 'utf8')).split('{{OPTIONS}}').join(options);
   await mkdir('dist/regala', { recursive: true });
   await writeFile('dist/regala/index.html', doc.split('{{TITLE}}').join(title).split('{{CANONICAL}}').join(esc(`${site}/regala/`)).split('{{BODY}}').join(body));
 }
 // Las páginas legales llevan noindex: no van en el sitemap (Google lo marca como error).
-const urls = ['/', '/regala/', '/lugares/', ...scenes.map((s) => `/${s.id}/`)].map((u) => `  <url><loc>${site}${u}</loc></url>`).join('\n');
+const urls = ['/', '/regala/', '/nochevieja/', '/lugares/', ...scenes.map((s) => `/${s.id}/`)].map((u) => `  <url><loc>${site}${u}</loc></url>`).join('\n');
 await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
 await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${site}/sitemap.xml\n`);
 console.log(`dist/ listo: ${scenes.length} paisajes.`);
