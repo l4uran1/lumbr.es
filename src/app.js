@@ -59,7 +59,13 @@
   var cur = null;
   try { localStorage.removeItem('lumbres.favs'); } catch (e) {} // limpia los antiguos favoritos
   var photo = $('photo'), tag = $('placeTag');
-  photo.onerror = function () { photo.hidden = true; setTag(null); };
+  // Fotos en WebP (más ligeras) si el navegador las admite; si no, o si falta el archivo, el JPEG de siempre.
+  var WEBP = false;
+  function imgUrl(img) { return '/img/' + (WEBP ? img.file.replace(/\.jpe?g$/i, '.webp') : img.file); }
+  photo.onerror = function () {
+    if (/\.webp$/.test(photo.src) && cur && cur.shown) { photo.src = '/img/' + cur.shown.file; return; }
+    photo.hidden = true; backdrop.classList.add('nophoto'); setTag(null);
+  };
   // Panel «Sobre…»: el texto del paisaje que se está viendo. Sin texto, no hay enlace.
   function setAbout(s) {
     var has = Boolean(s.about && s.about.length), body = $('aboutBody');
@@ -87,7 +93,7 @@
   var showTok = 0, nextUp = null, backdrop = document.querySelector('.backdrop');
   function pickImg(s) { return s.images && s.images.length ? s.images[Math.floor(Math.random() * s.images.length)] : null; }
   function loadImg(img) {
-    var i = new Image(); i.src = '/img/' + img.file;
+    var i = new Image(); i.src = imgUrl(img);
     return (i.decode ? i.decode() : new Promise(function (ok, ko) { i.onload = ok; i.onerror = ko; })).catch(function () {});
   }
   function showScene(s, mode, instant) {
@@ -99,7 +105,8 @@
     function apply() {
       if (tok !== showTok) return; // ya se ha pedido otro paisaje
       drawFallback(s.fallback);
-      if (img) { photo.hidden = false; photo.alt = s.name + ', ' + s.region; photo.style.objectPosition = img.focus || '50% 50%'; photo.src = '/img/' + img.file; setTag(img.credit); }
+      s.shown = img; backdrop.classList.toggle('nophoto', !img);
+      if (img) { photo.hidden = false; photo.alt = s.name + ', ' + s.region; photo.style.objectPosition = img.focus || '50% 50%'; photo.src = imgUrl(img); setTag(img.credit); }
       else { photo.hidden = true; photo.removeAttribute('src'); setTag(null); }
       $('placeName').textContent = s.name; $('placeRegion').textContent = s.region;
       if (!NYE) document.title = 'Lumbre en ' + s.name + ' (' + s.region + ') · Lumbr.es';
@@ -116,7 +123,14 @@
   var first = byId(DATA.initial) || byPath();
   // Si se entra por un lugar concreto (elegido o regalado), se queda fijo; solo cambia solo si se llegó al azar.
   var autoScenes = !first;
-  if (first) showScene(first, null, true); else showScene(randomScene(), 'replace', true);
+  // Antes de la primera foto se comprueba (en milisegundos) si el navegador decodifica WebP.
+  var webpTest = new Image();
+  webpTest.onload = webpTest.onerror = function () {
+    WEBP = webpTest.width === 1;
+    loadLogs();
+    if (first) showScene(first, null, true); else showScene(randomScene(), 'replace', true);
+  };
+  webpTest.src = 'data:image/webp;base64,UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==';
   addEventListener('popstate', function () { var s = byPath(); if (s && s !== cur) showScene(s); });
   // Mientras la lumbre arde, el paisaje cambia solo cada sceneMinutes (site.config.json; 0 lo desactiva).
   var litT = 0, marks = {}, giftAsked = false;
@@ -130,11 +144,12 @@
   // El mensaje de fin de lumbre nace oculto en el HTML y se habilita aquí, ya con los estilos cargados.
   $('done').hidden = false;
   var st = { lit: false, embers: false, total: 5 * 60, left: 5 * 60, level: 0, boost: 0 };
-  var noteT;
+  var noteT, sayCount = 0;
   // Aviso breve. Con "link" añade un enlace (se usa para la propina) y se queda algo más de tiempo.
   function say(t, link) {
     var n = $('note'); n.hidden = false; n.textContent = t;
-    if (link) { var l = document.createElement('a'); l.href = link.url; l.target = '_blank'; l.rel = 'noopener'; l.textContent = link.text; n.appendChild(l); }
+    if (link) { var l = document.createElement('a'); l.href = link.url; if (!link.same) { l.target = '_blank'; l.rel = 'noopener'; } l.textContent = link.text; n.appendChild(l); }
+    sayCount++;
     n.classList.add('show'); clearTimeout(noteT); noteT = setTimeout(function () { n.classList.remove('show'); }, link ? 7000 : 3600);
   }
   // Compartir: el enlace es el del paisaje que se está viendo. En móvil abre el menú del sistema; si no lo hay, copia el enlace.
@@ -246,6 +261,12 @@
   function letSleep() { if (wake) { try { wake.release(); } catch (e) {} wake = null; } }
   document.addEventListener('visibilitychange', function () { if (!document.hidden && st.lit && !st.embers) keepAwake(); });
   $('light').onclick = ignite;
+  // Con la lumbre encendida, el nombre del lugar no se va a otra página sin avisar: se apagaría.
+  document.querySelector('.place-link').addEventListener('click', function (e) {
+    if (!st.lit || st.embers) return;
+    e.preventDefault();
+    say('Si cambias de página, la lumbre se apaga. Para cambiar de paisaje sin apagarla, usa el botón de la montaña.', { url: '/lugares/', text: 'Ir a los lugares', same: true });
+  });
   $('again').onclick = function () { giftReset(); st.lit = false; st.embers = false; setState('unlit'); st.total = st.picked || st.total; st.left = st.total; $('clock').textContent = fmt(st.left); };
   $('log').onclick = function () {
     if (!st.lit || st.embers) { say('Primero enciende la lumbre.'); return; }
@@ -258,12 +279,12 @@
   // Se escribe, cae a la lumbre y arde. El texto no se guarda ni se envía: solo se cuenta que alguien ha quemado algo.
   var burnForm = $('burnForm'), burnText = $('burnText');
   var reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  function sparks(n, x, y, spread) {
+  function sparks(n, x, y, spread, soft) {
     if (reduceMotion) return;
     for (var i = 0; i < n; i++) {
       var e = document.createElement('span'); e.className = 'spark';
       e.style.left = (x + (Math.random() - .5) * spread) + 'px'; e.style.top = y + 'px';
-      e.style.setProperty('--dx', ((Math.random() - .5) * 140) + 'px'); e.style.setProperty('--dy', -(120 + Math.random() * 280) + 'px');
+      e.style.setProperty('--dx', ((Math.random() - .5) * (soft ? 70 : 140)) + 'px'); e.style.setProperty('--dy', -((soft ? 70 : 120) + Math.random() * (soft ? 190 : 280)) + 'px');
       e.style.setProperty('--t', (1.1 + Math.random() * 1.5) + 's'); e.style.animationDelay = (Math.random() * .7) + 's';
       document.body.appendChild(e); setTimeout(e.remove.bind(e), 3400);
     }
@@ -362,11 +383,12 @@
     nyeShow('', '¡Feliz ' + nyeYear + '!', 'year');
     if (!late) {
       st.boost = 1.6; whoosh();
+      setTimeout(function () { preparePostal('nochevieja'); $('nyePostal').hidden = false; }, 1500);
       var r = $('pit').getBoundingClientRect(); sparks(40, r.left + r.width / 2, r.top + r.height * .5, r.width * .5);
       logEvent('Campanadas', { encendida: st.lit ? 'sí' : 'no' });
     }
   } });
-  NYE_EVENTS.push({ at: 52, f: function () { nyeBox.classList.add('fade'); setTimeout(function () { nyeBox.hidden = true; }, 1300); } });
+  NYE_EVENTS.push({ at: 80, f: function () { nyeBox.classList.add('fade'); setTimeout(function () { nyeBox.hidden = true; }, 1300); } });
   var nyeIdx = 0;
   function nyeTick(dt) {
     if (!NYE) return;
@@ -380,6 +402,95 @@
     }
   }
   function nyeClock() { var t = toMidnight(); return NYE && (nyeArmed || st.tailMax) && t > 0 ? fmt(t) : ''; }
+
+  /* ---------- Postal ---------- */
+  // Una imagen vertical (1080×1920, para estados y stories) con el paisaje, el fuego y una frase:
+  // al consumirse la lumbre, «Paré 30 minutos junto al fuego»; en Nochevieja, «¡Feliz 2027!».
+  // Se dibuja de antemano para que, al pulsar, el menú de compartir se abra al momento (Safari lo exige).
+  var postal = null;
+  function dur(sec) {
+    var m = Math.max(1, Math.round(sec / 60)), h = Math.floor(m / 60), r = m % 60;
+    if (!h) return m + (m === 1 ? ' minuto' : ' minutos');
+    return h + (h === 1 ? ' hora' : ' horas') + (r ? ' y ' + r + ' min' : '');
+  }
+  function fitFont(x, text, px, family, max) { do { x.font = px + 'px ' + family; px -= 4; } while (x.measureText(text).width > max && px > 40); }
+  function drawPostal(kind) {
+    var W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H;
+    var x = c.getContext('2d'), serif = '"Instrument Serif", Georgia, serif', sans = '"Figtree", system-ui, sans-serif';
+    x.fillStyle = '#0a0d14'; x.fillRect(0, 0, W, H);
+    if (!photo.hidden && photo.complete && photo.naturalWidth) {
+      var iw = photo.naturalWidth, ih = photo.naturalHeight, k = Math.max(W / iw, H / ih), dw = iw * k, dh = ih * k;
+      var pos = (photo.style.objectPosition || '50% 50%').split(' ').map(function (v) { return parseFloat(v) / 100; });
+      x.filter = backdrop.classList.contains('asis') ? 'brightness(.9) contrast(1.03)' : 'brightness(.8) contrast(1.06) saturate(.88)';
+      x.drawImage(photo, (W - dw) * pos[0], (H - dh) * (pos[1] || .5), dw, dh); x.filter = 'none';
+      if (!backdrop.classList.contains('asis')) {
+        var dk = x.createLinearGradient(0, 0, 0, H); dk.addColorStop(0, 'rgba(24,34,84,.6)'); dk.addColorStop(1, 'rgba(46,40,86,.42)');
+        x.globalCompositeOperation = 'multiply'; x.fillStyle = dk; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'source-over';
+      }
+    }
+    var top = x.createLinearGradient(0, 0, 0, H * .42); top.addColorStop(0, 'rgba(4,5,8,.72)'); top.addColorStop(1, 'rgba(4,5,8,0)');
+    x.fillStyle = top; x.fillRect(0, 0, W, H * .42);
+    var gr = x.createLinearGradient(0, H * .55, 0, H); gr.addColorStop(0, 'rgba(6,6,7,0)'); gr.addColorStop(.45, 'rgba(6,6,7,.9)'); gr.addColorStop(1, '#060607');
+    x.fillStyle = gr; x.fillRect(0, H * .55, W, H * .45);
+    // La hoguera: leños, resplandor y un fotograma del vídeo mezclado en modo "pantalla", como en la web.
+    var fw = 920, fh = fw * 514 / 800, fx0 = (W - fw) / 2, fy0 = H - 330 - fh;
+    var gl = x.createRadialGradient(W / 2, fy0 + fh * .75, 0, W / 2, fy0 + fh * .75, 620);
+    gl.addColorStop(0, 'rgba(255,140,60,.34)'); gl.addColorStop(.45, 'rgba(255,120,50,.08)'); gl.addColorStop(1, 'rgba(255,120,50,0)');
+    x.globalCompositeOperation = 'screen'; x.fillStyle = gl; x.fillRect(0, fy0 - 300, W, fh + 700); x.globalCompositeOperation = 'source-over';
+    var lg = $('fireLogs'); if (!lg.hidden && lg.complete && lg.naturalWidth) x.drawImage(lg, fx0, fy0, fw, fh);
+    if (fireVideo && fireVideo.readyState >= 2) {
+      // El fotograma se desvanece por abajo antes de mezclarlo, para que no quede un borde recto.
+      var off = document.createElement('canvas'); off.width = fw; off.height = fh; var o = off.getContext('2d');
+      o.drawImage(fireVideo, 0, 0, fw, fh); o.globalCompositeOperation = 'destination-in';
+      var fm = o.createLinearGradient(0, 0, 0, fh); fm.addColorStop(0, '#000'); fm.addColorStop(.8, '#000'); fm.addColorStop(1, 'rgba(0,0,0,0)');
+      o.fillStyle = fm; o.fillRect(0, 0, fw, fh);
+      x.globalCompositeOperation = 'screen'; x.drawImage(off, fx0, fy0); x.globalCompositeOperation = 'source-over';
+    }
+    // Textos
+    x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+    var place = cur ? cur.name : '', region = cur ? cur.region : '';
+    x.fillStyle = '#b9b0a4'; x.font = '500 34px ' + sans;
+    x.fillText((kind === 'nochevieja' ? 'Despedí ' + (nyeYear - 1) + ' junto al fuego' : 'Paré ' + dur(litT) + ' junto al fuego').toUpperCase(), W / 2, 250);
+    if (kind === 'nochevieja') {
+      x.fillStyle = '#ffd9a0'; fitFont(x, '¡Feliz ' + nyeYear + '!', 190, serif, W - 120); x.fillText('¡Feliz ' + nyeYear + '!', W / 2, 450);
+      if (place) { x.fillStyle = '#f4ece2'; x.font = '48px ' + serif; x.fillText('frente a ' + place, W / 2, 540); }
+    } else {
+      x.fillStyle = '#f4ece2'; fitFont(x, place, 160, serif, W - 120); x.fillText(place, W / 2, 430);
+      if (region) { x.fillStyle = '#b9b0a4'; x.font = '500 32px ' + sans; x.fillText(region.toUpperCase(), W / 2, 500); }
+    }
+    // Marca al pie: lumbr.es, con el punto en color brasa.
+    x.font = '76px ' + serif; var a = 'lumbr', d = '.', e = 'es', wa = x.measureText(a).width, wd = x.measureText(d).width, we = x.measureText(e).width, sx0 = (W - wa - wd - we) / 2;
+    x.textAlign = 'left'; x.fillStyle = '#f4ece2'; x.fillText(a, sx0, H - 130); x.fillStyle = '#ff8a3d'; x.fillText(d, sx0 + wa, H - 130); x.fillStyle = '#f4ece2'; x.fillText(e, sx0 + wa + wd, H - 130);
+    x.textAlign = 'center'; x.fillStyle = '#b9b0a4'; x.font = '30px ' + sans; x.fillText('Una pausa junto al fuego', W / 2, H - 78);
+    return c;
+  }
+  function preparePostal(kind) {
+    postal = null;
+    var fonts = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('76px "Instrument Serif"'), document.fonts.load('500 34px "Figtree"')]) : Promise.resolve();
+    return fonts.catch(function () {}).then(function () {
+      return new Promise(function (ok) {
+        drawPostal(kind).toBlob(function (b) {
+          if (b) postal = { kind: kind, file: new File([b], 'lumbre-' + (kind === 'nochevieja' ? 'nochevieja-' + nyeYear : (cur ? cur.id : 'lumbres')) + '.jpg', { type: 'image/jpeg' }) };
+          ok(postal);
+        }, 'image/jpeg', .9);
+      });
+    });
+  }
+  function sharePostal(kind) {
+    function go(p) {
+      if (!p) { say('No se ha podido preparar la postal.'); return; }
+      if (navigator.canShare && navigator.canShare({ files: [p.file] })) {
+        navigator.share({ files: [p.file], text: 'lumbr.es' }).then(function () { logEvent('Postal', { tipo: kind, via: 'menu' }); }).catch(function () {});
+        return;
+      }
+      var a = document.createElement('a'); a.href = URL.createObjectURL(p.file); a.download = p.file.name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      say('Postal guardada en tus descargas.'); logEvent('Postal', { tipo: kind, via: 'descarga' });
+    }
+    if (postal && postal.kind === kind) go(postal); else preparePostal(kind).then(go);
+  }
+  $('postal').onclick = function () { sharePostal('fin'); };
+  $('nyePostal').onclick = function () { sharePostal('nochevieja'); };
 
   // Velocidad de la lumbre: rápida (la de siempre), intermedia y baja. Cambia el ritmo del vídeo (rate),
   // lo viva que se ve la llama (lvl) y el sonido: más bajo (vol) y más apagado, sin agudos (cut, en Hz).
@@ -413,6 +524,23 @@
   document.addEventListener('fullscreenchange', function () { if (!document.fullscreenElement) setFs(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('fs')) setFs(false); });
 
+  // En pantallas táctiles no hay títulos al pasar el ratón: la primera vez que se toca cada botón se dice qué es
+  // (con su estado, si es un interruptor), salvo que el propio botón ya haya dicho algo.
+  if (window.matchMedia && matchMedia('(hover: none)').matches) {
+    var told = {};
+    try { told = JSON.parse(localStorage.getItem('lumbres.told') || '{}'); } catch (e) {}
+    document.querySelector('.bar').addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('.btn'); if (!b || told[b.id]) return;
+      var before = sayCount;
+      setTimeout(function () {
+        if (sayCount !== before) return; // el botón ya ha dicho algo; se explicará otra vez
+        told[b.id] = 1; try { localStorage.setItem('lumbres.told', JSON.stringify(told)); } catch (err) {}
+        var t = b.getAttribute('aria-label'), p = b.getAttribute('aria-pressed');
+        say(t + (p === 'false' ? ': desactivado' : p === 'true' ? ': activado' : ''));
+      }, 0);
+    });
+  }
+
   /* ---------- Fuego ---------- */
   // Con site.config.json -> fireVideo (un nombre o una lista, se elige uno al azar) se usa el vídeo real;
   // si no, un fuego de partículas en canvas.
@@ -424,7 +552,14 @@
     // Si el archivo no existe o no se puede reproducir, vuelve al fuego dibujado.
     fireVideo.onerror = function () { this.hidden = true; fireVideo = null; $('fire').hidden = false; $('fireLogs').hidden = true; sizeFire(); };
     fireVideo.src = '/video/' + fv; fireVideo.hidden = false; $('fire').hidden = true;
-    if (CFG.fireLogs) { var lg = $('fireLogs'); lg.onerror = function () { this.hidden = true; }; lg.src = '/video/' + CFG.fireLogs; lg.hidden = false; }
+    if (CFG.fireLogs) $('fireLogs').hidden = false; // la imagen se pone en loadLogs(), cuando ya se sabe si hay WebP
+  }
+  function loadLogs() {
+    if (fireVideo && CFG.fireLogs) {
+      var lg = $('fireLogs');
+      lg.onerror = function () { if (/\.webp$/.test(this.src)) { this.src = this.src.replace(/\.webp$/, '.png'); return; } this.hidden = true; };
+      lg.src = '/video/' + (WEBP ? CFG.fireLogs : CFG.fireLogs.replace(/\.webp$/, '.png'));
+    }
   }
   setSpeed(st.speed); // aplica la velocidad recordada al vídeo y al botón
   var fc = $('fire'), fx = fc.getContext('2d'), FW = 0, FH = 0, parts = [];
@@ -462,7 +597,7 @@
     fx.globalCompositeOperation = 'source-over';
   }
   var last = performance.now(), acc = 0;
-  var flick = 1, flickTo = 1, flickT = 0;
+  var flick = 1, flickTo = 1, flickT = 0, sparkAcc = 0;
   function frame(now) {
     var dt = Math.min(.05, (now - last) / 1000); last = now;
     // Nivel objetivo: pleno mientras arde, baja en el último cuarto y queda en brasas al final.
@@ -471,7 +606,7 @@
       target = SPEEDS[st.speed].lvl;
       st.left -= dt; var tail = Math.min(st.tailMax || Infinity, Math.max(20, st.total * .25));
       if (st.left < tail) target *= .12 + .88 * Math.max(0, st.left / tail);
-      if (st.left <= 0) { st.embers = true; setState('lit embers'); audioEnd(); letSleep(); logEvent('Lumbre consumida'); }
+      if (st.left <= 0) { st.embers = true; setState('lit embers'); audioEnd(); letSleep(); setTimeout(function () { preparePostal('fin'); }, 300); logEvent('Lumbre consumida'); }
       $('clock').textContent = nyeClock() || fmt(st.left);
       // Permanencia: una señal al minuto 1 y otra al 5. Al primer minuto, además, se ofrece regalar la lumbre
       // (una vez por visita y nunca en pantalla completa, para no estorbar en la tele).
@@ -484,6 +619,11 @@
       if (SCENE_EVERY && autoScenes && !st.embers) { sceneT += dt; if (sceneT >= SCENE_EVERY) { sceneT = 0; showScene(nextUp || randomScene(), 'replace'); } }
     }
     nyeTick(dt);
+    // Alguna chispa suelta sube del fuego mientras arde (unas pocas por segundo, según lo viva que esté la llama).
+    if (st.lit && !st.embers && fireVideo && !document.hidden) {
+      sparkAcc += dt * (.5 + st.boost) * Math.min(1, st.level);
+      if (sparkAcc >= 1) { sparkAcc = 0; var pr = $('pit').getBoundingClientRect(); sparks(1, pr.left + pr.width * (.42 + Math.random() * .16), pr.top + pr.height * .5, pr.width * .18, true); }
+    }
     if (NYE && !st.lit && nyeArmed) $('clock').textContent = nyeClock();
     st.boost = Math.max(0, st.boost - dt * .5); target = Math.min(1.25, target + st.boost * .3);
     st.level += (target - st.level) * Math.min(1, dt * 1.2);
@@ -524,7 +664,13 @@
     if (!fireBufP) fireBufP = fetch('/audio/' + CFG.fireAudio).then(function (r) { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
     return fireBufP;
   }
-  if (CFG.fireAudio) addEventListener('load', function () { setTimeout(function () { fetchFireAudio().catch(function () { fireBufP = null; }); }, 800); });
+  // El vídeo del fuego y su sonido se descargan cuando la página ya ha cargado, para no competir con la foto.
+  addEventListener('load', function () {
+    setTimeout(function () {
+      if (fireVideo) { fireVideo.preload = 'auto'; try { fireVideo.load(); } catch (e) {} }
+      if (CFG.fireAudio) fetchFireAudio().catch(function () { fireBufP = null; });
+    }, 1200);
+  });
   function loadFireAudio() {
     fetchFireAudio()
       .then(function (buf) { return new Promise(function (ok, ko) { ac.decodeAudioData(buf, ok, ko); }); })

@@ -51,7 +51,12 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--flame); outline
    Sin transform ni filter en .pit: crearían un grupo aislado y el modo "screen" dejaría de mezclarse con el paisaje. */
 .pit { position: absolute; left: 0; right: 0; margin: 0 auto; bottom: calc(var(--bar) + 7vh); width: min(600px, 96vw, 76vh); aspect-ratio: 800 / 514; pointer-events: none; }
 .logs, #fireVideo, #fire { position: absolute; inset: 0; width: 100%; height: 100%; }
-.logs { filter: brightness(calc(.35 + .65 * var(--lvl))); }
+.logs { filter: brightness(calc(.2 + .8 * var(--lvl))) saturate(calc(.55 + .45 * var(--lvl))); }
+/* Rescoldo: con la lumbre apagada, un brillo tenue bajo los leños que sube y baja despacio; al encender se apaga. */
+.pit::after { content: ""; position: absolute; left: 16%; right: 12%; bottom: 1%; height: 24%; border-radius: 50%; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(ellipse at 56% 72%, rgba(255, 112, 40, .6), rgba(190, 48, 14, .25) 46%, transparent 72%);
+  opacity: calc(.6 * (1 - var(--lvl))); animation: rescoldo 5.5s ease-in-out infinite; }
+@keyframes rescoldo { 0%, 100% { filter: blur(7px) brightness(.75); } 50% { filter: blur(7px) brightness(1.3); } }
 /* El modo "screen" vuelve transparente lo oscuro del clip y deja solo las llamas. */
 #fireVideo { mix-blend-mode: screen; opacity: 0; }
 /* La luz del fuego sobre el suelo y la parte baja del paisaje; parpadea. */
@@ -110,6 +115,7 @@ body.embers .done { opacity: 1; pointer-events: auto; transition: opacity 2s eas
 .share { display: flex; align-items: center; justify-content: center; gap: 7px; margin: 20px auto 0; padding: 6px 10px; background: none; border: 0; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; opacity: .85; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(255,255,255,.35); }
 .share:hover, .share:focus-visible { opacity: 1; }
 .share + .tip, .gift + .tip { margin-top: 8px; }
+.share + .share { margin-top: 4px; }
 .gift { display: flex; justify-content: center; gap: 8px; margin: 18px auto 4px; }
 .gift input { width: min(56vw, 220px); padding: 7px 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--smoke); color: var(--ink); font: inherit; font-size: 16px; }
 .gift input::placeholder { color: var(--ash); opacity: .8; }
@@ -227,6 +233,7 @@ body.fs .bar .btn:hover, body.fs .bar .btn:focus-visible { opacity: 1; }
 .grapes span { width: 13px; height: 13px; border-radius: 50%; border: 1.5px solid rgba(255, 217, 160, .5); transition: background .2s, border-color .2s, box-shadow .2s; }
 .grapes span.on { background: #b7c86a; border-color: #d9e79a; box-shadow: 0 0 10px rgba(217, 231, 154, .55); }
 body.fs .nye { opacity: .9; }
+.nye-postal { margin-top: 18px; pointer-events: auto; color: var(--ink); }
 @media (max-width: 520px) { .nye { top: 22%; } .grapes { gap: 6px; } .grapes span { width: 11px; height: 11px; } }
 
 /* Modal de propina: el panel de Ko-fi dentro de la web, con el fuego detrás. */
@@ -241,9 +248,12 @@ body.fs .nye { opacity: .9; }
 
 /* Enlaces legales en la portada y páginas de texto (aviso legal, privacidad). */
 .legal { margin: 2px 0 0; font-size: 12px; color: var(--ash); opacity: .6; }
-/* En la lumbre, bajo el nombre de la web y casi escondidos. */
-.top .legal { margin: 0; font-size: 11px; opacity: .4; }
-.top .legal:hover, .top .legal:focus-within { opacity: .9; }
+/* En la lumbre: abajo a la derecha, casi escondidos, y fuera en cuanto se enciende. En móvil, encima de la barra. */
+.corner-legal { position: fixed; right: 18px; bottom: 22px; z-index: 1; transition: opacity .9s ease; }
+.corner-legal .legal { margin: 0; font-size: 11px; opacity: .4; }
+.corner-legal .legal:hover, .corner-legal .legal:focus-within { opacity: .9; }
+body.lit .corner-legal { opacity: 0; pointer-events: none; }
+@media (max-width: 760px) { .corner-legal { right: 12px; bottom: calc(var(--bar) + 6px); } }
 .legal a { text-decoration: none; }
 .legal a:hover { text-decoration: underline; }
 body.doc { overflow: auto; }

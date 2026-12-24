@@ -43,7 +43,7 @@
   <div class="ground"></div>
   <div class="pit" id="pit">
     <img class="logs" id="fireLogs" alt="" hidden>
-    <video id="fireVideo" muted loop playsinline preload="auto" hidden></video>
+    <video id="fireVideo" muted loop playsinline preload="none" hidden></video>
     <canvas id="fire" aria-hidden="true"></canvas>
   </div>
   <div class="glow" id="glow"></div>
@@ -51,9 +51,7 @@
 </div>
 
 <header class="top">
-  <div class="brand-wrap">
-    <a class="brand" href="/">lumbr<span>.</span>es</a>
-{{LEGAL_LINKS}}  </div>
+  <a class="brand" href="/">lumbr<span>.</span>es</a>
   <div class="place">
     <a class="place-link" href="/lugares/" aria-label="Elegir otro lugar" title="Elegir otro lugar">
       <h1><span id="placeName">{{PLACE}}</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></h1>
@@ -80,6 +78,10 @@
   <h2>La lumbre se ha consumido</h2>
   <p>Ya puedes volver. Aquí seguirá cuando la necesites.</p>
   <button class="chip" id="again">Encender otra</button>
+  <button class="share" id="postal" type="button">
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M5 15.5l4-4 3.5 3.5 2-2 4.500 4.500"/><circle cx="14.500" cy="7.500" r="1.500"/></svg>
+    <span>Guarda tu postal</span>
+  </button>
   <button class="share" id="share" type="button">
     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4"/><path d="M8 7.5 12 3.5l4 4"/><path d="M6 11.5v7a1.5 1.5 0 0 0 1.5 1.5h9a1.5 1.5 0 0 0 1.5-1.5v-7"/></svg>
     <span>Regala esta lumbre</span>
@@ -124,6 +126,8 @@
     <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="exit"><path d="M9 4v5H4"/><path d="M15 4v5h5"/><path d="M9 20v-5H4"/><path d="M15 20v-5h5"/></svg>
   </button>
 </nav>
+<div class="corner-legal">
+{{LEGAL_LINKS}}</div>
 <div class="note" id="note" role="status" hidden></div>
 
 <!-- Quema lo que quieras dejar atrás: se escribe, se echa al fuego y arde. No se guarda ni se envía a ningún sitio. -->
@@ -141,6 +145,7 @@
   <p class="nye-label" id="nyeLabel"></p>
   <p class="nye-big" id="nyeBig"></p>
   <div class="grapes" id="grapes" aria-hidden="true"></div>
+  <button class="chip nye-postal" id="nyePostal" type="button" hidden>Comparte tu postal</button>
 </div>
 
 <!-- Ayuda para poner la lumbre en la tele -->
