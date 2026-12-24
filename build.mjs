@@ -141,8 +141,8 @@ if (hasLegal) {
   await mkdir('dist/regala', { recursive: true });
   await writeFile('dist/regala/index.html', doc.split('{{TITLE}}').join(title).split('{{CANONICAL}}').join(esc(`${site}/regala/`)).split('{{BODY}}').join(body));
 }
-const legalUrls = hasLegal ? ['/aviso-legal/', '/privacidad/'] : [];
-const urls = ['/', '/regala/', '/lugares/', ...scenes.map((s) => `/${s.id}/`), ...legalUrls].map((u) => `  <url><loc>${site}${u}</loc></url>`).join('\n');
+// Las páginas legales llevan noindex: no van en el sitemap (Google lo marca como error).
+const urls = ['/', '/regala/', '/lugares/', ...scenes.map((s) => `/${s.id}/`)].map((u) => `  <url><loc>${site}${u}</loc></url>`).join('\n');
 await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
 await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${site}/sitemap.xml\n`);
 console.log(`dist/ listo: ${scenes.length} paisajes.`);
