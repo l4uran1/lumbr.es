@@ -5,12 +5,22 @@
   var SCENES = DATA.scenes;
   var CFG = DATA.config;
   var GIFT = location.hash.slice(1); // se lee ya: al elegir paisaje en la portada cambia la dirección y la almohadilla se pierde
-  // Nochevieja (ver más abajo): se decide ya, porque el regalo y el encendido dependen de ello.
-  var NYE = DATA.mode === 'nochevieja';
+  // Páginas con intención (site: /nochevieja/, /san-juan/, /dormir/, /concentrarte/): se decide ya, porque el regalo,
+  // el encendido y la dirección dependen de ello. EVT: noches con cuenta atrás hasta medianoche (Nochevieja y San Juan).
+  var MODE = DATA.mode || '', SJ = MODE === 'sanjuan', EVT = MODE === 'nochevieja' || SJ;
   var nyeAt = (function () {
     var q = /[?&]ensayo(?:=(-?\d+))?/.exec(location.search); if (q) return Date.now() + (+(q[1] || 75)) * 1000;
-    var d = new Date(), y = d.getFullYear() + (d.getMonth() === 0 && d.getDate() === 1 ? 0 : 1); return new Date(y, 0, 1).getTime();
+    // La medianoche que cierra la noche: la del 31 de diciembre (1 de enero a las 00:00) o la del 23 de junio (24 a las 00:00).
+    var m = SJ ? 5 : 0, dd = SJ ? 24 : 1, d = new Date(), y = d.getFullYear();
+    var t = new Date(y, m, dd).getTime();
+    if (Date.now() > t + 24 * 3600 * 1000) t = new Date(y + 1, m, dd).getTime(); // ya pasó este año: la del año que viene
+    return t;
   })();
+
+  // Para dormir: fuego lento, la mitad final se va apagando (llama, sonido y pantalla) y al final no aparece nada.
+  // Para concentrarse: sin cambios de paisaje ni avisos que distraigan; al terminar, una campana suave.
+  var CONF = { dormir: { fixed: true, quiet: true }, concentrarte: { fixed: true, quiet: true } }[MODE] || {};
+  if (MODE) document.body.classList.add('mode-' + MODE);
 
   /* ---------- Paisajes ---------- */
   // Cada paisaje puede tener varias fotos (scenes.json -> images) y se elige una al azar.
@@ -100,8 +110,8 @@
     cur = s; var tok = ++showTok;
     var img = s.next || pickImg(s); s.next = null;
     var url = '/' + s.id + '/';
-    // En Nochevieja la dirección se queda en /nochevieja/ aunque cambie el paisaje.
-    if (!NYE) try { if (mode === 'push') history.pushState(null, '', url); else if (mode === 'replace') history.replaceState(null, '', url); } catch (e) {}
+    // En las páginas con intención la dirección no cambia aunque cambie el paisaje.
+    if (!MODE) try { if (mode === 'push') history.pushState(null, '', url); else if (mode === 'replace') history.replaceState(null, '', url); } catch (e) {}
     function apply() {
       if (tok !== showTok) return; // ya se ha pedido otro paisaje
       drawFallback(s.fallback);
@@ -109,7 +119,7 @@
       if (img) { photo.hidden = false; photo.alt = s.name + ', ' + s.region; photo.style.objectPosition = img.focus || '50% 50%'; photo.src = imgUrl(img); setTag(img.credit); }
       else { photo.hidden = true; photo.removeAttribute('src'); setTag(null); }
       $('placeName').textContent = s.name; $('placeRegion').textContent = s.region;
-      if (!NYE) document.title = 'Lumbre en ' + s.name + ' (' + s.region + ') · Lumbr.es';
+      if (!MODE && location.pathname !== '/') document.title = 'Lumbre en ' + s.name + ' (' + s.region + ') · Lumbr.es';
       setAbout(s);
       backdrop.classList.toggle('asis', Boolean(img && img.dusk === false)); // fotos que ya son de atardecer: sin velo azul
       backdrop.classList.remove('out');
@@ -120,15 +130,20 @@
     var fade = new Promise(function (ok) { setTimeout(ok, 350); });
     Promise.all([img ? loadImg(img) : null, fade]).then(apply);
   }
+  function skyTone() {
+    var h = new Date().getHours(), t = h >= 6 && h < 10 ? 'manana' : h >= 10 && h < 18 ? 'dia' : h >= 18 && h < 21 ? 'tarde' : 'noche';
+    backdrop.classList.remove('t-manana', 't-dia', 't-tarde', 't-noche'); backdrop.classList.add('t-' + t);
+  }
+  skyTone(); setInterval(skyTone, 5 * 60 * 1000);
   var first = byId(DATA.initial) || byPath();
   // Si se entra por un lugar concreto (elegido o regalado), se queda fijo; solo cambia solo si se llegó al azar.
-  var autoScenes = !first;
+  var autoScenes = !first && !CONF.fixed;
   // Antes de la primera foto se comprueba (en milisegundos) si el navegador decodifica WebP.
   var webpTest = new Image();
   webpTest.onload = webpTest.onerror = function () {
     WEBP = webpTest.width === 1;
     loadLogs();
-    if (first) showScene(first, null, true); else showScene(randomScene(), 'replace', true);
+    if (first) showScene(first, null, true); else showScene(randomScene(), null, true); // la portada se queda en lumbr.es
   };
   webpTest.src = 'data:image/webp;base64,UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==';
   addEventListener('popstate', function () { var s = byPath(); if (s && s !== cur) showScene(s); });
@@ -144,6 +159,9 @@
   // El mensaje de fin de lumbre nace oculto en el HTML y se habilita aquí, ya con los estilos cargados.
   $('done').hidden = false;
   var st = { lit: false, embers: false, total: 5 * 60, left: 5 * 60, level: 0, boost: 0 };
+  var pressed = $('times').querySelector('[aria-pressed="true"]');
+  if (pressed) { st.total = st.left = st.picked = +pressed.dataset.min * 60; $('clock').textContent = fmt(st.left); }
+  if (MODE === 'concentrarte') { $('done').querySelector('h2').textContent = 'Sesión terminada'; $('done').querySelector('p').textContent = 'Buen trabajo. Descansa unos minutos antes de la siguiente.'; $('again').textContent = 'Otra sesión'; }
   var noteT, sayCount = 0;
   // Aviso breve. Con "link" añade un enlace (se usa para la propina) y se queda algo más de tiempo.
   function say(t, link) {
@@ -238,14 +256,14 @@
     try { if (location.hash) history.replaceState(null, '', location.pathname); } catch (e) {} // fuera del enlace antes de que lo vea la analítica
     var who = (q.de || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30);
     if (!who) return;
-    var t = $('hearthTitle'); t.textContent = who + (NYE ? ' te regala una Nochevieja junto al fuego' : ' te regala una lumbre'); t.classList.add('gifted'); if (!nyeCounting()) $('light').textContent = 'Enciéndela';
+    var t = $('hearthTitle'); t.textContent = who + (SJ ? ' te regala una noche de San Juan junto al fuego' : EVT ? ' te regala una Nochevieja junto al fuego' : ' te regala una lumbre'); t.classList.add('gifted'); if (!nyeCounting()) $('light').textContent = 'Enciéndela';
     var note = (q.nota || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
     if (note) { var n = $('hearthNote'); n.textContent = '«' + note + '»'; n.hidden = false; n.dataset.gift = '1'; n.className = 'gift-note'; }
     var chip = $('times').querySelector('[data-min="' + (+q.min || 0) + '"]'); if (chip) chip.click();
     logEvent('Abre un regalo');
   })();
   function ignite() {
-    st.tailMax = 0;
+    st.tailMax = 0; document.body.style.removeProperty('--sleep');
     if (nyeCounting()) { st.total = Math.ceil(toMidnight()) + 30 * 60; st.tailMax = 10 * 60; }
     st.lit = true; st.embers = false; st.left = st.total; sceneT = 0; litT = 0; marks = {}; setState('lit'); audioStart();
     logEvent('Enciende la lumbre', { minutos: Math.round(st.total / 60), paisaje: cur ? cur.id : '' });
@@ -261,12 +279,34 @@
   function letSleep() { if (wake) { try { wake.release(); } catch (e) {} wake = null; } }
   document.addEventListener('visibilitychange', function () { if (!document.hidden && st.lit && !st.embers) keepAwake(); });
   $('light').onclick = ignite;
-  // Con la lumbre encendida, el nombre del lugar no se va a otra página sin avisar: se apagaría.
-  document.querySelector('.place-link').addEventListener('click', function (e) {
-    if (!st.lit || st.embers) return;
-    e.preventDefault();
-    say('Si cambias de página, la lumbre se apaga. Para cambiar de paisaje sin apagarla, usa el botón de la montaña.', { url: '/lugares/', text: 'Ir a los lugares', same: true });
+  // El nombre del lugar abre una lista con todos los lugares. Elegir uno cambia el paisaje en la misma página,
+  // con la lumbre encendida o apagada, y lo deja fijo. Sin JavaScript, el enlace sigue llevando a /lugares/.
+  var menu = $('placesMenu'), menuList = $('placesList'), placeLink = $('placeLink');
+  SCENES.slice().sort(function (a, b) { return a.name.localeCompare(b.name, 'es'); }).forEach(function (s) {
+    var li = document.createElement('li'), b = document.createElement('button');
+    b.type = 'button'; b.dataset.id = s.id;
+    var n = document.createElement('span'); n.className = 'pm-name'; n.textContent = s.name;
+    var r = document.createElement('span'); r.className = 'pm-region'; r.textContent = s.region;
+    b.appendChild(n); b.appendChild(r); li.appendChild(b); menuList.appendChild(li);
   });
+  function menuOpen(on) {
+    menu.hidden = !on; placeLink.setAttribute('aria-expanded', on);
+    if (!on) return;
+    var r = document.querySelector('.place').getBoundingClientRect();
+    menu.style.top = Math.round(r.bottom + 8) + 'px';
+    [].forEach.call(menuList.querySelectorAll('button'), function (b) { b.setAttribute('aria-current', cur && b.dataset.id === cur.id ? 'true' : 'false'); });
+    var c = menuList.querySelector('[aria-current="true"]') || menuList.querySelector('button');
+    if (c) { c.scrollIntoView({ block: 'nearest' }); c.focus({ preventScroll: true }); }
+  }
+  placeLink.addEventListener('click', function (e) { e.preventDefault(); menuOpen(menu.hidden); if (!menu.hidden) logEvent('Abre los lugares'); });
+  menuList.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    menuOpen(false);
+    var s = byId(b.dataset.id); if (!s || s === cur) return;
+    autoScenes = false; sceneT = 0; showScene(s, 'push'); logEvent('Elige lugar', { lugar: s.id });
+  });
+  document.addEventListener('click', function (e) { if (!menu.hidden && !menu.contains(e.target) && !placeLink.contains(e.target)) menuOpen(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { menuOpen(false); placeLink.focus(); } });
   $('again').onclick = function () { giftReset(); st.lit = false; st.embers = false; setState('unlit'); st.total = st.picked || st.total; st.left = st.total; $('clock').textContent = fmt(st.left); };
   $('log').onclick = function () {
     if (!st.lit || st.embers) { say('Primero enciende la lumbre.'); return; }
@@ -291,12 +331,12 @@
   }
   $('burn').onclick = function () {
     if (!st.lit || st.embers) { say('Primero enciende la lumbre.'); return; }
-    burnText.value = ''; burnForm.hidden = false; burnText.focus(); logEvent('Abre quemar');
+    burnForm.querySelector('label').textContent = '¿Qué quieres dejar atrás?'; burnText.value = ''; burnForm.hidden = false; burnText.focus(); logEvent('Abre quemar');
   };
-  $('burnCancel').onclick = function () { burnForm.hidden = true; };
+  $('burnCancel').onclick = function () { burnForm.hidden = true; if (sjWish) sjFelices(); };
   burnText.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); if (burnForm.requestSubmit) burnForm.requestSubmit(); else burnForm.onsubmit(e); }
-    if (e.key === 'Escape') burnForm.hidden = true;
+    if (e.key === 'Escape') { burnForm.hidden = true; if (sjWish) sjFelices(); }
   });
   burnForm.onsubmit = function (e) {
     e.preventDefault();
@@ -312,7 +352,7 @@
     document.body.appendChild(p);
     setTimeout(function () { st.boost = 1.2; whoosh(); crackle(1); sparks(18, cx, fy, r.width * .35); }, 1100);
     setTimeout(function () { sparks(12, cx, fy, r.width * .3); }, 2400);
-    setTimeout(function () { p.remove(); say('Se lo ha llevado el fuego.'); }, 4000);
+    setTimeout(function () { p.remove(); say('Se lo ha llevado el fuego.'); if (sjWish) sjFelices(); }, 4000);
   }
 
   /* ---------- Nochevieja ---------- */
@@ -321,29 +361,36 @@
   // Con ?ensayo (o ?ensayo=segundos) la medianoche llega a los 75 segundos, para probarlo cuando se quiera.
   var nyeYear = /[?&]ensayo/.test(location.search) ? new Date().getFullYear() + 1 : new Date(nyeAt + 5000).getFullYear();
   function toMidnight() { return (nyeAt - Date.now()) / 1000; }
-  function nyeCounting() { var t = toMidnight(); return NYE && t > 0 && t <= 12 * 3600; }
+  function nyeCounting() { var t = toMidnight(); return EVT && t > 0 && t <= 12 * 3600; }
   function human(t) { var h = Math.floor(t / 3600), m = Math.ceil((t % 3600) / 60); if (m === 60) { h++; m = 0; } return (h ? h + ' h' + (m ? ' ' : '') : '') + (m || !h ? m + ' min' : ''); }
   var nyeArmed = false, nyeNoteT = 0;
   function nyeNote() {
     var n = $('hearthNote'); if (n.dataset.gift) return;
     var t = toMidnight();
-    n.textContent = nyeCounting() ? 'Arde hasta medianoche y da las doce campanadas con la hora de este dispositivo. Quedan ' + human(t) + '.'
-      : t <= 0 ? '¡Feliz año nuevo! Que arda bonito.'
-      : 'El 31 de diciembre, desde mediodía, esta lumbre arderá hasta medianoche y dará las doce campanadas.';
+    n.textContent = SJ
+      ? (nyeCounting() ? 'Arde hasta medianoche. A las doce, escribe lo que quieras dejar atrás y échalo al fuego. Quedan ' + human(t) + '.'
+        : t <= 0 ? '¡Feliz San Juan! Que arda bonito.'
+        : 'El 23 de junio, desde mediodía, esta lumbre arderá hasta medianoche para quemar lo que quieras dejar atrás.')
+      : (nyeCounting() ? 'Arde hasta medianoche y da las doce campanadas con la hora de este dispositivo. Quedan ' + human(t) + '.'
+        : t <= 0 ? '¡Feliz año nuevo! Que arda bonito.'
+        : 'El 31 de diciembre, desde mediodía, esta lumbre arderá hasta medianoche y dará las doce campanadas.');
     n.className = 'nye-note'; n.hidden = false;
   }
   function nyeHearth() {
     var on = nyeCounting(); nyeArmed = on;
-    $('times').hidden = on; $('light').textContent = on ? 'Enciende hasta las campanadas' : ($('hearthTitle').classList.contains('gifted') ? 'Enciéndela' : 'Enciende la lumbre');
+    $('times').hidden = on; $('light').textContent = on ? (SJ ? 'Enciende hasta medianoche' : 'Enciende hasta las campanadas') : ($('hearthTitle').classList.contains('gifted') ? 'Enciéndela' : 'Enciende la lumbre');
     nyeNote();
   }
-  if (NYE) {
+  if (EVT) {
     nyeHearth();
-    var gr = $('grapes'); for (var gi = 0; gi < 12; gi++) gr.appendChild(document.createElement('span'));
-  } else {
-    // En la portada y los paisajes, en los días de antes, un enlace discreto a la lumbre de Nochevieja.
-    var nd = new Date(), nm = nd.getMonth(), nday = nd.getDate();
-    if ((nm === 11 && nday >= 20) || (nm === 0 && nday === 1 && nd.getHours() < 1)) $('nyeLink').hidden = false;
+    if (!SJ) { var gr = $('grapes'); for (var gi = 0; gi < 12; gi++) gr.appendChild(document.createElement('span')); }
+  } else if (!MODE) {
+    // En la portada y los paisajes, en los días de antes, un enlace discreto a la noche que se acerca.
+    var nd = new Date(), nm = nd.getMonth(), nday = nd.getDate(), early = nd.getHours() < 1;
+    if ((nm === 11 && nday >= 20) || (nm === 0 && nday === 1 && early)) $('nyeLink').hidden = false;
+    else if ((nm === 5 && nday >= 16 && nday <= 23) || (nm === 5 && nday === 24 && early)) {
+      $('nyeLink').href = '/san-juan/'; $('nyeLinkText').textContent = 'La noche de San Juan, junto al fuego'; $('nyeLink').hidden = false;
+    }
   }
   // Campanas sintetizadas: varios parciales que se apagan a ritmos distintos. Suenan aunque el fuego esté en silencio.
   function bell(freq, dur, vol, delay) {
@@ -366,32 +413,58 @@
   function wakeSound() { document.removeEventListener('pointerdown', wakeSound); audioStart(); }
   var NYE_EVENTS = [{ at: -60, f: function (late) {
     if (!st.lit || st.embers) ignite();
-    nyeShow('Prepara las uvas', '60');
-    if (!late && (!ac || ac.state !== 'running')) { say('Toca la pantalla para oír las campanadas.'); document.addEventListener('pointerdown', wakeSound); }
+    nyeShow(SJ ? 'Prepara lo que quieres quemar' : 'Prepara las uvas', '60');
+    if (!late && (!ac || ac.state !== 'running')) { say(SJ ? 'Toca la pantalla para oír el fuego.' : 'Toca la pantalla para oír las campanadas.'); document.addEventListener('pointerdown', wakeSound); }
   } }];
-  [-14, -11, -8, -5].forEach(function (at) {
-    NYE_EVENTS.push({ at: at, f: function (late) { nyeShow('Cuartos · aún no son las uvas', 'Cuartos', 'year'); if (!late) { bell(587, 2.2, .12); bell(440, 2.6, .12, .75); } } });
-  });
-  for (var ci = 0; ci < 12; ci++) (function (i) {
-    NYE_EVENTS.push({ at: i * 3, f: function (late) {
-      nyeShow(i === 11 ? 'Última campanada' : 'Campanada', String(i + 1));
-      [].forEach.call($('grapes').children, function (g, k) { g.classList.toggle('on', k <= i); });
-      if (!late) { bell(196, 3.4, .24); st.boost = Math.max(st.boost, .4); }
+  if (SJ) {
+    // San Juan: a medianoche, llamarada y chispas; luego se abre el papel para quemar lo que se quiera dejar atrás.
+    NYE_EVENTS.push({ at: 0, f: function (late) {
+      nyeShow('Noche de San Juan', 'Medianoche', 'year');
+      if (!late) {
+        st.boost = 1.6; whoosh();
+        var r = $('pit').getBoundingClientRect(); sparks(50, r.left + r.width / 2, r.top + r.height * .5, r.width * .5);
+        logEvent('Medianoche de San Juan', { encendida: st.lit ? 'sí' : 'no' });
+        setTimeout(function () {
+          preparePostal('sanjuan');
+          if (st.lit && burnForm.hidden) {
+            nyeBox.classList.add('fade'); sjWish = true;
+            burnForm.querySelector('label').textContent = 'Es medianoche. ¿Qué quieres dejar atrás?'; burnText.value = ''; burnForm.hidden = false; burnText.focus();
+          } else sjFelices();
+        }, 2500);
+      }
     } });
-  })(ci);
-  NYE_EVENTS.push({ at: 36, f: function (late) {
-    nyeShow('', '¡Feliz ' + nyeYear + '!', 'year');
-    if (!late) {
-      st.boost = 1.6; whoosh();
-      setTimeout(function () { preparePostal('nochevieja'); $('nyePostal').hidden = false; }, 1500);
-      var r = $('pit').getBoundingClientRect(); sparks(40, r.left + r.width / 2, r.top + r.height * .5, r.width * .5);
-      logEvent('Campanadas', { encendida: st.lit ? 'sí' : 'no' });
-    }
-  } });
-  NYE_EVENTS.push({ at: 80, f: function () { nyeBox.classList.add('fade'); setTimeout(function () { nyeBox.hidden = true; }, 1300); } });
+  }
+  // Tras la medianoche de San Juan (y tras quemar el papel, si se abrió): felicitación y postal durante medio minuto.
+  var sjWish = false;
+  function sjFelices() {
+    sjWish = false; nyeShow('Noche de San Juan', '¡Feliz San Juan!', 'year'); $('nyePostal').hidden = false;
+    setTimeout(function () { nyeBox.classList.add('fade'); setTimeout(function () { nyeBox.hidden = true; }, 1300); }, 30000);
+  }
+  if (!SJ) {
+    [-14, -11, -8, -5].forEach(function (at) {
+      NYE_EVENTS.push({ at: at, f: function (late) { nyeShow('Cuartos · aún no son las uvas', 'Cuartos', 'year'); if (!late) { bell(587, 2.2, .12); bell(440, 2.6, .12, .75); } } });
+    });
+    for (var ci = 0; ci < 12; ci++) (function (i) {
+      NYE_EVENTS.push({ at: i * 3, f: function (late) {
+        nyeShow(i === 11 ? 'Última campanada' : 'Campanada', String(i + 1));
+        [].forEach.call($('grapes').children, function (g, k) { g.classList.toggle('on', k <= i); });
+        if (!late) { bell(196, 3.4, .24); st.boost = Math.max(st.boost, .4); }
+      } });
+    })(ci);
+    NYE_EVENTS.push({ at: 36, f: function (late) {
+      nyeShow('', '¡Feliz ' + nyeYear + '!', 'year');
+      if (!late) {
+        st.boost = 1.6; whoosh();
+        setTimeout(function () { preparePostal('nochevieja'); $('nyePostal').hidden = false; }, 1500);
+        var r = $('pit').getBoundingClientRect(); sparks(40, r.left + r.width / 2, r.top + r.height * .5, r.width * .5);
+        logEvent('Campanadas', { encendida: st.lit ? 'sí' : 'no' });
+      }
+    } });
+    NYE_EVENTS.push({ at: 80, f: function () { nyeBox.classList.add('fade'); setTimeout(function () { nyeBox.hidden = true; }, 1300); } });
+  }
   var nyeIdx = 0;
   function nyeTick(dt) {
-    if (!NYE) return;
+    if (!EVT) return;
     var s = -toMidnight();
     while (nyeIdx < NYE_EVENTS.length && s >= NYE_EVENTS[nyeIdx].at) { NYE_EVENTS[nyeIdx].f(s - NYE_EVENTS[nyeIdx].at > 1.5); nyeIdx++; }
     if (s >= -60 && s < -15) nyeBig.textContent = String(Math.ceil(-s)); // último minuto, segundo a segundo
@@ -401,7 +474,7 @@
       if (nyeArmed !== nyeCounting()) nyeHearth();
     }
   }
-  function nyeClock() { var t = toMidnight(); return NYE && (nyeArmed || st.tailMax) && t > 0 ? fmt(t) : ''; }
+  function nyeClock() { var t = toMidnight(); return EVT && (nyeArmed || st.tailMax) && t > 0 ? fmt(t) : ''; }
 
   /* ---------- Postal ---------- */
   // Una imagen vertical (1080×1920, para estados y stories) con el paisaje, el fuego y una frase:
@@ -421,10 +494,12 @@
     if (!photo.hidden && photo.complete && photo.naturalWidth) {
       var iw = photo.naturalWidth, ih = photo.naturalHeight, k = Math.max(W / iw, H / ih), dw = iw * k, dh = ih * k;
       var pos = (photo.style.objectPosition || '50% 50%').split(' ').map(function (v) { return parseFloat(v) / 100; });
-      x.filter = backdrop.classList.contains('asis') ? 'brightness(.9) contrast(1.03)' : 'brightness(.8) contrast(1.06) saturate(.88)';
+      var cf = getComputedStyle(photo).filter; x.filter = cf && cf !== 'none' ? cf : 'none';
       x.drawImage(photo, (W - dw) * pos[0], (H - dh) * (pos[1] || .5), dw, dh); x.filter = 'none';
       if (!backdrop.classList.contains('asis')) {
-        var dk = x.createLinearGradient(0, 0, 0, H); dk.addColorStop(0, 'rgba(24,34,84,.6)'); dk.addColorStop(1, 'rgba(46,40,86,.42)');
+        var tone = { 't-noche': ['rgba(12,18,56,.72)', 'rgba(26,24,64,.55)'], 't-dia': ['rgba(30,42,96,.52)', 'rgba(58,50,96,.36)'], 't-manana': ['rgba(52,60,120,.46)', 'rgba(255,160,120,.28)'] };
+        var tk = Object.keys(tone).filter(function (k) { return backdrop.classList.contains(k); })[0], tc = tone[tk] || ['rgba(24,34,84,.6)', 'rgba(46,40,86,.42)'];
+        var dk = x.createLinearGradient(0, 0, 0, H); dk.addColorStop(0, tc[0]); dk.addColorStop(1, tc[1]);
         x.globalCompositeOperation = 'multiply'; x.fillStyle = dk; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'source-over';
       }
     }
@@ -450,9 +525,12 @@
     x.textAlign = 'center'; x.textBaseline = 'alphabetic';
     var place = cur ? cur.name : '', region = cur ? cur.region : '';
     x.fillStyle = '#b9b0a4'; x.font = '500 34px ' + sans;
-    x.fillText((kind === 'nochevieja' ? 'Despedí ' + (nyeYear - 1) + ' junto al fuego' : 'Paré ' + dur(litT) + ' junto al fuego').toUpperCase(), W / 2, 250);
-    if (kind === 'nochevieja') {
-      x.fillStyle = '#ffd9a0'; fitFont(x, '¡Feliz ' + nyeYear + '!', 190, serif, W - 120); x.fillText('¡Feliz ' + nyeYear + '!', W / 2, 450);
+    var line = kind === 'nochevieja' ? 'Despedí ' + (nyeYear - 1) + ' junto al fuego' : kind === 'sanjuan' ? 'La noche de San Juan junto al fuego'
+      : (MODE === 'concentrarte' ? 'Me concentré ' : 'Paré ') + dur(litT) + ' junto al fuego';
+    x.fillText(line.toUpperCase(), W / 2, 250);
+    if (kind === 'nochevieja' || kind === 'sanjuan') {
+      var big = kind === 'sanjuan' ? '¡Feliz San Juan!' : '¡Feliz ' + nyeYear + '!';
+      x.fillStyle = '#ffd9a0'; fitFont(x, big, 190, serif, W - 120); x.fillText(big, W / 2, 450);
       if (place) { x.fillStyle = '#f4ece2'; x.font = '48px ' + serif; x.fillText('frente a ' + place, W / 2, 540); }
     } else {
       x.fillStyle = '#f4ece2'; fitFont(x, place, 160, serif, W - 120); x.fillText(place, W / 2, 430);
@@ -470,7 +548,7 @@
     return fonts.catch(function () {}).then(function () {
       return new Promise(function (ok) {
         drawPostal(kind).toBlob(function (b) {
-          if (b) postal = { kind: kind, file: new File([b], 'lumbre-' + (kind === 'nochevieja' ? 'nochevieja-' + nyeYear : (cur ? cur.id : 'lumbres')) + '.jpg', { type: 'image/jpeg' }) };
+          if (b) postal = { kind: kind, file: new File([b], 'lumbre-' + (kind === 'nochevieja' ? 'nochevieja-' + nyeYear : kind === 'sanjuan' ? 'san-juan' : (cur ? cur.id : 'lumbres')) + '.jpg', { type: 'image/jpeg' }) };
           ok(postal);
         }, 'image/jpeg', .9);
       });
@@ -490,7 +568,7 @@
     if (postal && postal.kind === kind) go(postal); else preparePostal(kind).then(go);
   }
   $('postal').onclick = function () { sharePostal('fin'); };
-  $('nyePostal').onclick = function () { sharePostal('nochevieja'); };
+  $('nyePostal').onclick = function () { sharePostal(SJ ? 'sanjuan' : 'nochevieja'); };
 
   // Velocidad de la lumbre: rápida (la de siempre), intermedia y baja. Cambia el ritmo del vídeo (rate),
   // lo viva que se ve la llama (lvl) y el sonido: más bajo (vol) y más apagado, sin agudos (cut, en Hz).
@@ -503,19 +581,26 @@
   // Por defecto, intermedia (1).
   st.speed = 1;
   try { var sv = localStorage.getItem('lumbres.speed'); if (sv !== null && SPEEDS[+sv]) st.speed = +sv; } catch (e) {}
-  function setSpeed(i, tell) {
+  function setSpeed(i, tell, keep) {
     st.speed = i; var sp = SPEEDS[i], b = $('speed'), t = 'Velocidad de la lumbre: ' + sp.name;
     b.dataset.speed = i; b.setAttribute('aria-label', t); b.title = t;
     if (fireVideo) { fireVideo.defaultPlaybackRate = sp.rate; fireVideo.playbackRate = sp.rate; }
-    try { localStorage.setItem('lumbres.speed', i); } catch (e) {}
+    if (!keep) try { localStorage.setItem('lumbres.speed', i); } catch (e) {}
     if (tell) say('Lumbre ' + sp.name + '.');
   }
   $('speed').onclick = function () { setSpeed((st.speed + 1) % SPEEDS.length, true); };
   // Pantalla completa: la clase "fs" esconde los controles. Si el navegador no deja usar la pantalla completa
   // real (por ejemplo, Safari en iPhone), se queda igualmente en este modo limpio dentro de la ventana.
   function setFs(on) { document.body.classList.toggle('fs', on); var b = $('full'), t = on ? 'Salir de pantalla completa' : 'Pantalla completa'; b.setAttribute('aria-label', t); b.title = t; }
+  var IOS = /iPhone|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 && !document.fullscreenEnabled);
+  var STANDALONE = navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
   $('full').onclick = function () {
     var on = !document.body.classList.contains('fs'); setFs(on);
+    // En iPhone, Safari no deja ocupar toda la pantalla: se cuenta cómo, añadiéndola a la pantalla de inicio (una vez).
+    if (on && IOS && !STANDALONE && !document.fullscreenEnabled && !document.webkitFullscreenEnabled) {
+      var seen = false; try { seen = localStorage.getItem('lumbres.ios') === '1'; localStorage.setItem('lumbres.ios', '1'); } catch (e) {}
+      if (!seen) say('Para verla a pantalla completa en el iPhone: pulsa Compartir y luego «Añadir a pantalla de inicio».');
+    }
     try {
       if (on) { var r = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (r && r.catch) r.catch(function () {}); }
       else if (document.fullscreenElement) document.exitFullscreen();
@@ -561,7 +646,7 @@
       lg.src = '/video/' + (WEBP ? CFG.fireLogs : CFG.fireLogs.replace(/\.webp$/, '.png'));
     }
   }
-  setSpeed(st.speed); // aplica la velocidad recordada al vídeo y al botón
+  setSpeed(MODE === 'dormir' ? 2 : st.speed, false, MODE === 'dormir'); // la velocidad recordada (en dormir, la baja)
   var fc = $('fire'), fx = fc.getContext('2d'), FW = 0, FH = 0, parts = [];
   function sizeFire() { var r = fc.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); FW = r.width; FH = r.height; fc.width = FW * d; fc.height = FH * d; fx.setTransform(d, 0, 0, d, 0, 0); }
   sizeFire(); addEventListener('resize', sizeFire);
@@ -604,27 +689,28 @@
     var target = 0;
     if (st.lit && !st.embers) {
       target = SPEEDS[st.speed].lvl;
-      st.left -= dt; var tail = Math.min(st.tailMax || Infinity, Math.max(20, st.total * .25));
+      st.left -= dt; var tail = MODE === 'dormir' ? st.total * .5 : Math.min(st.tailMax || Infinity, Math.max(20, st.total * .25));
       if (st.left < tail) target *= .12 + .88 * Math.max(0, st.left / tail);
-      if (st.left <= 0) { st.embers = true; setState('lit embers'); audioEnd(); letSleep(); setTimeout(function () { preparePostal('fin'); }, 300); logEvent('Lumbre consumida'); }
+      if (st.left <= 0) { st.embers = true; setState('lit embers'); audioEnd(); letSleep(); if (MODE === 'concentrarte') { bell(523, 3, .14); bell(659, 3.4, .1, .7); } setTimeout(function () { preparePostal('fin'); }, 300); logEvent('Lumbre consumida'); }
       $('clock').textContent = nyeClock() || fmt(st.left);
+      if (MODE === 'dormir') document.body.style.setProperty('--sleep', Math.max(0, Math.min(1, (1 - st.left / st.total - .15) / .85)).toFixed(3));
       // Permanencia: una señal al minuto 1 y otra al 5. Al primer minuto, además, se ofrece regalar la lumbre
       // (una vez por visita y nunca en pantalla completa, para no estorbar en la tele).
       litT += dt;
       if (!marks[1] && litT >= 60) {
         marks[1] = true; logEvent('Sigue encendida', { minuto: 1 });
-        if (!giftAsked && !document.body.classList.contains('fs')) { giftAsked = true; say('¿A quién le sentaría bien?', { text: 'Regala esta lumbre', url: '/regala/' + (cur ? '?lugar=' + cur.id : '') }); logEvent('Ofrece el regalo'); }
+        if (!giftAsked && !CONF.quiet && !document.body.classList.contains('fs')) { giftAsked = true; say('¿A quién le sentaría bien?', { text: 'Regala esta lumbre', url: '/regala/' + (cur ? '?lugar=' + cur.id : '') }); logEvent('Ofrece el regalo'); }
       }
       if (!marks[5] && litT >= 300) { marks[5] = true; logEvent('Sigue encendida', { minuto: 5 }); }
-      if (SCENE_EVERY && autoScenes && !st.embers) { sceneT += dt; if (sceneT >= SCENE_EVERY) { sceneT = 0; showScene(nextUp || randomScene(), 'replace'); } }
+      if (SCENE_EVERY && autoScenes && !st.embers) { sceneT += dt; if (sceneT >= SCENE_EVERY) { sceneT = 0; showScene(nextUp || randomScene(), location.pathname === '/' ? null : 'replace'); } }
     }
     nyeTick(dt);
     // Alguna chispa suelta sube del fuego mientras arde (unas pocas por segundo, según lo viva que esté la llama).
-    if (st.lit && !st.embers && fireVideo && !document.hidden) {
+    if (st.lit && !st.embers && fireVideo && !document.hidden && MODE !== 'dormir') {
       sparkAcc += dt * (.5 + st.boost) * Math.min(1, st.level);
       if (sparkAcc >= 1) { sparkAcc = 0; var pr = $('pit').getBoundingClientRect(); sparks(1, pr.left + pr.width * (.42 + Math.random() * .16), pr.top + pr.height * .5, pr.width * .18, true); }
     }
-    if (NYE && !st.lit && nyeArmed) $('clock').textContent = nyeClock();
+    if (EVT && !st.lit && nyeArmed) $('clock').textContent = nyeClock();
     st.boost = Math.max(0, st.boost - dt * .5); target = Math.min(1.25, target + st.boost * .3);
     st.level += (target - st.level) * Math.min(1, dt * 1.2);
     if (fireVideo) { fireVideo.style.opacity = Math.min(1, st.level + (st.embers ? .08 : 0)).toFixed(3); }

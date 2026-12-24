@@ -48,7 +48,10 @@ function page(scene, special) {
   return pageFrom({ scene, title, desc, path: scene ? `/${scene.id}/` : '/' });
 }
 // Página a partir de sus datos: un paisaje, la portada o una página especial (como /nochevieja/, con su propio modo).
-function pageFrom({ scene = null, title, desc, path, mode = null, hearth = 'Una pausa junto al fuego', note = '' }) {
+// Botones de duración: en minutos, con uno elegido de entrada.
+const minLabel = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60}` : ''}`);
+const timesHtml = (list, def) => list.map((m) => `    <button class="chip" data-min="${m}" aria-pressed="${m === def}">${minLabel(m)}</button>\n`).join('');
+function pageFrom({ scene = null, title, desc, path, mode = null, hearth = 'Una pausa junto al fuego', note = '', times = [5, 30, 120], def = 5 }) {
   const data = JSON.stringify({ scenes, config, initial: scene ? scene.id : null, mode }).replace(/</g, '\\u003c');
   const vars = {
     TITLE: esc(title),
@@ -58,6 +61,7 @@ function pageFrom({ scene = null, title, desc, path, mode = null, hearth = 'Una 
     HEARTH_NOTE: esc(note),
     HEARTH_NOTE_HIDDEN: note ? '' : ' hidden',
     HEARTH_NOTE_CLASS: mode ? 'nye-note' : 'gift-note',
+    TIMES: timesHtml(times, def),
     PLACE: esc(scene ? scene.name : ''),
     REGION: esc(scene ? scene.region : ''),
     DATA: data,
@@ -92,6 +96,22 @@ await writeFile('dist/nochevieja/index.html', page(null, {
   path: '/nochevieja/', mode: 'nochevieja', hearth: 'Nochevieja junto al fuego',
   note: 'Arde hasta medianoche y da los cuartos y las doce campanadas.',
 }));
+// Otras lumbres con intención: para dormir, para concentrarse y la noche de San Juan.
+const specials = [
+  { path: 'dormir', mode: 'dormir', title: 'Chimenea para dormir · Lumbr.es', hearth: 'Una lumbre para dormir',
+    desc: 'Una chimenea frente a paisajes de España para quedarte dormido: el fuego, su sonido y la pantalla se van apagando poco a poco.',
+    note: 'El fuego, su sonido y la pantalla se van apagando poco a poco.', times: [30, 60, 120], def: 60 },
+  { path: 'concentrarte', mode: 'concentrarte', title: 'Chimenea para concentrarte y estudiar · Lumbr.es', hearth: 'Una lumbre para concentrarte',
+    desc: 'Sesiones de 25 o 50 minutos con una chimenea y su sonido de fondo, frente a paisajes de España. Al terminar, una campana suave.',
+    note: 'Sesiones de 25 o 50 minutos con el fuego de fondo. Al terminar, una campana suave.', times: [25, 50], def: 25 },
+  { path: 'san-juan', mode: 'sanjuan', title: 'Noche de San Juan junto al fuego · Lumbr.es', hearth: 'La noche de San Juan',
+    desc: 'Una hoguera frente a paisajes de España que arde hasta la medianoche del 23 de junio. A las doce, escribe lo que quieres dejar atrás y quémalo.',
+    note: 'Arde hasta medianoche. A las doce, quema lo que quieras dejar atrás.' },
+];
+for (const sp of specials) {
+  await mkdir(`dist/${sp.path}`, { recursive: true });
+  await writeFile(`dist/${sp.path}/index.html`, page(null, { ...sp, path: `/${sp.path}/` }));
+}
 if (hasLegal) {
   const doc = legalTpl;
   const today = new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -137,7 +157,8 @@ if (hasLegal) {
   })();
   </script>
 ` : mailLine;
-  const body = `  <p>Elige dónde quieres encender la lumbre.</p>\n  <ul class="places">\n${items}\n  </ul>\n` + (form ? `  <h2 id="proponer">¿Echas de menos un lugar?</h2>\n${form}` : '');
+  const others = '  <h2>Otras lumbres</h2>\n  <p class="others"><a href="/dormir/">Para dormir</a> · <a href="/concentrarte/">Para concentrarte</a> · <a href="/nochevieja/">Nochevieja</a> · <a href="/san-juan/">San Juan</a> · <a href="/regala/">Para regalar</a></p>\n';
+  const body = `  <p>Elige dónde quieres encender la lumbre.</p>\n  <ul class="places">\n${items}\n  </ul>\n` + others + (form ? `  <h2 id="proponer">¿Echas de menos un lugar?</h2>\n${form}` : '');
   await mkdir('dist/lugares', { recursive: true });
   await writeFile('dist/lugares/index.html', doc.replace('</body>', `${analytics}\n</body>`).split('{{TITLE}}').join('Lugares').split('{{CANONICAL}}').join(esc(`${site}/lugares/`)).split('{{BODY}}').join(body));
 }
@@ -165,7 +186,7 @@ if (hasLegal) {
   await writeFile('dist/regala/index.html', doc.split('{{TITLE}}').join(title).split('{{CANONICAL}}').join(esc(`${site}/regala/`)).split('{{BODY}}').join(body));
 }
 // Las páginas legales llevan noindex: no van en el sitemap (Google lo marca como error).
-const urls = ['/', '/regala/', '/nochevieja/', '/lugares/', ...scenes.map((s) => `/${s.id}/`)].map((u) => `  <url><loc>${site}${u}</loc></url>`).join('\n');
+const urls = ['/', '/regala/', '/nochevieja/', '/dormir/', '/concentrarte/', '/san-juan/', '/lugares/', ...scenes.map((s) => `/${s.id}/`)].map((u) => `  <url><loc>${site}${u}</loc></url>`).join('\n');
 await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
 await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${site}/sitemap.xml\n`);
 console.log(`dist/ listo: ${scenes.length} paisajes.`);

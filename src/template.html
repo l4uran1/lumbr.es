@@ -53,7 +53,7 @@
 <header class="top">
   <a class="brand" href="/">lumbr<span>.</span>es</a>
   <div class="place">
-    <a class="place-link" href="/lugares/" aria-label="Elegir otro lugar" title="Elegir otro lugar">
+    <a class="place-link" id="placeLink" href="/lugares/" aria-label="Elegir otro lugar" title="Elegir otro lugar" aria-haspopup="true" aria-expanded="false" aria-controls="placesMenu">
       <h1><span id="placeName">{{PLACE}}</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></h1>
       <p id="placeRegion">{{REGION}}</p>
     </a>
@@ -66,12 +66,9 @@
   <h2 id="hearthTitle">{{HEARTH_TITLE}}</h2>
   <p class="{{HEARTH_NOTE_CLASS}}" id="hearthNote"{{HEARTH_NOTE_HIDDEN}}>{{HEARTH_NOTE}}</p>
   <div class="times" id="times" role="group" aria-label="Duración de la lumbre">
-    <button class="chip" data-min="5" aria-pressed="true">5 min</button>
-    <button class="chip" data-min="30" aria-pressed="false">30 min</button>
-    <button class="chip" data-min="120" aria-pressed="false">2 h</button>
-  </div>
+{{TIMES}}  </div>
   <button class="light" id="light">Enciende la lumbre</button>
-  <a class="gift-link nye-link" id="nyeLink" href="/nochevieja/" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a5 5 0 0 0-5 5v4l-2 3h14l-2-3V8a5 5 0 0 0-5-5z"/><path d="M10 18a2 2 0 0 0 4 0"/></svg>Nochevieja junto al fuego, con campanadas</a>
+  <a class="gift-link nye-link" id="nyeLink" href="/nochevieja/" hidden><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/></svg><span id="nyeLinkText">Nochevieja junto al fuego, con campanadas</span></a>
 {{MORE_LINKS}}</section>
 
 <section class="done" id="done" aria-live="polite" hidden>
@@ -129,6 +126,12 @@
 <div class="corner-legal">
 {{LEGAL_LINKS}}</div>
 <div class="note" id="note" role="status" hidden></div>
+
+<!-- Lista de lugares desde el nombre del lugar: cambia el paisaje sin salir de la página (y sin apagar la lumbre). -->
+<nav class="places-menu" id="placesMenu" aria-label="Lugares" hidden>
+  <ul id="placesList"></ul>
+  <a class="places-more" href="/lugares/#proponer">¿Echas de menos un lugar?</a>
+</nav>
 
 <!-- Quema lo que quieras dejar atrás: se escribe, se echa al fuego y arde. No se guarda ni se envía a ningún sitio. -->
 <form class="burn" id="burnForm" hidden>
