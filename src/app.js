@@ -577,7 +577,7 @@
         nyeShow(i === 11 ? 'Última campanada' : 'Campanada', String(i + 1));
         nyeBox.classList.add('grapes-on'); [].forEach.call($('grapes').children, function (g, k) { g.classList.toggle('on', k <= i); });
         calmTo = .6; // el fuego se calma mientras se comen las uvas
-        if (!late && !bellReal(1, .9)) bell(196, 3.4, .24);
+        if (!late && !bellReal(1, 1.1)) bell(196, 3.4, .24);
       } });
     })(ci);
     NYE_EVENTS.push({ at: 36, f: function (late) {
