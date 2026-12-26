@@ -206,7 +206,9 @@ body.fs .bar .btn:hover, body.fs .bar .btn:focus-visible { opacity: 1; }
 
 /* Para dormir: la pantalla se va oscureciendo con la lumbre (--sleep, de 0 a 1), los controles casi desaparecen
    mientras arde y al final no aparece ningún mensaje. */
-body.mode-dormir .stage { filter: brightness(calc(1 - .72 * var(--sleep, 0))); transition: filter 2s linear; }
+/* Sin filtros sobre la escena (en Firefox dejaban el vídeo del fuego congelado): una capa negra que se va cerrando. */
+.sleepshade { display: none; position: fixed; inset: 0; background: #000; pointer-events: none; }
+body.mode-dormir .sleepshade { display: block; opacity: calc(.72 * var(--sleep, 0)); transition: opacity 2s linear; }
 body.mode-dormir.lit .top, body.mode-dormir.lit .bar { opacity: .15; transition: opacity 1.5s ease; }
 body.mode-dormir.lit .bar:hover, body.mode-dormir.lit .bar:focus-within, body.mode-dormir.lit .top:hover { opacity: .9; }
 body.mode-dormir .done { display: none; }
