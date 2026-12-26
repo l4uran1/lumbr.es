@@ -28,7 +28,7 @@
   var nyeAt = midnight();
   if (EVT && !ENSAYO && window.fetch) {
     var askT = Date.now();
-    fetch('/api/hora', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
+    fetch('/api/hora/', { cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (d) {
       if (d.t) clockOff = d.t - (askT + Date.now()) / 2;
       if (d.tz) CANARY = d.tz === 'Atlantic/Canary';
       nyeAt = midnight(); nyeYear = yearOf();
