@@ -264,6 +264,40 @@ body.mode-nochevieja .bar { display: none; }
 /* Nochevieja: cuenta del último minuto, cuartos y campanadas, con una uva por campanada. */
 .nye { position: fixed; left: 0; right: 0; top: 17%; display: grid; justify-items: center; gap: 6px; text-align: center; pointer-events: none; transition: opacity 1.2s ease; z-index: 3; }
 .nye.fade { opacity: 0; }
+.nye > * { transition: opacity 1.2s ease; }
+.nye.quiet > :not(.nye-send) { opacity: 0; }
+.nye.nograpes .grapes { opacity: 0; }
+/* Fuegos artificiales al llegar el año: un vídeo sobre fondo negro mezclado con el cielo (modo «pantalla»). */
+.fireworks { position: absolute; left: 50%; top: 0; width: min(120vw, 1500px); transform: translate(-50%, -44%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 92%); mask-image: linear-gradient(to bottom, #000 62%, transparent 92%); mix-blend-mode: screen; opacity: 0; transition: opacity 1.2s ease; pointer-events: none; }
+.fireworks.on { opacity: 1; filter: brightness(1.4) saturate(1.25); }
+@media (max-aspect-ratio: 4/5) { .fireworks { width: 190vw; transform: translate(-50%, -24%); } }
+.nye-log { display: inline-block; margin-top: 4px; text-decoration: none; }
+body.mode-nochevieja .done h2, body.mode-nochevieja .done p { text-shadow: 0 0 18px rgba(0, 0, 0, .85), 0 1px 3px rgba(0, 0, 0, .7); }
+body.mode-nochevieja .done p { color: var(--ink); }
+/* Felicitación: bien separada de las uvas; si el sistema no tiene menú de compartir, una fila de botones. */
+.nye-send { margin-top: 30px; display: grid; justify-items: center; pointer-events: auto; animation: send-in 1.4s ease both; }
+@keyframes send-in { from { opacity: 0; transform: translateY(8px); } }
+.nye-postal { display: inline-flex; align-items: center; gap: 10px; padding: 4px 2px 6px; background: none; border: 0; border-bottom: 1px solid rgba(255, 217, 160, .38);
+  color: var(--flame); font: italic 400 clamp(22px, 2.6vw, 28px)/1.1 var(--display); text-shadow: 0 0 22px rgba(255, 138, 61, .45); cursor: pointer;
+  transition: border-color .3s, color .3s, text-shadow .3s; }
+.nye-postal svg { opacity: .85; transform: translateY(1px); }
+.nye-postal:hover, .nye-postal:focus-visible { color: #fff1dc; border-color: var(--flame); text-shadow: 0 0 26px rgba(255, 160, 80, .7); outline: none; }
+.nye-share { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; max-width: min(92vw, 720px); animation: send-in .8s ease both; }
+.nye-share a, .nye-share button { background: none; border: 0; padding: 6px 2px; color: var(--ink); font: 500 13px var(--body); letter-spacing: .1em; text-transform: uppercase;
+  text-decoration: none; text-shadow: 0 0 14px rgba(0, 0, 0, .9), 0 1px 3px rgba(0, 0, 0, .8); opacity: .9; cursor: pointer; transition: color .2s, opacity .2s; }
+.nye-share > * + *::before { content: '·'; margin: 0 12px; color: var(--ember); opacity: .8; }
+.nye-share a:hover, .nye-share button:hover, .nye-share a:focus-visible, .nye-share button:focus-visible { color: var(--flame); opacity: 1; outline: none; }
+/* Radio Nacional (solo Nochevieja): un botón discreto bajo la marca; con la radio puesta, un punto rojo de «en directo». */
+.top-left { display: grid; justify-items: start; gap: 8px; }
+.radio-btn { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px 5px 9px; border-radius: 99px; border: 1px solid var(--line); background: var(--smoke);
+  color: var(--ash); font: 500 12.5px var(--body); letter-spacing: .02em; cursor: pointer; transition: color .3s, border-color .3s; }
+.radio-btn:hover { color: var(--ink); }
+.radio-btn[aria-pressed="true"] { color: var(--flame); border-color: rgba(255, 138, 61, .55); }
+.radio-dot { display: none; width: 6px; height: 6px; border-radius: 50%; background: #ff4d3d; box-shadow: 0 0 8px #ff4d3d; animation: live 1.6s ease-in-out infinite; }
+.radio-btn[aria-pressed="true"] .radio-dot { display: inline-block; }
+.radio-btn.muted .radio-dot { background: var(--ash); box-shadow: none; animation: none; }
+@keyframes live { 50% { opacity: .35; } }
 .nye-label { margin: 0; color: var(--ash); font-size: 14px; letter-spacing: .1em; text-transform: uppercase; }
 .nye-big { margin: 0; font: 400 clamp(64px, 14vw, 150px)/1 var(--display); color: var(--flame); text-shadow: 0 0 40px rgba(255, 138, 61, .45); font-variant-numeric: tabular-nums; }
 .nye-big.year { font-size: clamp(48px, 9vw, 104px); }

@@ -1,0 +1,17 @@
+// Nochevieja ya pasada: quien abre (o recarga) /nochevieja/ después de las uvas va a la lumbre normal.
+// Desde el 1 de enero a las 00:01 (hora de la península; en Canarias, una hora después) hasta el 1 de diciembre.
+// Con ?ensayo no redirige, para poder ensayar y grabar en cualquier momento.
+export const config = { matcher: ['/nochevieja', '/nochevieja/'], runtime: 'nodejs' };
+
+export default function middleware(request) {
+  const url = new URL(request.url);
+  if (url.searchParams.has('ensayo')) return;
+  const canary = request.headers.get('x-vercel-ip-timezone') === 'Atlantic/Canary';
+  const now = Date.now(), H = 3600000;
+  const y = new Date(now + H).getUTCFullYear(); // año en hora de España (UTC+1 en invierno)
+  const from = Date.UTC(y, 0, 1, 0, 1) - (canary ? 0 : H);
+  const to = Date.UTC(y, 11, 1) - H;
+  if (now >= from && now < to) {
+    return new Response(null, { status: 307, headers: { Location: new URL('/', url).toString(), 'Cache-Control': 'no-store' } });
+  }
+}

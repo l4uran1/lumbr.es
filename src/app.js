@@ -21,6 +21,8 @@
   var ENSAYO = /[?&]ensayo(?:=(-?\d+))?/.exec(location.search), ensayoAt = ENSAYO ? Date.now() + (+(ENSAYO[1] || 116)) * 1000 : 0;
   var ENSAYO_PLAN = [[-116, 'bardenas-reales'], [-99, 'la-alhambra'], [-82, 'valle-de-aran'], [-65, 'mallorca'], [-48, 'cadaques'],
     [-31, 'teide'], [-21, 'cabo-de-palos'], [-2, 'faro-de-trafalgar'], [42, 'zumaia']];
+  // En el ensayo, &fin=segundos acorta los diez minutos después de las uvas (para probar el final sin esperar).
+  var FIN = ENSAYO && /[?&]fin=(\d+)/.exec(location.search), AFTER = FIN ? Math.max(100, +FIN[1]) : 10 * 60;
   function midnight() {
     if (ENSAYO) return ensayoAt;
     // La del 31 de diciembre (1 de enero, 00:00) o la del 23 de junio (24, 00:00), en hora de España: UTC+1 en invierno y
@@ -287,7 +289,7 @@
   })();
   function ignite() {
     st.tailMax = 0; document.body.style.removeProperty('--sleep'); document.querySelector('.timer').hidden = false;
-    if (nyeCounting()) { st.total = Math.ceil(toMidnight()) + 30 * 60; st.tailMax = 10 * 60; }
+    if (nyeCounting()) { st.total = Math.ceil(toMidnight()) + AFTER; st.tailMax = 60; } // a las 00:09 empieza a apagarse; a las 00:10, brasas
     st.lit = true; st.embers = false; st.left = st.total; sceneT = 0; litT = 0; marks = {}; setState('lit'); audioStart();
     logEvent('Enciende la lumbre', { minutos: Math.round(st.total / 60), paisaje: cur ? cur.id : '' });
     playFire();
@@ -468,9 +470,9 @@
       o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + .1);
     });
   }
-  var nyeBox = $('nye'), nyeBig = $('nyeBig'), nyeLabel = $('nyeLabel');
+  var nyeBox = $('nye'), nyeBig = $('nyeBig'), nyeLabel = $('nyeLabel'), calmTo = 1;
   function nyeShow(label, big, cls) {
-    nyeBox.hidden = false; nyeBox.classList.remove('fade');
+    nyeBox.hidden = false; nyeBox.classList.remove('fade', 'quiet');
     nyeLabel.textContent = label; nyeBig.textContent = big; nyeBig.className = 'nye-big' + (cls ? ' ' + cls : '');
     void nyeBig.offsetWidth; nyeBig.classList.add('pop');
   }
@@ -509,8 +511,8 @@
   // Tras la medianoche de San Juan (y tras quemar el papel, si se abrió): felicitación y postal durante medio minuto.
   var sjWish = false;
   function sjFelices() {
-    sjWish = false; nyeShow('Noche de San Juan', '¡Feliz San Juan!', 'year'); $('nyePostal').hidden = false;
-    setTimeout(function () { nyeBox.classList.add('fade'); setTimeout(function () { nyeBox.hidden = true; }, 1300); }, 30000);
+    sjWish = false; nyeShow('Noche de San Juan', '¡Feliz San Juan!', 'year'); $('nyeSend').hidden = false;
+    setTimeout(function () { nyeBox.classList.add('quiet'); }, 30000); // se va el texto; la felicitación se queda
   }
   // Puerta del Sol (Wikipedia, «Campanadas de fin de año», y el relojero Jesús López-Terradas): a las 23:59:32 se suelta
   // la bola, que tarda 7 s en caer mientras los mazos golpean un timbre; a las :42, :46, :50 y :54, los cuatro cuartos,
@@ -518,6 +520,7 @@
   var BOLA = -28, CUARTOS = [-18, -14, -10, -6];
   function carillon() { for (var i = 0; i < 26; i++) bell(1240 + (i % 2) * 18, 1.1, .045, i * .27); }
   if (NYE) {
+    $('radioBtn').hidden = false;
     // Durante los cinco minutos de «Prepara las uvas», un paisaje nuevo cada minuto (a falta de 4, 3, 2 y 1).
     // En el ensayo, el guion de ENSAYO_PLAN.
     if (ENSAYO) ENSAYO_PLAN.forEach(function (p) {
@@ -534,19 +537,23 @@
       NYE_EVENTS.push({ at: i * 3, f: function (late) {
         nyeShow(i === 11 ? 'Última campanada' : 'Campanada', String(i + 1));
         [].forEach.call($('grapes').children, function (g, k) { g.classList.toggle('on', k <= i); });
-        if (!late) { bell(196, 3.4, .24); st.boost = Math.max(st.boost, .4); }
+        calmTo = .6; // el fuego se calma mientras se comen las uvas
+        if (!late) bell(196, 3.4, .24);
       } });
     })(ci);
     NYE_EVENTS.push({ at: 36, f: function (late) {
       nyeShow('', '¡Feliz ' + nyeYear + '!', 'year');
+      calmTo = 1;
+      setTimeout(function () { $('nyeSend').hidden = false; if (!postal) preparePostal('nochevieja'); }, late ? 0 : 1500);
       if (!late) {
-        st.boost = 1.6; whoosh();
-        setTimeout(function () { preparePostal('nochevieja'); $('nyePostal').hidden = false; }, 1500);
+        st.boost = 1.6; whoosh(); fireworks();
         var r = $('pit').getBoundingClientRect(); sparks(40, r.left + r.width / 2, r.top + r.height * .5, r.width * .5);
         logEvent('Campanadas', { encendida: st.lit ? 'sí' : 'no' });
       }
     } });
-    NYE_EVENTS.push({ at: 80, f: function () { nyeBox.classList.add('fade'); setTimeout(function () { nyeBox.hidden = true; }, 1300); } });
+    // «¡Feliz año!» y la felicitación se quedan diez minutos (las uvas se van al minuto y pico); luego la lumbre se apaga y se propone un leño.
+    NYE_EVENTS.push({ at: 80, f: function () { nyeBox.classList.add('nograpes'); } });
+    NYE_EVENTS.push({ at: AFTER, f: function () { nyeBox.classList.add('fade'); setTimeout(function () { nyeBox.hidden = true; }, 1300); } });
   }
   NYE_EVENTS.sort(function (a, b) { return a.at - b.at; });
   var nyeIdx = 0;
@@ -660,7 +667,60 @@
     if (postal && postal.kind === kind) go(postal); else preparePostal(kind).then(go);
   }
   $('postal').onclick = function () { sharePostal('fin'); };
-  $('nyePostal').onclick = function () { sharePostal(SJ ? 'sanjuan' : 'nochevieja'); };
+  // Felicitación de Nochevieja (o San Juan): en el móvil, el menú de compartir del sistema con la postal y el mensaje
+  // (WhatsApp, Instagram, Telegram…); donde no se puede, unos botones con WhatsApp, Telegram, X, Facebook, copiar y bajar la postal.
+  function greeting(kind) {
+    var url = location.origin + location.pathname;
+    var text = kind === 'sanjuan' ? '¡Feliz noche de San Juan! Te mando una hoguera para celebrarla 🔥'
+      : '¡Feliz ' + nyeYear + '! Te mando un poco de calor para empezar el año 🔥';
+    return { text: text, url: url, msg: text + ' ' + url };
+  }
+  function shareMenu(kind) {
+    var g = greeting(kind), e = encodeURIComponent;
+    $('shWa').href = 'https://wa.me/?text=' + e(g.msg);
+    $('shTg').href = 'https://t.me/share/url?url=' + e(g.url) + '&text=' + e(g.text);
+    $('shX').href = 'https://x.com/intent/post?text=' + e(g.msg);
+    $('shFb').href = 'https://www.facebook.com/sharer/sharer.php?u=' + e(g.url);
+    $('nyePostal').hidden = true; $('nyeShare').hidden = false;
+  }
+  function sendGreeting(kind) {
+    var g = greeting(kind);
+    function done(via) { logEvent('Felicitación', { tipo: kind, via: via }); }
+    function go(p) {
+      if (p && navigator.canShare && navigator.canShare({ files: [p.file] })) {
+        navigator.share({ files: [p.file], text: g.msg }).then(function () { done('menu'); })
+          .catch(function (e) { if (!e || e.name !== 'AbortError') shareMenu(kind); });
+        return;
+      }
+      if (navigator.share) { navigator.share({ title: 'lumbr.es', text: g.text, url: g.url }).then(function () { done('menu'); }).catch(function () {}); return; }
+      shareMenu(kind);
+    }
+    if (postal && postal.kind === kind) go(postal); else preparePostal(kind).then(go);
+  }
+  var greetKind = function () { return SJ ? 'sanjuan' : 'nochevieja'; };
+  $('nyePostal').onclick = function () { sendGreeting(greetKind()); };
+  // Nochevieja, diez minutos después de las uvas: la lumbre se ha apagado y se propone echar un leño (abre la propina de 1 €)
+  // que la vuelve a encender media hora más.
+  var nyeLog = $('nyeLog');
+  if (CFG.tipUrl) nyeLog.href = CFG.tipUrl;
+  function nyeDone() {
+    var d = $('done');
+    d.querySelector('h2').textContent = '¡Feliz ' + nyeYear + '!';
+    d.querySelector('p').textContent = 'La lumbre se ha apagado. ¿Echamos un leño para seguir un rato junto al fuego?';
+    ['again', 'postal', 'share'].forEach(function (id) { $(id).hidden = true; });
+    nyeLog.hidden = false; $('tipLink').hidden = true;
+  }
+  nyeLog.onclick = function (e) {
+    if (!CFG.tipUrl) e.preventDefault();
+    nyeLog.hidden = true; st.total = 30 * 60; ignite(); st.boost = 1.2; whoosh();
+    logEvent('Echa un leño', { via: 'nochevieja' });
+  };
+  $('nyeShare').onclick = function (e) { var a = e.target.closest('a'); if (a) logEvent('Felicitación', { tipo: greetKind(), via: a.textContent }); };
+  $('shCopy').onclick = function () {
+    var g = greeting(greetKind());
+    copyText(g.msg).then(function () { say('Felicitación copiada. Pégala donde quieras.'); }, function () { say(g.msg); });
+  };
+  $('shPostal').onclick = function () { sharePostal(greetKind()); };
 
   // Velocidad de la lumbre: rápida (la de siempre), intermedia y baja. Cambia el ritmo del vídeo (rate),
   // lo viva que se ve la llama (lvl) y el sonido: más bajo (vol) y más apagado, sin agudos (cut, en Hz).
@@ -800,7 +860,7 @@
     fx.globalCompositeOperation = 'source-over';
   }
   var last = performance.now(), acc = 0;
-  var flick = 1, flickTo = 1, flickT = 0, sparkAcc = 0;
+  var flick = 1, flickTo = 1, flickT = 0, sparkAcc = 0, calm = 1;
   function frame(now) {
     var dt = Math.min(.05, (now - last) / 1000); last = now;
     // Nivel objetivo: pleno mientras arde, baja en el último cuarto y queda en brasas al final.
@@ -809,7 +869,7 @@
       target = SPEEDS[st.speed].lvl;
       st.left -= dt; var tail = MODE === 'dormir' ? st.total * .5 : Math.min(st.tailMax || Infinity, Math.max(20, st.total * .25));
       if (st.left < tail) target *= .12 + .88 * Math.max(0, st.left / tail);
-      if (st.left <= 0) { st.embers = true; setState('lit embers'); audioEnd(); letSleep(); if (MODE === 'concentrarte') { bell(523, 3, .14); bell(659, 3.4, .1, .7); } setTimeout(function () { preparePostal('fin'); }, 300); logEvent('Lumbre consumida'); }
+      if (st.left <= 0) { st.embers = true; setState('lit embers'); audioEnd(); letSleep(); if (MODE === 'concentrarte') { bell(523, 3, .14); bell(659, 3.4, .1, .7); } setTimeout(function () { preparePostal('fin'); }, 300); logEvent('Lumbre consumida'); if (NYE) nyeDone(); }
       $('clock').textContent = nyeClock() || fmt(st.left);
       if (MODE === 'dormir') document.body.style.setProperty('--sleep', Math.max(0, Math.min(1, (1 - st.left / st.total - .15) / .85)).toFixed(3));
       // Permanencia: una señal al minuto 1 y otra al 5. Al primer minuto, además, se ofrece regalar la lumbre
@@ -822,13 +882,21 @@
       if (!marks[5] && litT >= 300) { marks[5] = true; logEvent('Sigue encendida', { minuto: 5 }); }
       if (SCENE_EVERY && autoScenes && !st.embers) { sceneT += dt; if (sceneT >= SCENE_EVERY) { sceneT = 0; showScene(nextUp || randomScene(), location.pathname === '/' ? null : 'replace'); } }
     }
-    nyeTick(dt); fireWatch(dt);
+    nyeTick(dt); radioTick(dt); fireWatch(dt);
     // Alguna chispa suelta sube del fuego mientras arde (unas pocas por segundo, según lo viva que esté la llama).
     if (st.lit && !st.embers && fireVideo && !document.hidden && MODE !== 'dormir') {
       sparkAcc += dt * (.5 + st.boost) * Math.min(1, st.level);
       if (sparkAcc >= 1) { sparkAcc = 0; var pr = $('pit').getBoundingClientRect(); sparks(1, pr.left + pr.width * (.42 + Math.random() * .16), pr.top + pr.height * .5, pr.width * .18, true); }
     }
     if (EVT && !st.lit && nyeArmed) $('clock').textContent = nyeClock();
+    // Campanadas: la llama baja un poco y se mueve más despacio, y el fuego suena más bajo, para oír bien las campanas.
+    calm += (calmTo - calm) * Math.min(1, dt * .7);
+    if (calm < 1) {
+      if (calmTo === 1 && calm > .99) calm = 1;
+      target *= .55 + .45 * calm;
+      var rt = SPEEDS[st.speed].rate * (.4 + .6 * calm);
+      if (fireVideo && (calm === 1 || Math.abs(fireVideo.playbackRate - rt) > .02)) fireVideo.playbackRate = rt;
+    }
     st.boost = Math.max(0, st.boost - dt * .5); target = Math.min(1.25, target + st.boost * .3);
     st.level += (target - st.level) * Math.min(1, dt * 1.2);
     if (fireVideo) { fireVideo.style.opacity = Math.min(1, st.level + (st.embers ? .08 : 0)).toFixed(3); }
@@ -959,9 +1027,61 @@
   function audioLevel(dt) {
     var f = soundMode < 2 ? Math.min(1, st.level) : 0;
     var sp = SPEEDS[st.speed];
-    if (placeG) placeG.gain.setTargetAtTime(soundMode === 0 ? Math.min(1, st.level) * PLACE_VOL : 0, ac.currentTime, .5);
-    if (ac && fireG) { fireG.gain.setTargetAtTime(f * sp.vol * (fireReal ? .95 : .55), ac.currentTime, .3); fireLP.frequency.setTargetAtTime(sp.cut, ac.currentTime, .4); }
+    if (placeG) placeG.gain.setTargetAtTime(soundMode === 0 ? Math.min(1, st.level) * PLACE_VOL * (1 - .75 * radioAud) : 0, ac.currentTime, .5);
+    if (ac && fireG) { fireG.gain.setTargetAtTime(f * sp.vol * (fireReal ? .95 : .55) * (1 - .45 * radioAud), ac.currentTime, .3); fireLP.frequency.setTargetAtTime(sp.cut, ac.currentTime, .4); }
     if (musicEl) { var t = (musicOn && st.lit && !st.embers) ? .6 : 0; musicVol += (t - musicVol) * Math.min(1, dt * .8); musicEl.volume = Math.max(0, Math.min(1, musicVol)); }
+  }
+  // Radio Nacional (solo Nochevieja), con el directo de RTVE. La radio por internet llega con 10 a 60 s de retraso,
+  // así que se va apagando cuando baja la bola y vuelve poco a poco con el «¡Feliz año!»: las uvas, con las campanadas de la web,
+  // que van a la hora exacta. Mientras suena, el sonido del lugar y el del fuego bajan un poco.
+  // El directo oficial de RTVE (HLS) donde el navegador lo reproduce (Safari, Chrome); si no, el MP3 que RTVE reparte por radio.de.
+  var RADIO_HLS = 'https://rtvelivestream.rtve.es/rtvesec/rne/rne_r1_main.m3u8', RADIO_MP3 = 'https://dispatcher.rndfnk.com/crtve/rne1/main/mp3/high';
+  var radioEl = null, radioG = null, radioOn = false, radioAud = 0, radioLv = 0;
+  function radioSet(on) {
+    radioOn = on; var b = $('radioBtn'); b.setAttribute('aria-pressed', on);
+    b.querySelector('.radio-txt').textContent = on ? 'Radio Nacional' : 'Pon Radio Nacional';
+    if (!on) { if (radioEl) { radioEl.pause(); radioEl.removeAttribute('src'); radioEl.load(); } radioLv = 0; if (radioG) radioG.gain.value = 0; return; }
+    audioStart();
+    if (!radioEl) {
+      radioEl = new Audio(); radioEl.crossOrigin = 'anonymous'; radioEl.preload = 'none';
+      radioEl.onerror = function () { if (radioOn && radioEl.getAttribute('src')) { radioSet(false); say('No se ha podido conectar con Radio Nacional. Prueba en un rato.'); } };
+      try { if (ac) { radioG = ac.createGain(); radioG.gain.value = 0; ac.createMediaElementSource(radioEl).connect(radioG); radioG.connect(ac.destination); } } catch (e) { radioG = null; }
+    }
+    radioEl.volume = radioG ? 1 : 0;
+    radioEl.src = radioEl.canPlayType('application/vnd.apple.mpegurl') ? RADIO_HLS : RADIO_MP3; // cada vez desde el directo, no desde el búfer
+    radioEl.play().catch(function () {});
+    logEvent('Radio', { emisora: 'Radio Nacional' });
+  }
+  $('radioBtn').onclick = function () { radioSet(!radioOn); };
+  function radioTick(dt) {
+    if (!radioOn || !radioEl) { radioAud = 0; return; }
+    var s = -toMidnight(), want = NYE && EVT && s >= BOLA - 1 && s < 36 ? 0 : 1;
+    // Y cuando la lumbre se apaga (diez minutos después de las uvas), la radio se va con ella.
+    var fade = !st.lit || st.embers ? 0 : Math.min(1, st.level / SPEEDS[st.speed].lvl);
+    if (s > 60) want *= fade;
+    radioAud = want;
+    if (radioG) radioG.gain.setTargetAtTime(want * .9, ac.currentTime, s > 60 && fade < 1 ? .4 : want ? 1.8 : 1.1); // baja en unos 3 s; sube en unos 6
+    else { radioLv += (want - radioLv) * Math.min(1, dt * (want ? .5 : .9)); radioEl.volume = Math.max(0, Math.min(1, radioLv * .9)); }
+    $('radioBtn').classList.toggle('muted', !want);
+  }
+  // Fuegos artificiales: el vídeo (13 s, sin sonido) y unos estallidos sintetizados al ritmo de las palmeras.
+  function fireworks() {
+    if (reduceMotion) return;
+    var v = $('fireworks');
+    if (!v.src) v.src = '/video/nochevieja/fuegos.mp4';
+    v.currentTime = 0; v.classList.add('on');
+    v.play().catch(function () { v.classList.remove('on'); });
+    v.onended = function () { v.classList.remove('on'); };
+    [.3, .9, 1.4, 2.2, 3.1, 3.5, 4.6, 6.2, 7.8, 8.3, 9.1, 9.6, 10.4, 11.2].forEach(function (t, i) { boom(t, .5 + (i % 3) * .2); });
+  }
+  function boom(at, vol) {
+    if (!ac || soundMode === 2) return;
+    var t = ac.currentTime + at, n = Math.floor(ac.sampleRate * 1.8), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
+    for (var i = 0; i < n; i++) { var k = i / ac.sampleRate; d[i] = (Math.random() * 2 - 1) * Math.exp(-k * 3.2) + (k > .25 && Math.random() < .004 ? (Math.random() - .5) * 3 * Math.exp(-k * 2) : 0); }
+    var s = ac.createBufferSource(); s.buffer = b;
+    var f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(1400, t); f.frequency.exponentialRampToValueAtTime(260, t + .6);
+    var g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.32 * vol, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + 1.8);
+    s.connect(f); f.connect(g); g.connect(ac.destination); s.start(t);
   }
   function whoosh() {
     if (!ac || !fireG) return;

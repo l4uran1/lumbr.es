@@ -62,3 +62,7 @@ Grabaciones de [Freesound](https://freesound.org), recortadas en bucles de 60–
 
 - **La bola de la Puerta del Sol** (recorte): «Reloj de la Puerta del Sol», de [Albeins](https://commons.wikimedia.org/wiki/File:Reloj_de_la_Puerta_del_Sol.JPG), en Wikimedia Commons. Licencia [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). El recorte (`public/img/nochevieja/bola.png`) se comparte con la misma licencia.
 - **La uva** (recorte): «Grapes with a double grape», de [W.carter](https://commons.wikimedia.org/wiki/File:Grapes_with_a_double_grape.jpg), en Wikimedia Commons. Licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+## Nochevieja: fuegos artificiales
+
+- Vídeo de fuegos artificiales de [Pexels](https://www.pexels.com/video/12654432/) (licencia de Pexels: uso libre, sin atribución obligatoria). Recortado y comprimido en `public/video/nochevieja/fuegos.mp4`.

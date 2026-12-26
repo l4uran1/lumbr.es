@@ -39,6 +39,7 @@
     <img id="photo" alt="" hidden>
     <div class="dusk"></div>
   </div>
+  <video class="fireworks" id="fireworks" muted playsinline preload="none" aria-hidden="true"></video>
   <div class="mist"></div>
   <div class="ground"></div>
   <div class="pit" id="pit">
@@ -53,7 +54,13 @@
 <div class="sleepshade" aria-hidden="true"></div>
 
 <header class="top">
-  <a class="brand" href="/">lumbr<span>.</span>es</a>
+  <div class="top-left">
+    <a class="brand" href="/">lumbr<span>.</span>es</a>
+    <button class="radio-btn" id="radioBtn" type="button" aria-pressed="false" hidden title="Radio Nacional en directo. Se apaga sola durante la bola y las campanadas.">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2.5"/><path d="M7 8l9-5"/><circle cx="15.5" cy="14" r="2.6"/><path d="M6.5 12.5h4M6.5 15.5h4"/></svg>
+      <span class="radio-txt">Pon Radio Nacional</span><i class="radio-dot" aria-hidden="true"></i>
+    </button>
+  </div>
   <div class="place">
     <a class="place-link" id="placeLink" href="/lugares/" aria-label="Elegir otro lugar" title="Elegir otro lugar" aria-haspopup="true" aria-expanded="false" aria-controls="placesMenu">
       <h1><span id="placeName">{{PLACE}}</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></h1>
@@ -86,6 +93,7 @@
   <h2>La lumbre se ha consumido</h2>
   <p>Ya puedes volver. Aquí seguirá cuando la necesites.</p>
   <button class="chip" id="again">Encender otra</button>
+  <a class="light nye-log" id="nyeLog" href="#" hidden>Echa un leño · 1 €</a>
   <button class="share" id="postal" type="button">
     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2"/><path d="M5 15.5l4-4 3.5 3.5 2-2 4.500 4.500"/><circle cx="14.500" cy="7.500" r="1.500"/></svg>
     <span>Guarda tu postal</span>
@@ -168,7 +176,17 @@
   <p class="nye-label" id="nyeLabel"></p>
   <p class="nye-big" id="nyeBig"></p>
   <div class="grapes" id="grapes" aria-hidden="true"></div>
-  <button class="chip nye-postal" id="nyePostal" type="button" hidden>Comparte tu postal</button>
+  <div class="nye-send" id="nyeSend" hidden>
+    <button class="nye-postal" id="nyePostal" type="button"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3.5 7l8.5 6.5L20.5 7"/></svg><span>Envía una felicitación</span></button>
+    <div class="nye-share" id="nyeShare" hidden>
+      <a id="shWa" target="_blank" rel="noopener">WhatsApp</a>
+      <a id="shTg" target="_blank" rel="noopener">Telegram</a>
+      <a id="shX" target="_blank" rel="noopener">X</a>
+      <a id="shFb" target="_blank" rel="noopener">Facebook</a>
+      <button id="shCopy" type="button">Copiar</button>
+      <button id="shPostal" type="button">Bajar la postal</button>
+    </div>
+  </div>
 </div>
 
 <!-- Ayuda para poner la lumbre en la tele -->
