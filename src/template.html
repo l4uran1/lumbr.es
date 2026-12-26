@@ -63,7 +63,16 @@
 
 <section class="hearth" id="hearth">
   <h2 id="hearthTitle">{{HEARTH_TITLE}}</h2>
-  <p class="nye-count" id="nyeCount" aria-live="off" hidden></p>
+  <div class="nye-count" id="nyeCount" role="timer" hidden>
+    <p class="nc-cap" id="ncTop">Faltan</p>
+    <div class="nc-units" id="ncUnits" aria-hidden="true">
+      <span class="nc-u" id="ncDays"><b id="ncD">0</b><small id="ncDl">días</small></span>
+      <span class="nc-u"><b id="ncH">00</b><small>horas</small></span>
+      <span class="nc-u"><b id="ncM">00</b><small>min</small></span>
+      <span class="nc-u nc-s"><b id="ncS">00</b><small>seg</small></span>
+    </div>
+    <p class="nc-cap" id="ncBottom">para las campanadas</p>
+  </div>
   <p class="{{HEARTH_NOTE_CLASS}}" id="hearthNote"{{HEARTH_NOTE_HIDDEN}}>{{HEARTH_NOTE}}</p>
   <div class="times" id="times" role="group" aria-label="Duración de la lumbre">
 {{TIMES}}  </div>

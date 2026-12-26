@@ -281,7 +281,7 @@
     logEvent('Abre un regalo');
   })();
   function ignite() {
-    st.tailMax = 0; document.body.style.removeProperty('--sleep');
+    st.tailMax = 0; document.body.style.removeProperty('--sleep'); document.querySelector('.timer').hidden = false;
     if (nyeCounting()) { st.total = Math.ceil(toMidnight()) + 30 * 60; st.tailMax = 10 * 60; }
     st.lit = true; st.embers = false; st.left = st.total; sceneT = 0; litT = 0; marks = {}; setState('lit'); audioStart();
     logEvent('Enciende la lumbre', { minutos: Math.round(st.total / 60), paisaje: cur ? cur.id : '' });
@@ -399,12 +399,23 @@
     n.className = 'nye-note'; n.hidden = false;
   }
   // Cuenta atrás de la pantalla de inicio: días, horas, minutos y segundos hasta medianoche; pasada, la felicitación.
-  var countTxt = '';
+  // «Faltan · días · horas · min · seg · para las campanadas»; sin días cuando queda menos de uno. Pasada la medianoche,
+  // la felicitación. Para los lectores de pantalla, el mismo dato en una frase (se actualiza cada minuto).
+  var countLast = -1, countSay = '';
   function nyeCount() {
-    var t = toMidnight(), s = Math.max(0, Math.ceil(t)), d = Math.floor(s / 86400), r = s % 86400;
-    var hms = [Math.floor(r / 3600), Math.floor(r % 3600 / 60), r % 60].map(function (v) { return (v < 10 ? '0' : '') + v; }).join(':');
-    var txt = t <= 0 ? '¡Feliz ' + nyeYear + '!' : (d ? d + (d === 1 ? ' día · ' : ' días · ') : '') + hms;
-    if (txt !== countTxt) { countTxt = txt; $('nyeCount').textContent = txt; }
+    var t = toMidnight(), s = Math.max(0, Math.ceil(t));
+    if (s === countLast) return; countLast = s;
+    var box = $('nyeCount'), two = function (v) { return (v < 10 ? '0' : '') + v; };
+    if (t <= 0) {
+      $('ncUnits').hidden = true; $('ncBottom').hidden = true; $('ncTop').textContent = '¡Feliz ' + nyeYear + '!'; $('ncTop').className = 'nc-feliz';
+      box.setAttribute('aria-label', '¡Feliz ' + nyeYear + '!'); return;
+    }
+    var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), sec = s % 60;
+    $('ncDays').hidden = !d; $('ncD').textContent = d; $('ncDl').textContent = d === 1 ? 'día' : 'días';
+    $('ncH').textContent = two(h); $('ncM').textContent = two(m);
+    var e = $('ncS'); e.textContent = two(sec); e.classList.remove('tick'); void e.offsetWidth; e.classList.add('tick');
+    var spoken = 'Faltan ' + (d ? d + (d === 1 ? ' día, ' : ' días, ') : '') + h + ' horas y ' + m + ' minutos para las campanadas';
+    if (spoken !== countSay) { countSay = spoken; box.setAttribute('aria-label', spoken); }
   }
   function nyeHearth() {
     var on = nyeCounting(); nyeArmed = on;
@@ -412,7 +423,8 @@
       // Antes de medianoche no hay botón ni duraciones: solo la cuenta atrás. Pasada, vuelve a ser una lumbre normal.
       var before = toMidnight() > 0;
       $('nyeCount').hidden = false; $('times').hidden = before; $('light').hidden = before; nyeCount(); nyeNote();
-      if (before && !on) $('clock').textContent = '';
+      // Hasta que se encienda, el reloj y «+5 min» no sirven: fuera de la barra.
+      document.querySelector('.timer').hidden = before && !on && !st.lit;
       return;
     }
     $('times').hidden = on; $('light').textContent = on ? (SJ ? 'Enciende hasta medianoche' : 'Enciende hasta las campanadas') : ($('hearthTitle').classList.contains('gifted') ? 'Enciéndela' : 'Enciende la lumbre');

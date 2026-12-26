@@ -256,7 +256,19 @@ body.mode-dormir .done { display: none; }
 .nye-big { margin: 0; font: 400 clamp(64px, 14vw, 150px)/1 var(--display); color: var(--flame); text-shadow: 0 0 40px rgba(255, 138, 61, .45); font-variant-numeric: tabular-nums; }
 .nye-big.year { font-size: clamp(48px, 9vw, 104px); }
 /* Cuenta atrás de la pantalla de inicio de Nochevieja, en lugar del botón. */
-.nye-count { margin: 4px 0 6px; font: 400 clamp(40px, 8vw, 76px)/1 var(--display); color: var(--flame); text-shadow: 0 0 30px rgba(255, 138, 61, .35); font-variant-numeric: tabular-nums; }
+.nye-count { margin: 2px 0 8px; display: grid; justify-items: center; gap: 8px; }
+.nc-cap { margin: 0; color: var(--ash); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+.nc-units { display: flex; align-items: flex-start; gap: clamp(18px, 3.6vw, 34px); }
+.nc-u { display: grid; justify-items: center; gap: 6px; min-width: 2.2ch; }
+.nc-u b { font: 400 clamp(44px, 8vw, 76px)/1 var(--display); color: var(--flame); text-shadow: 0 0 30px rgba(255, 138, 61, .35); font-variant-numeric: tabular-nums; }
+.nc-u small { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ash); }
+.nc-u + .nc-u { position: relative; }
+.nc-u + .nc-u::before { content: ''; position: absolute; left: calc(-.5 * clamp(18px, 3.6vw, 34px)); top: 10%; height: 55%; border-left: 1px solid var(--line); }
+.nc-s b { color: #ffc89a; }
+.nc-s b.tick { animation: tick 1s ease-out; }
+@keyframes tick { from { opacity: .6; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
+.nc-feliz { margin: 0; font: 400 clamp(44px, 8vw, 76px)/1 var(--display); color: var(--flame); text-shadow: 0 0 30px rgba(255, 138, 61, .35); }
+@media (prefers-reduced-motion: reduce) { .nc-s b.tick { animation: none; } }
 /* La bola de la Puerta del Sol baja en 7 s mientras suena el timbre. */
 .nye-big.ball { height: clamp(90px, 16vw, 150px); width: 2px; background: linear-gradient(rgba(255, 217, 160, .5), rgba(255, 217, 160, .1)); position: relative; text-shadow: none; }
 .nye-big.ball::after { content: ''; position: absolute; left: 50%; top: 0; width: clamp(26px, 4vw, 40px); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%);
