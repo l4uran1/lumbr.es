@@ -513,6 +513,10 @@
   var BOLA = -28, CUARTOS = [-18, -14, -10, -6];
   function carillon() { for (var i = 0; i < 26; i++) bell(1240 + (i % 2) * 18, 1.1, .045, i * .27); }
   if (NYE) {
+    // Durante los cinco minutos de «Prepara las uvas», un paisaje nuevo cada minuto (a falta de 4, 3, 2 y 1).
+    [-240, -180, -120, -60].forEach(function (at) {
+      NYE_EVENTS.push({ at: at, f: function (late) { if (!late) { sceneT = 0; showScene(randomScene(), null); } } });
+    });
     NYE_EVENTS.push({ at: BOLA, f: function (late) { nyeShow('Baja la bola', '', 'ball'); if (!late) carillon(); } });
     CUARTOS.forEach(function (at) {
       NYE_EVENTS.push({ at: at, f: function (late) { nyeShow('Cuartos · aún no son las uvas', 'Cuartos', 'year'); if (!late) { bell(659, 2.4, .12); bell(523, 2.8, .13, .9); } } });
