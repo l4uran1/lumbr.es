@@ -212,6 +212,10 @@ body.mode-dormir .sleepshade { display: block; opacity: calc(.72 * var(--sleep, 
 body.mode-dormir.lit .top, body.mode-dormir.lit .bar { opacity: .15; transition: opacity 1.5s ease; }
 body.mode-dormir.lit .bar:hover, body.mode-dormir.lit .bar:focus-within, body.mode-dormir.lit .top:hover { opacity: .9; }
 body.mode-dormir .done { display: none; }
+/* Nochevieja: la lumbre va sola (se enciende, arde hasta medianoche y da las campanadas): sin barra de controles.
+   El paisaje se cambia desde el nombre del lugar; la ayuda (cómo verla en la tele) sigue en el «?». */
+body.mode-nochevieja .bar { display: none; }
+@media (max-width: 760px) { body.mode-nochevieja .help { bottom: 20px; } }
 .doc-page .others a { margin: 0 2px; }
 
 @media (max-width: 520px) {
@@ -266,6 +270,7 @@ body.mode-dormir .done { display: none; }
 .nc-u small { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--ash); }
 .nc-u + .nc-u { position: relative; }
 .nc-u + .nc-u::before { content: ''; position: absolute; left: calc(-.5 * clamp(18px, 3.6vw, 34px)); top: 10%; height: 55%; border-left: 1px solid var(--line); }
+#ncDays[hidden] + .nc-u::before { display: none; }
 .nc-s b { color: #ffc89a; }
 .nc-s b.tick { animation: tick 1s ease-out; }
 @keyframes tick { from { opacity: .6; transform: translateY(-3px); } to { opacity: 1; transform: none; } }
@@ -309,7 +314,7 @@ body.fs .nye { opacity: .9; }
   .bar [data-tip][aria-expanded="true"]::after { display: none; }
 }
 /* Menús emergentes: ajustes (sobre la barra) y ayuda (abajo a la izquierda). */
-.pop { position: fixed; z-index: 6; padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: rgba(14, 11, 9, .94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 12px 40px rgba(0, 0, 0, .45); }
+.popmenu { position: fixed; z-index: 6; padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: rgba(14, 11, 9, .94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 12px 40px rgba(0, 0, 0, .45); }
 .settings-menu { left: 50%; bottom: calc(var(--bar) + 8px); transform: translateX(-50%); width: min(360px, calc(100vw - 24px)); }
 .pop-h { margin: 2px 2px 7px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ash); }
 .pop-h + .seg { margin-bottom: 12px; }
