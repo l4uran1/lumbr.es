@@ -285,7 +285,7 @@
     if (nyeCounting()) { st.total = Math.ceil(toMidnight()) + 30 * 60; st.tailMax = 10 * 60; }
     st.lit = true; st.embers = false; st.left = st.total; sceneT = 0; litT = 0; marks = {}; setState('lit'); audioStart();
     logEvent('Enciende la lumbre', { minutos: Math.round(st.total / 60), paisaje: cur ? cur.id : '' });
-    if (fireVideo) { try { fireVideo.play().catch(function () {}); } catch (e) {} }
+    playFire();
     keepAwake();
   }
   // Pantalla encendida mientras arde. El navegador suelta el bloqueo al cambiar de pestaña o de app: se pide otra vez al volver.
@@ -718,6 +718,19 @@
     fireVideo.src = '/video/' + fv; fireVideo.hidden = false; $('fire').hidden = true;
     if (CFG.fireLogs) $('fireLogs').hidden = false; // la imagen se pone en loadLogs(), cuando ya se sabe si hay WebP
   }
+  // Que el vídeo arranque siempre: al encender y, mientras arde, si se ha quedado parado (carga lenta, cambio de
+  // pestaña, el sistema lo pausó...), se vuelve a poner en marcha. Lo comprueba el bucle de dibujo cada segundo y medio.
+  var fireCheckT = 0;
+  function playFire() {
+    if (!fireVideo) return;
+    fireVideo.preload = 'auto';
+    try { var p = fireVideo.play(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+  }
+  function fireWatch(dt) {
+    fireCheckT += dt; if (fireCheckT < 1.5) return; fireCheckT = 0;
+    if (fireVideo && st.lit && !st.embers && !document.hidden && fireVideo.paused) playFire();
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && st.lit && !st.embers) playFire(); });
   function loadLogs() {
     if (fireVideo && CFG.fireLogs) {
       var lg = $('fireLogs');
@@ -783,7 +796,7 @@
       if (!marks[5] && litT >= 300) { marks[5] = true; logEvent('Sigue encendida', { minuto: 5 }); }
       if (SCENE_EVERY && autoScenes && !st.embers) { sceneT += dt; if (sceneT >= SCENE_EVERY) { sceneT = 0; showScene(nextUp || randomScene(), location.pathname === '/' ? null : 'replace'); } }
     }
-    nyeTick(dt);
+    nyeTick(dt); fireWatch(dt);
     // Alguna chispa suelta sube del fuego mientras arde (unas pocas por segundo, según lo viva que esté la llama).
     if (st.lit && !st.embers && fireVideo && !document.hidden && MODE !== 'dormir') {
       sparkAcc += dt * (.5 + st.boost) * Math.min(1, st.level);
@@ -832,7 +845,8 @@
   // El vídeo del fuego y su sonido se descargan cuando la página ya ha cargado, para no competir con la foto.
   addEventListener('load', function () {
     setTimeout(function () {
-      if (fireVideo) { fireVideo.preload = 'auto'; try { fireVideo.load(); } catch (e) {} }
+      // load() reinicia el vídeo: solo si aún no ha empezado (si la lumbre ya se encendió, lo pararía en seco).
+      if (fireVideo) { fireVideo.preload = 'auto'; if (fireVideo.readyState === 0 && fireVideo.paused && !st.lit) { try { fireVideo.load(); } catch (e) {} } }
       if (CFG.fireAudio) fetchFireAudio().catch(function () { fireBufP = null; });
     }, 1200);
   });
