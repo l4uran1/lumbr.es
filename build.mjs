@@ -78,6 +78,8 @@ function pageFrom({ scene = null, title, desc, path, mode = null, hearth = 'Una 
     // Texto propio del lugar (scenes.json -> about): en el HTML, para que lo lean los buscadores; se abre en un panel.
     ABOUT: scene && scene.about ? scene.about.map((p) => `<p>${esc(p)}</p>`).join('') : '',
     SOUND_CREDIT: scene && scene.sound ? scene.sound.creditHtml : '',
+    // En Nochevieja, las fotos de la bola y de la uva (Wikimedia Commons) también se acreditan en el panel «Sobre…».
+    NYE_CREDIT: mode === 'nochevieja' ? '<p>Bola de la Puerta del Sol: foto de <a href="https://commons.wikimedia.org/wiki/File:Reloj_de_la_Puerta_del_Sol.JPG" rel="noopener" target="_blank">Albeins</a> (CC BY-SA 4.0). Uva: foto de <a href="https://commons.wikimedia.org/wiki/File:Grapes_with_a_double_grape.jpg" rel="noopener" target="_blank">W.carter</a> (CC BY 4.0). En Wikimedia Commons.</p>' : '',
     HELP_LEGAL: hasLegal ? '    <a href="/aviso-legal/">Aviso legal</a>\n    <a href="/privacidad/">Privacidad</a>\n' : '',
     ABOUT_HIDDEN: scene && scene.about ? '' : ' hidden',
     MORE_LINKS: moreLinks,

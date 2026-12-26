@@ -57,3 +57,8 @@ Grabaciones de [Freesound](https://freesound.org), recortadas en bucles de 60–
 - **Panticosa**: «AMB_Mountain_ Pyrenees_early_evening_bird», de [PLukx](https://freesound.org/people/PLukx/sounds/430588/) (CC0)
 - **La Manga del Mar Menor**: «Onades, waves, Mediterranian sea, lonely beach, soft waves», de [helenicglauc](https://freesound.org/people/helenicglauc/sounds/727834/) (CC0)
 - **Cabo de Palos**: «mar mediterraneo calnegre», de [Laboratorio_Experimental_Som](https://freesound.org/people/Laboratorio_Experimental_Som/sounds/789830/) (CC BY 4.0)
+
+## Nochevieja: la bola y las uvas
+
+- **La bola de la Puerta del Sol** (recorte): «Reloj de la Puerta del Sol», de [Albeins](https://commons.wikimedia.org/wiki/File:Reloj_de_la_Puerta_del_Sol.JPG), en Wikimedia Commons. Licencia [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). El recorte (`public/img/nochevieja/bola.png`) se comparte con la misma licencia.
+- **La uva** (recorte): «Grapes with a double grape», de [W.carter](https://commons.wikimedia.org/wiki/File:Grapes_with_a_double_grape.jpg), en Wikimedia Commons. Licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
