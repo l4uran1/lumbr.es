@@ -30,3 +30,30 @@ Apunta aquí cada archivo de terceros en cuanto lo añadas: de dónde sale, qui�
 | `public/audio/fuego.mp3` | Freesound, sonido 501417: https://freesound.org/s/501417/ | visionear | CC0 | 2026-12-19 |
 | `public/fonts/instrument-serif-400.woff2` | Google Fonts (vía Google Webfonts Helper), Instrument Serif v5 | Rodrigo Fuenzalida, Jordan Egstad | SIL Open Font License 1.1 | 2026-12-20 |
 | `public/fonts/figtree-*.woff2` | Google Fonts (vía Google Webfonts Helper), Figtree v9 | Erik Kennedy | SIL Open Font License 1.1 | 2026-12-20 |
+
+## Sonido de cada lugar
+
+Grabaciones de [Freesound](https://freesound.org), recortadas en bucles de 60–90 s, niveladas y comprimidas en AAC (`public/audio/lugares/`). Créditos también en `sounds.json` y en el panel «Sobre…» de cada lugar.
+
+- **Valle de Arán**: «Cows with cowbell_1», de [emilijoan](https://freesound.org/people/emilijoan/sounds/507856/) (CC BY 4.0)
+- **Picos de Europa**: «cowbells with grasshopper», de [bruno.auzet](https://freesound.org/people/bruno.auzet/sounds/700524/) (CC0)
+- **Cabo de Gata**: «AMB_Ext_Seaside_WavesWater_ESP», de [foongaz](https://freesound.org/people/foongaz/sounds/253287/) (CC0)
+- **Ribeira Sacra**: «Gentle Waves on the Lake with Serene Atmosphere», de [Garuda1982](https://freesound.org/people/Garuda1982/sounds/757960/) (CC0)
+- **Cabo Fisterra**: «rolling waves 20m away», de [bruno.auzet](https://freesound.org/people/bruno.auzet/sounds/706467/) (CC0)
+- **Ordesa**: «20140418_beech.forest», de [dobroide](https://freesound.org/people/dobroide/sounds/234452/) (CC BY 4.0)
+- **Aigüestortes**: «20110823_by.the.lake.02», de [dobroide](https://freesound.org/people/dobroide/sounds/127349/) (CC BY 4.0)
+- **Lagos de Covadonga**: «Cows_cattle_cowbells_in_Swiss_alps_Switzerland», de [Astounded](https://freesound.org/people/Astounded/sounds/525288/) (CC BY 4.0)
+- **Teide**: «Desert binaural Wind», de [Benbojangles](https://freesound.org/people/Benbojangles/sounds/457159/) (CC0)
+- **Zumaia**: «Getaria beach», de [JavierSerrat](https://freesound.org/people/JavierSerrat/sounds/455628/) (CC BY 4.0)
+- **Faro de Trafalgar**: «20130531_surf.from.cliff.01», de [dobroide](https://freesound.org/people/dobroide/sounds/190682/) (CC BY 4.0)
+- **Bardenas Reales**: «AMBDsrt_Light wind at night in the Oregon high desert_TK_SASSMKH8020», de [tim.kahn](https://freesound.org/people/tim.kahn/sounds/689234/) (CC BY 4.0)
+- **Palafrugell**: «Onades, waves, Mediterranian sea, lonely beach, soft waves», de [helenicglauc](https://freesound.org/people/helenicglauc/sounds/727834/) (CC0)
+- **Casares**: «20170501_night.long.take», de [dobroide](https://freesound.org/people/dobroide/sounds/392104/) (CC BY 4.0)
+- **La Alhambra**: «Jardí de nit / Garden night», de [Salsero_classic](https://freesound.org/people/Salsero_classic/sounds/721089/) (CC0)
+- **Mallorca**: «Morning on the beach #1», de [richwise](https://freesound.org/people/richwise/sounds/640548/) (CC0)
+- **Cadaqués**: «Windy clifftop», de [richwise](https://freesound.org/people/richwise/sounds/640562/) (CC0)
+- **Zarautz**: «rolling waves 20m away», de [bruno.auzet](https://freesound.org/people/bruno.auzet/sounds/706467/) (CC0)
+- **Ronda**: «Ronda - Tajo de Ronda desde lo alto 1», de [sergeeo](https://freesound.org/people/sergeeo/sounds/178326/) (CC BY 3.0) + «Ambience - night atmosphere - mountains - provence - south France - insects - crickets - light wind», de [ValentinPetiteau](https://freesound.org/people/ValentinPetiteau/sounds/647658/) (CC0)
+- **Panticosa**: «AMB_Mountain_ Pyrenees_early_evening_bird», de [PLukx](https://freesound.org/people/PLukx/sounds/430588/) (CC0)
+- **La Manga del Mar Menor**: «Onades, waves, Mediterranian sea, lonely beach, soft waves», de [helenicglauc](https://freesound.org/people/helenicglauc/sounds/727834/) (CC0)
+- **Cabo de Palos**: «mar mediterraneo calnegre», de [Laboratorio_Experimental_Som](https://freesound.org/people/Laboratorio_Experimental_Som/sounds/789830/) (CC BY 4.0)

@@ -4,10 +4,17 @@ import { readFile, writeFile, mkdir, cp, rm } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 
 const scenes = JSON.parse(await readFile('scenes.json', 'utf8'));
+// Sonido de cada lugar (sounds.json): archivo en public/audio/lugares/ y su crédito, que se muestra en el panel «Sobre…».
+const sounds = existsSync('sounds.json') ? JSON.parse(await readFile('sounds.json', 'utf8')) : {};
 const config = JSON.parse(await readFile('site.config.json', 'utf8'));
 const tpl = await readFile('src/template.html', 'utf8');
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const site = config.siteUrl.replace(/\/$/, '');
+for (const s of scenes) {
+  const snd = sounds[s.id]; if (!snd) continue;
+  const by = snd.parts.map((p) => `«${esc(p.title)}», de <a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.author)}</a> (${esc(p.license)})`).join(' y ');
+  s.sound = { file: snd.file, len: snd.len, vol: snd.vol || 1, creditHtml: `Sonido: ${by}, en Freesound.` };
+}
 
 // Analítica. Vercel Web Analytics (analyticsScript) cuenta visitas; sus eventos propios solo se guardan en el plan de pago.
 // Umami Cloud (umamiId = "website ID") es gratuito, sin cookies, y sí guarda los eventos. Cada uno se incluye solo si está configurado.
@@ -70,6 +77,8 @@ function pageFrom({ scene = null, title, desc, path, mode = null, hearth = 'Una 
     OGIMG: esc(site + (scene && existsSync(`public/og/${scene.id}.jpg`) ? `/og/${scene.id}.jpg` : '/og.jpg')),
     // Texto propio del lugar (scenes.json -> about): en el HTML, para que lo lean los buscadores; se abre en un panel.
     ABOUT: scene && scene.about ? scene.about.map((p) => `<p>${esc(p)}</p>`).join('') : '',
+    SOUND_CREDIT: scene && scene.sound ? scene.sound.creditHtml : '',
+    HELP_LEGAL: hasLegal ? '    <a href="/aviso-legal/">Aviso legal</a>\n    <a href="/privacidad/">Privacidad</a>\n' : '',
     ABOUT_HIDDEN: scene && scene.about ? '' : ' hidden',
     MORE_LINKS: moreLinks,
     LEGAL_LINKS: legalLinks,
@@ -92,9 +101,9 @@ for (const s of scenes) {
 await mkdir('dist/nochevieja', { recursive: true });
 await writeFile('dist/nochevieja/index.html', page(null, {
   title: 'Nochevieja junto al fuego, con campanadas · Lumbr.es',
-  desc: 'Una chimenea frente a paisajes de España que arde hasta medianoche y da las doce campanadas. Ponla en la tele y despide el año junto al fuego.',
+  desc: 'Cuenta atrás para Nochevieja junto al fuego: la lumbre se enciende sola, arde hasta medianoche y da las doce campanadas como en la Puerta del Sol. Ponla en la tele y despide el año.',
   path: '/nochevieja/', mode: 'nochevieja', hearth: 'Nochevieja junto al fuego',
-  note: 'Arde hasta medianoche y da los cuartos y las doce campanadas.',
+  note: 'Cuando queden 12 horas para las campanadas, la lumbre se encenderá sola, arderá hasta medianoche y dará las doce campanadas.',
 }));
 // Otras lumbres con intención: para dormir, para concentrarse y la noche de San Juan.
 const specials = [
@@ -157,7 +166,7 @@ if (hasLegal) {
   })();
   </script>
 ` : mailLine;
-  const others = '  <h2>Otras lumbres</h2>\n  <p class="others"><a href="/dormir/">Para dormir</a> · <a href="/concentrarte/">Para concentrarte</a> · <a href="/nochevieja/">Nochevieja</a> · <a href="/san-juan/">San Juan</a> · <a href="/regala/">Para regalar</a></p>\n';
+  const others = '  <h2 id="otras">Otras lumbres</h2>\n  <p class="others"><a href="/dormir/">Para dormir</a> · <a href="/concentrarte/">Para concentrarte</a> · <a href="/nochevieja/">Nochevieja</a> · <a href="/san-juan/">San Juan</a> · <a href="/regala/">Para regalar</a></p>\n';
   const body = `  <p>Elige dónde quieres encender la lumbre.</p>\n  <ul class="places">\n${items}\n  </ul>\n` + others + (form ? `  <h2 id="proponer">¿Echas de menos un lugar?</h2>\n${form}` : '');
   await mkdir('dist/lugares', { recursive: true });
   await writeFile('dist/lugares/index.html', doc.replace('</body>', `${analytics}\n</body>`).split('{{TITLE}}').join('Lugares').split('{{CANONICAL}}').join(esc(`${site}/lugares/`)).split('{{BODY}}').join(body));

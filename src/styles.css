@@ -82,9 +82,6 @@ body.unlit .backdrop { filter: brightness(.62) saturate(.8); }
 .place { text-align: right; }
 .place h1 { font-family: var(--display); font-weight: 400; font-size: clamp(26px, 4.4vw, 44px); line-height: 1.05; margin: 0; text-wrap: balance; }
 .place p { margin: 4px 0 0; color: var(--ash); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
-.tag { display: inline-block; margin-top: 6px; font-size: 11px; color: var(--ash); opacity: .5; }
-.tag a { text-decoration: none; }
-.tag a:hover { text-decoration: underline; }
 
 /* Encendido y final */
 .hearth { position: fixed; inset: 0 0 40% 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center; transition: opacity .9s ease; }
@@ -105,7 +102,7 @@ body.embers .done { opacity: 1; pointer-events: auto; transition: opacity 2s eas
 
 /* Controles: iconos, con el nombre en el título y en aria-label. */
 .bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 9px 16px 11px; background: linear-gradient(to top, rgba(6, 8, 13, .92), transparent); transition: opacity .6s ease; }
-.btn { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--smoke); transition: opacity .6s ease, border-color .2s; }
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--smoke); transition: opacity .6s ease, border-color .2s; }
 .btn:hover { border-color: var(--ash); }
 .btn svg { display: block; }
 /* Velocidad de la lumbre: la aguja del cuentarrevoluciones baja de rápida (0) a intermedia (1) y baja (2). */
@@ -115,7 +112,6 @@ body.embers .done { opacity: 1; pointer-events: auto; transition: opacity 2s eas
 .btn .off, .btn[aria-pressed="false"] .on { display: none; }
 .btn[aria-pressed="false"] .off { display: block; }
 .btn[aria-pressed="false"] { color: var(--ash); }
-.btn.log { border-color: var(--ember); color: var(--flame); }
 #full .exit { display: none; }
 .clock { font-variant-numeric: tabular-nums; min-width: 58px; text-align: center; color: var(--flame); font-weight: 500; transition: opacity .6s ease; }
 .note { position: fixed; left: 50%; bottom: 64px; transform: translateX(-50%); padding: 8px 14px; border-radius: 10px; background: var(--smoke); border: 1px solid var(--line); font-size: 13px; max-width: min(92vw, 440px); text-align: center; opacity: 0; transition: opacity .4s; pointer-events: none; }
@@ -196,9 +192,11 @@ body.embers .done { opacity: 1; pointer-events: auto; transition: opacity 2s eas
    pero difuminados, sin borde ni fondo, hasta que se pasa el ratón, se toca o se llega con el teclado. */
 .top { transition: opacity .8s ease; }
 body.fs .top { opacity: .32; pointer-events: none; }
-body.fs .tag { opacity: .35; }
 body.fs .bar { background: none; }
 body.fs .clock { opacity: .22; }
+body.fs .timer { border-color: transparent; background: none; }
+body.fs .log { opacity: .14; }
+body.fs .bar:hover .log, body.fs .bar:focus-within .log { opacity: .75; }
 body.fs .bar .btn { opacity: .14; border-color: transparent; background: none; }
 body.fs #full .enter { display: none; }
 body.fs #full .exit { display: block; }
@@ -257,6 +255,14 @@ body.mode-dormir .done { display: none; }
 .nye-label { margin: 0; color: var(--ash); font-size: 14px; letter-spacing: .1em; text-transform: uppercase; }
 .nye-big { margin: 0; font: 400 clamp(64px, 14vw, 150px)/1 var(--display); color: var(--flame); text-shadow: 0 0 40px rgba(255, 138, 61, .45); font-variant-numeric: tabular-nums; }
 .nye-big.year { font-size: clamp(48px, 9vw, 104px); }
+/* Cuenta atrás de la pantalla de inicio de Nochevieja, en lugar del botón. */
+.nye-count { margin: 4px 0 6px; font: 400 clamp(40px, 8vw, 76px)/1 var(--display); color: var(--flame); text-shadow: 0 0 30px rgba(255, 138, 61, .35); font-variant-numeric: tabular-nums; }
+/* La bola de la Puerta del Sol baja en 7 s mientras suena el timbre. */
+.nye-big.ball { height: clamp(90px, 16vw, 150px); width: 2px; background: linear-gradient(rgba(255, 217, 160, .5), rgba(255, 217, 160, .1)); position: relative; text-shadow: none; }
+.nye-big.ball::after { content: ''; position: absolute; left: 50%; top: 0; width: clamp(26px, 4vw, 40px); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 35% 30%, #fff4cf, #ffc163 40%, #b8661d 85%); box-shadow: 0 0 28px rgba(255, 180, 90, .6); animation: bola 7s cubic-bezier(.4, 0, .6, 1) forwards; }
+@keyframes bola { to { top: 100%; } }
+.nye-big.ball.pop { animation: none; }
 .nye-big.pop { animation: pop .5s ease-out; }
 @keyframes pop { from { transform: scale(1.18); } to { transform: scale(1); } }
 .grapes { display: flex; gap: 9px; margin-top: 8px; }
@@ -279,11 +285,41 @@ body.fs .nye { opacity: .9; }
 /* Enlaces legales en la portada y páginas de texto (aviso legal, privacidad). */
 .legal { margin: 2px 0 0; font-size: 12px; color: var(--ash); opacity: .6; }
 /* En la lumbre: abajo a la derecha, casi escondidos, y fuera en cuanto se enciende. En móvil, encima de la barra. */
-.corner-legal { position: fixed; right: 18px; bottom: 22px; z-index: 1; transition: opacity .9s ease; }
-.corner-legal .legal { margin: 0; font-size: 11px; opacity: .4; }
-.corner-legal .legal:hover, .corner-legal .legal:focus-within { opacity: .9; }
-body.lit .corner-legal { opacity: 0; pointer-events: none; }
-@media (max-width: 760px) { .corner-legal { right: 12px; bottom: calc(var(--bar) + 6px); } }
+/* Barra: el tiempo (reloj y +5 min) en una sola pieza; los demás, iconos con su nombre al pasar el ratón. */
+.timer { display: inline-flex; align-items: center; height: 40px; padding: 0 4px 0 14px; gap: 8px; border-radius: 99px; border: 1px solid var(--line); background: var(--smoke); margin-right: 6px; transition: opacity .6s ease; }
+.timer .clock { min-width: 50px; }
+.log { height: 30px; padding: 0 11px; border-radius: 99px; border: 1px solid var(--ember); background: none; color: var(--flame); font: inherit; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.log:hover { background: rgba(255, 138, 61, .14); }
+@media (hover: hover) {
+  .bar [data-tip]:hover::after, .bar [data-tip]:focus-visible::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 9px); left: 50%; transform: translateX(-50%); padding: 5px 9px; border-radius: 7px; background: rgba(12, 10, 9, .92); border: 1px solid var(--line); color: var(--ink); font-size: 12px; white-space: nowrap; pointer-events: none; }
+  .bar [data-tip][aria-expanded="true"]::after { display: none; }
+}
+/* Menús emergentes: ajustes (sobre la barra) y ayuda (abajo a la izquierda). */
+.pop { position: fixed; z-index: 6; padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: rgba(14, 11, 9, .94); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 12px 40px rgba(0, 0, 0, .45); }
+.settings-menu { left: 50%; bottom: calc(var(--bar) + 8px); transform: translateX(-50%); width: min(360px, calc(100vw - 24px)); }
+.pop-h { margin: 2px 2px 7px; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ash); }
+.pop-h + .seg { margin-bottom: 12px; }
+.seg:last-child { margin-bottom: 0; }
+.seg { display: flex; gap: 4px; padding: 3px; border-radius: 99px; background: rgba(255, 255, 255, .05); }
+.seg button { flex: 1; padding: 8px 6px; border: 0; border-radius: 99px; background: none; color: var(--ash); font: inherit; font-size: 13px; white-space: nowrap; }
+.seg button:hover { color: var(--ink); }
+.seg button[aria-pressed="true"] { background: rgba(255, 138, 61, .18); color: var(--flame); }
+.help { position: fixed; left: 16px; bottom: 20px; z-index: 5; }
+.help-btn { width: 28px; height: 28px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: none; color: var(--ash); font: 500 13px/1 inherit; opacity: .55; transition: opacity .3s ease; }
+.help-btn:hover, .help-btn:focus-visible, .help-btn[aria-expanded="true"] { opacity: 1; }
+.help-menu { position: absolute; left: 0; bottom: 38px; display: grid; min-width: 230px; padding: 6px; }
+.help-menu a, .help-menu button { display: block; padding: 9px 10px; border: 0; border-radius: 9px; background: none; color: var(--ink); font: inherit; font-size: 14px; text-align: left; text-decoration: none; }
+.help-menu a:hover, .help-menu button:hover { background: rgba(255, 255, 255, .06); }
+.help-menu a[href^="/aviso"], .help-menu a[href^="/priv"] { font-size: 12px; color: var(--ash); padding-top: 6px; padding-bottom: 6px; }
+.help-menu a[href^="/aviso"] { margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0 0 9px 9px; }
+body.fs .help { opacity: 0; transition: opacity .6s ease; }
+body.fs .help:hover, body.fs .help:focus-within { opacity: 1; }
+@media (max-width: 760px) { .help { left: 12px; bottom: calc(var(--bar) + 8px); } }
+/* Créditos de la foto y del sonido, al pie del panel «Sobre…». */
+.about-credits { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
+.about-credits p { margin: 0 0 4px; font-size: 12px; line-height: 1.5; color: var(--ash); }
+.about-credits p:empty { display: none; }
+.about-credits a { color: inherit; }
 .legal a { text-decoration: none; }
 .legal a:hover { text-decoration: underline; }
 body.doc { overflow: auto; }
