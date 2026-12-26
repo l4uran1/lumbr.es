@@ -14,8 +14,10 @@
   var clockOff = 0, CANARY = false;
   try { CANARY = Intl.DateTimeFormat().resolvedOptions().timeZone === 'Atlantic/Canary'; } catch (e) {}
   function now() { return Date.now() + clockOff; }
-  // Con ?ensayo (o ?ensayo=segundos) la medianoche llega a los 5 min 20 s, para ver desde antes de «Prepara las uvas».
-  var ENSAYO = /[?&]ensayo(?:=(-?\d+))?/.exec(location.search), ensayoAt = ENSAYO ? Date.now() + (+(ENSAYO[1] || 320)) * 1000 : 0;
+  // Con ?ensayo (o ?ensayo=segundos) la medianoche llega a los 88 s: un minuto antes de que baje la bola.
+  // En el ensayo de Nochevieja, los paisajes van cambiando cada 20 s en este orden (para grabar la promo).
+  var ENSAYO = /[?&]ensayo(?:=(-?\d+))?/.exec(location.search), ensayoAt = ENSAYO ? Date.now() + (+(ENSAYO[1] || 88)) * 1000 : 0;
+  var ENSAYO_SCENES = ['aiguestortes', 'la-alhambra', 'valle-de-aran', 'teide', 'zarautz'];
   function midnight() {
     if (ENSAYO) return ensayoAt;
     // La del 31 de diciembre (1 de enero, 00:00) o la del 23 de junio (24, 00:00), en hora de España: UTC+1 en invierno y
@@ -153,7 +155,7 @@
     backdrop.classList.remove('t-manana', 't-dia', 't-tarde', 't-noche'); backdrop.classList.add('t-' + t);
   }
   skyTone(); setInterval(skyTone, 5 * 60 * 1000);
-  var first = byId(DATA.initial) || byPath();
+  var first = (ENSAYO && NYE && byId(ENSAYO_SCENES[0])) || byId(DATA.initial) || byPath();
   // Si se entra por un lugar concreto (elegido o regalado), se queda fijo; solo cambia solo si se llegó al azar.
   var autoScenes = !first && !CONF.fixed;
   // Antes de la primera foto se comprueba (en milisegundos) si el navegador decodifica WebP.
@@ -514,7 +516,11 @@
   function carillon() { for (var i = 0; i < 26; i++) bell(1240 + (i % 2) * 18, 1.1, .045, i * .27); }
   if (NYE) {
     // Durante los cinco minutos de «Prepara las uvas», un paisaje nuevo cada minuto (a falta de 4, 3, 2 y 1).
-    [-240, -180, -120, -60].forEach(function (at) {
+    // En el ensayo, uno cada 20 s desde que empieza (a 88 s), siguiendo ENSAYO_SCENES.
+    if (ENSAYO) ENSAYO_SCENES.slice(1).forEach(function (id, k) {
+      NYE_EVENTS.push({ at: -68 + k * 20, f: function (late) { var sc = byId(id); if (!late && sc) { sceneT = 0; showScene(sc, null); } } });
+    });
+    else [-240, -180, -120, -60].forEach(function (at) {
       NYE_EVENTS.push({ at: at, f: function (late) { if (!late) { sceneT = 0; showScene(randomScene(), null); } } });
     });
     NYE_EVENTS.push({ at: BOLA, f: function (late) { nyeShow('Baja la bola', '', 'ball'); if (!late) carillon(); } });
@@ -539,6 +545,7 @@
     } });
     NYE_EVENTS.push({ at: 80, f: function () { nyeBox.classList.add('fade'); setTimeout(function () { nyeBox.hidden = true; }, 1300); } });
   }
+  NYE_EVENTS.sort(function (a, b) { return a.at - b.at; });
   var nyeIdx = 0;
   function nyeTick(dt) {
     if (!EVT) return;
