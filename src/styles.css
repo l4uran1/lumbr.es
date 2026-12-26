@@ -266,12 +266,19 @@ body.mode-nochevieja .bar { display: none; }
 .nye.fade { opacity: 0; }
 .nye > * { transition: opacity 1.2s ease; }
 .nye.quiet > :not(.nye-send) { opacity: 0; }
-.nye.nograpes .grapes { opacity: 0; }
+.nye.nograpes-gone .grapes { display: none; }
+.nye.nograpes-gone .nye-send { margin-top: 20px; }
+.tz-switch { background: none; border: 0; padding: 0; color: var(--flame); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
 /* Fuegos artificiales al llegar el año: un vídeo sobre fondo negro mezclado con el cielo (modo «pantalla»). */
 .fireworks { position: absolute; left: 50%; top: 0; width: min(120vw, 1500px); transform: translate(-50%, -44%);
   -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 92%); mask-image: linear-gradient(to bottom, #000 62%, transparent 92%); mix-blend-mode: screen; opacity: 0; transition: opacity 1.2s ease; pointer-events: none; }
 .fireworks.on { opacity: 1; filter: brightness(1.4) saturate(1.25); }
 @media (max-aspect-ratio: 4/5) { .fireworks { width: 190vw; transform: translate(-50%, -24%); } }
+.nye-burn { margin-top: 14px; background: none; border: 0; padding: 4px 2px; color: var(--ink); font: 400 15px var(--body); text-shadow: 0 0 14px rgba(0, 0, 0, .9), 0 1px 3px rgba(0, 0, 0, .8);
+  cursor: pointer; animation: send-in 1.4s ease both; }
+.nye-burn span { color: var(--flame); border-bottom: 1px solid rgba(255, 217, 160, .45); margin-left: 4px; }
+.nye-burn:hover span { color: #fff1dc; border-color: var(--flame); }
+.radio-btn:disabled { opacity: .45; cursor: default; }
 .nye-log { display: inline-block; margin-top: 4px; text-decoration: none; }
 body.mode-nochevieja .done h2, body.mode-nochevieja .done p { text-shadow: 0 0 18px rgba(0, 0, 0, .85), 0 1px 3px rgba(0, 0, 0, .7); }
 body.mode-nochevieja .done p { color: var(--ink); }
@@ -333,7 +340,8 @@ body.mode-nochevieja .done p { color: var(--ink); }
 .nye-big.pop { animation: pop .5s ease-out; }
 @keyframes pop { from { transform: scale(1.18); } to { transform: scale(1); } }
 /* Las doce uvas (foto de una de verdad), en fila: apagadas hasta que suena su campanada; entonces se encienden. */
-.grapes { display: flex; gap: 8px; margin-top: 12px; }
+.grapes { display: flex; gap: 8px; margin-top: 12px; opacity: 0; transition: opacity 1s ease; } /* solo en los cuartos y las campanadas */
+.nye.grapes-on .grapes { opacity: 1; }
 .grapes span { width: 27px; height: 35px; background: url(/img/nochevieja/uva.png) center / contain no-repeat; opacity: .28; filter: grayscale(.85) brightness(.8);
   transition: opacity .3s, filter .3s, transform .45s cubic-bezier(.3, 1.7, .5, 1); }
 .grapes span.on { opacity: 1; filter: hue-rotate(8deg) saturate(.75) drop-shadow(0 0 6px rgba(214, 236, 150, .5)); transform: scale(1.06); }

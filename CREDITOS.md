@@ -66,3 +66,7 @@ Grabaciones de [Freesound](https://freesound.org), recortadas en bucles de 60–
 ## Nochevieja: fuegos artificiales
 
 - Vídeo de fuegos artificiales de [Pexels](https://www.pexels.com/video/12654432/) (licencia de Pexels: uso libre, sin atribución obligatoria). Recortado y comprimido en `public/video/nochevieja/fuegos.mp4`.
+
+## Nochevieja: la campana
+
+- «Marolles - Cloche de l'église Sainte-Geneviève.ogg», de Litlok, en [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Marolles_-_Cloche_de_l%27%C3%A9glise_Sainte-Genevi%C3%A8ve.ogg), con licencia CC BY-SA 4.0. Recortada (un solo golpe, 10 s), con fundido final y volumen normalizado: `public/audio/campana.m4a`, que se distribuye con la misma licencia.

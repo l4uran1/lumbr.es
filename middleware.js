@@ -6,7 +6,9 @@ export const config = { matcher: ['/nochevieja', '/nochevieja/'], runtime: 'node
 export default function middleware(request) {
   const url = new URL(request.url);
   if (url.searchParams.has('ensayo')) return;
-  const canary = request.headers.get('x-vercel-ip-timezone') === 'Atlantic/Canary';
+  // Canarias: lo que eligió la persona en la web (cookie) o, si no eligió, la zona horaria de su IP.
+  const pick = /(?:^|;\s*)lumbres_canary=([01])/.exec(request.headers.get('cookie') || '');
+  const canary = pick ? pick[1] === '1' : request.headers.get('x-vercel-ip-timezone') === 'Atlantic/Canary';
   const now = Date.now(), H = 3600000;
   const y = new Date(now + H).getUTCFullYear(); // año en hora de España (UTC+1 en invierno)
   const from = Date.UTC(y, 0, 1, 0, 1) - (canary ? 0 : H);
