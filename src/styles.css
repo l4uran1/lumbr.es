@@ -129,6 +129,11 @@ body.embers .done { opacity: 1; pointer-events: auto; transition: opacity 2s eas
 .hearth h2.gifted { font-size: clamp(28px, 4.6vw, 46px); max-width: 18ch; }
 .gift-link { display: inline-flex; align-items: center; gap: 7px; margin-top: 4px; font-size: 14px; color: var(--ink); opacity: .85; text-underline-offset: 3px; text-decoration-color: rgba(244, 236, 226, .35); }
 .gift-link:hover { opacity: 1; }
+/* Aviso de temporada (Nochevieja, San Juan), encima del título: no se confunde con «Regala una lumbre». */
+.season { display: inline-flex; align-items: center; gap: 7px; margin-bottom: -6px; padding: 6px 13px; border-radius: 99px; border: 1px solid rgba(255, 138, 61, .45); background: rgba(255, 138, 61, .1); color: var(--flame); font-size: 13px; text-decoration: none; transition: background .2s; }
+.season:hover { background: rgba(255, 138, 61, .2); }
+.season svg { transition: transform .2s; }
+.season:hover svg { transform: translateX(2px); }
 /* El nombre del lugar abre la lista de lugares. */
 .place-link { display: block; color: inherit; text-decoration: none; }
 .place-link h1 svg { display: inline-block; margin-left: 6px; vertical-align: middle; opacity: .55; }
@@ -237,6 +242,7 @@ body.mode-nochevieja .bar { display: none; }
 /* Quema lo que quieras dejar atrás. El formulario flota sobre el fuego, sin tapar el paisaje. */
 .burn { position: fixed; left: 50%; top: 16%; transform: translateX(-50%); width: min(92vw, 400px); display: grid; gap: 10px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: rgba(10, 13, 20, .78); backdrop-filter: blur(6px); z-index: 4; }
 .burn label { font: 400 24px/1.1 var(--display); text-align: center; }
+.burn-sub { margin: -4px 0 2px; font-size: 13px; line-height: 1.45; color: var(--ash); text-align: center; text-wrap: balance; }
 .burn textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(6, 8, 13, .6); color: var(--ink); font: inherit; font-size: 16px; resize: none; }
 .burn textarea:focus-visible { outline: 2px solid var(--flame); outline-offset: 2px; }
 .burn-actions { display: flex; justify-content: center; gap: 10px; }
@@ -261,6 +267,8 @@ body.mode-nochevieja .bar { display: none; }
 .nye-label { margin: 0; color: var(--ash); font-size: 14px; letter-spacing: .1em; text-transform: uppercase; }
 .nye-big { margin: 0; font: 400 clamp(64px, 14vw, 150px)/1 var(--display); color: var(--flame); text-shadow: 0 0 40px rgba(255, 138, 61, .45); font-variant-numeric: tabular-nums; }
 .nye-big.year { font-size: clamp(48px, 9vw, 104px); }
+/* Tras soltar algo al fuego: una frase tranquila, sin el brillo de las campanadas. */
+.nye-big.soft { font-size: clamp(38px, 6.5vw, 72px); color: var(--ink); text-shadow: 0 0 30px rgba(0, 0, 0, .5); }
 /* Cuenta atrás de la pantalla de inicio de Nochevieja, en lugar del botón. */
 .nye-count { margin: 2px 0 8px; display: grid; justify-items: center; gap: 8px; }
 .nc-cap { margin: 0; color: var(--ash); font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
@@ -309,6 +317,9 @@ body.fs .nye { opacity: .9; }
 .timer .clock { min-width: 50px; }
 .log { height: 30px; padding: 0 11px; border-radius: 99px; border: 1px solid var(--ember); background: none; color: var(--flame); font: inherit; font-size: 13px; font-weight: 500; white-space: nowrap; }
 .log:hover { background: rgba(255, 138, 61, .14); }
+/* Con la lumbre apagada (o ya en brasas) no se puede echar un leño ni soltar nada al fuego: no se muestran. */
+body:not(.lit) #log, body:not(.lit) #burn, body.embers #log, body.embers #burn { display: none; }
+body:not(.lit) .timer, body.embers .timer { padding-right: 14px; }
 @media (hover: hover) {
   .bar [data-tip]:hover::after, .bar [data-tip]:focus-visible::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 9px); left: 50%; transform: translateX(-50%); padding: 5px 9px; border-radius: 7px; background: rgba(12, 10, 9, .92); border: 1px solid var(--line); color: var(--ink); font-size: 12px; white-space: nowrap; pointer-events: none; }
   .bar [data-tip][aria-expanded="true"]::after { display: none; }

@@ -336,6 +336,16 @@
   /* ---------- Quema lo que quieras dejar atrás ---------- */
   // Se escribe, cae a la lumbre y arde. El texto no se guarda ni se envía: solo se cuenta que alguien ha quemado algo.
   var burnForm = $('burnForm'), burnText = $('burnText');
+  // Ideas para empezar a escribir (cambian cada vez) y lo que queda después, en grande, mientras sube el humo.
+  var BURN_HINTS = ['Una preocupación que no te deja dormir…', 'Algo que no salió como querías…', 'Un «y si…» que vuelve una y otra vez…',
+    'Una prisa, un rencor, un miedo…', 'Algo que ya no quieres cargar…', 'Lo que te dijiste y no era verdad…'];
+  var BURN_AFTER = ['Ya es humo', 'Ya pesa menos', 'Que se lo lleve el fuego', 'Respira hondo'];
+  function burnDone() {
+    var t = BURN_AFTER[Math.floor(Math.random() * BURN_AFTER.length)];
+    if (!nyeBox.hidden && !nyeBox.classList.contains('fade')) { say(t + '.'); return; } // en plena cuenta atrás, sin tapar nada
+    nyeShow('', t, 'soft');
+    setTimeout(function () { nyeBox.classList.add('fade'); setTimeout(function () { if (nyeBox.classList.contains('fade')) nyeBox.hidden = true; }, 1300); }, 3200);
+  }
   var reduceMotion = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   function sparks(n, x, y, spread, soft) {
     if (reduceMotion) return;
@@ -349,7 +359,9 @@
   }
   $('burn').onclick = function () {
     if (!st.lit || st.embers) { say('Primero enciende la lumbre.'); return; }
-    burnForm.querySelector('label').textContent = '¿Qué quieres dejar atrás?'; burnText.value = ''; burnForm.hidden = false; burnText.focus(); logEvent('Abre quemar');
+    burnForm.querySelector('label').textContent = '¿Qué quieres soltar?';
+    burnText.placeholder = BURN_HINTS[Math.floor(Math.random() * BURN_HINTS.length)];
+    burnText.value = ''; burnForm.hidden = false; burnText.focus(); logEvent('Abre quemar');
   };
   $('burnCancel').onclick = function () { burnForm.hidden = true; if (sjWish) sjFelices(); };
   burnText.addEventListener('keydown', function (e) {
@@ -365,12 +377,12 @@
   };
   function burnPaper(t) {
     var r = $('pit').getBoundingClientRect(), cx = r.left + r.width / 2, fy = r.top + r.height * .55;
-    if (reduceMotion) { st.boost = 1; say('Se lo ha llevado el fuego.'); return; }
+    if (reduceMotion) { st.boost = 1; burnDone(); return; }
     var p = document.createElement('div'); p.className = 'paper'; p.textContent = t; p.style.top = (r.top + r.height * .7) + 'px';
     document.body.appendChild(p);
     setTimeout(function () { st.boost = 1.2; whoosh(); crackle(1); sparks(18, cx, fy, r.width * .35); }, 1100);
     setTimeout(function () { sparks(12, cx, fy, r.width * .3); }, 2400);
-    setTimeout(function () { p.remove(); say('Se lo ha llevado el fuego.'); if (sjWish) sjFelices(); }, 4000);
+    setTimeout(function () { p.remove(); if (sjWish) sjFelices(); else burnDone(); }, 4000);
   }
 
   /* ---------- Nochevieja ---------- */
