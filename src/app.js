@@ -23,10 +23,10 @@
   // Con ?ensayo (o ?ensayo=segundos) la medianoche llega a los 116 s: minuto y medio de «Prepara las uvas» antes de la bola.
   // En el ensayo de Nochevieja, los paisajes siguen este guion (segundos respecto a medianoche), pensado para grabar la promo:
   // cada 17 s mientras se preparan las uvas; 3 s antes de la bola; al acabar de bajar (y quieto durante los cuartos);
-  // justo antes de las campanadas (hasta el final); y 6 s después de «¡Feliz…!», el último.
+  // justo antes de las campanadas, la Alhambra; y con el «¡Feliz…!» y los fuegos, Cuenca de noche.
   var ENSAYO = /[?&]ensayo(?:=(-?\d+))?/.exec(location.search), ensayoAt = ENSAYO ? Date.now() + (+(ENSAYO[1] || 116)) * 1000 : 0;
   var ENSAYO_PLAN = [[-116, 'bardenas-reales'], [-99, 'aiguestortes'], [-82, 'valle-de-aran'], [-65, 'mallorca'], [-48, 'cadaques'],
-    [-31, 'teide'], [-21, 'cabo-de-palos'], [-2, 'la-alhambra'], [42, 'zumaia']];
+    [-31, 'teide'], [-21, 'cabo-de-palos'], [-2, 'la-alhambra'], [36, 'cuenca']];
   // En el ensayo, &fin=segundos acorta los diez minutos después de las uvas (para probar el final sin esperar).
   var FIN = ENSAYO && /[?&]fin=(\d+)/.exec(location.search), AFTER = FIN ? Math.max(100, +FIN[1]) : 10 * 60;
   function midnight() {
@@ -567,6 +567,8 @@
       });
       // Las campanadas, siempre frente a la Alhambra.
       NYE_EVENTS.push({ at: -2, f: function () { var sc = byId('la-alhambra'); if (sc && sc !== cur) { sceneT = 0; showScene(sc, null); } } });
+      // Y con el «¡Feliz año!» y los fuegos artificiales, Cuenca de noche.
+      NYE_EVENTS.push({ at: 36, f: function () { var sc = byId('cuenca'); if (sc && sc !== cur) { sceneT = 0; showScene(sc, null); } } });
     }
     NYE_EVENTS.push({ at: BOLA, f: function (late) { nyeShow('Baja la bola', '', 'ball'); if (!late) carillon(); } });
     CUARTOS.forEach(function (at) {
@@ -586,6 +588,7 @@
       // Las uvas se van con un fundido y, ya fuera, aparece la felicitación en su sitio, bajo el «¡Feliz año!».
       setTimeout(function () { nyeBox.classList.remove('grapes-on'); }, late ? 0 : 1200);
       setTimeout(function () { nyeBox.classList.add('nograpes-gone'); $('nyeSend').hidden = false; if (!postal) preparePostal('nochevieja'); }, late ? 0 : 2600);
+      setTimeout(burnInvite, late ? 0 : 4600); // la invitación a quemar, 2 s después de la felicitación
       if (!late) {
         st.boost = 1.6; whoosh(); fireworks();
         var r = $('pit').getBoundingClientRect(); sparks(40, r.left + r.width / 2, r.top + r.height * .5, r.width * .5);
@@ -739,8 +742,7 @@
   }
   $('nyeBurn').onclick = function () {
     $('burn').onclick();
-    burnForm.querySelector('label').textContent = '¿Qué no quieres llevarte a ' + nyeYear + '?';
-    $('nyeBurn').hidden = true;
+    burnForm.querySelector('label').textContent = '¿Qué quieres dejar atrás?'; // la invitación se queda: se pueden quemar varias cosas
   };
   var greetKind = function () { return SJ ? 'sanjuan' : 'nochevieja'; };
   $('nyePostal').onclick = function () { sendGreeting(greetKind()); };
@@ -1123,10 +1125,10 @@
     if (reduceMotion) return;
     var v = $('fireworks');
     if (!v.src) v.src = '/video/nochevieja/fuegos.mp4';
-    var n = 0; // seis pasadas seguidas (algo más de un minuto y cuarto); al terminar, se propone soltar algo al fuego
+    var n = 0; // seis pasadas seguidas (algo más de un minuto y cuarto)
     function go() { v.currentTime = 0; v.play().catch(function () { v.classList.remove('on'); }); [.3, .9, 1.4, 2.2, 3.1, 3.5, 4.6, 6.2, 7.8, 8.3, 9.1, 9.6, 10.4, 11.2].forEach(function (t, i) { boom(t, .5 + (i % 3) * .2); }); }
     v.classList.add('on'); go();
-    v.onended = function () { if (++n < 6) go(); else { v.classList.remove('on'); burnInvite(); } };
+    v.onended = function () { if (++n < 6) go(); else v.classList.remove('on'); };
   }
   function burnInvite() { if (!st.lit || st.embers) return; $('nyeBurn').hidden = false; logEvent('Propone quemar', { via: 'nochevieja' }); }
   function boom(at, vol) {

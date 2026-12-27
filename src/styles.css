@@ -274,10 +274,16 @@ body.mode-nochevieja .bar { display: none; }
   -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 92%); mask-image: linear-gradient(to bottom, #000 62%, transparent 92%); mix-blend-mode: screen; opacity: 0; transition: opacity 1.2s ease; pointer-events: none; }
 .fireworks.on { opacity: 1; filter: brightness(1.4) saturate(1.25); }
 @media (max-aspect-ratio: 4/5) { .fireworks { width: 190vw; transform: translate(-50%, -24%); } }
-.nye-burn { margin-top: 14px; background: none; border: 0; padding: 4px 2px; color: var(--ink); font: 400 15px var(--body); text-shadow: 0 0 14px rgba(0, 0, 0, .9), 0 1px 3px rgba(0, 0, 0, .8);
-  cursor: pointer; animation: send-in 1.4s ease both; }
-.nye-burn span { color: var(--flame); border-bottom: 1px solid rgba(255, 217, 160, .45); margin-left: 4px; }
-.nye-burn:hover span { color: #fff1dc; border-color: var(--flame); }
+/* Invitación a quemar: una tarjeta pequeña y translúcida con una llama, distinta de la felicitación (texto subrayado)
+   pero del mismo tono. Se queda en pantalla para poder quemar varias cosas. */
+.nye-burn { margin-top: 22px; display: grid; grid-template-columns: auto auto; column-gap: 12px; align-items: center; text-align: left;
+  padding: 11px 18px 11px 14px; border-radius: 16px; border: 1px solid rgba(255, 138, 61, .28); background: rgba(10, 13, 20, .42);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: var(--ink); cursor: pointer; animation: send-in 1.4s ease both;
+  transition: border-color .3s, background .3s; }
+.nye-burn svg { grid-row: span 2; color: var(--ember); filter: drop-shadow(0 0 8px rgba(255, 138, 61, .6)); }
+.nye-burn .nb-t { font: 400 21px/1.15 var(--display); }
+.nye-burn .nb-s { font: 500 12px/1.4 var(--body); letter-spacing: .06em; color: var(--flame); opacity: .85; }
+.nye-burn:hover, .nye-burn:focus-visible { border-color: rgba(255, 138, 61, .6); background: rgba(10, 13, 20, .58); outline: none; }
 .radio-btn:disabled { opacity: .45; cursor: default; }
 .nye-log { display: inline-block; margin-top: 4px; text-decoration: none; }
 body.mode-nochevieja .done h2, body.mode-nochevieja .done p { text-shadow: 0 0 18px rgba(0, 0, 0, .85), 0 1px 3px rgba(0, 0, 0, .7); }
