@@ -89,7 +89,7 @@ Pistas de Freesound, niveladas, con fundido al principio y al final (`public/aud
 ## Historias
 
 - Textos de `stories.json`: propios, a partir de leyendas e historia de cada lugar, contrastados con fuentes publicadas.
-- Voz (`public/audio/historias/`): sintética, generada con [Piper](https://github.com/OHF-Voice/piper1-gpl) y la voz `es_ES-sharvard-medium`, entrenada con el [corpus Sharvard](https://datashare.ed.ac.uk/handle/10283/574) (CC BY 3.0).
+- Voz (`public/audio/historias/`): grabación propia.
 
 ## Tiempo del lugar
 

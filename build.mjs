@@ -24,7 +24,7 @@ for (const s of scenes) if (stories[s.id] && existsSync(`public/audio/historias/
 const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>`;
 const moreCredits = [
   `Tiempo: ${link('https://open-meteo.com/', 'Open-Meteo')} (CC BY 4.0).`,
-  Object.keys(stories).length ? `Voz de las historias: sintética, con ${link('https://github.com/OHF-Voice/piper1-gpl', 'Piper')} y el ${link('https://datashare.ed.ac.uk/handle/10283/574', 'corpus Sharvard')} (CC BY 3.0).` : '',
+  Object.keys(stories).length ? 'Historias y voz: propias.' : '',
   (config.music || []).length ? `Música: ${config.music.map((m) => `«${esc(m.credit || m.title)}», de ${link(m.url, m.author)} (${esc(m.license)})`).join('; ')}, en Freesound.` : '',
 ].filter(Boolean).join(' ');
 

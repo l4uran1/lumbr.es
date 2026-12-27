@@ -48,7 +48,7 @@ bash scripts/preparar-video.sh ~/Downloads/clip-de-mixkit.mp4 fuego-chimenea.mp4
 
 **Música.** Las pistas en `public/audio/musica/` y su ficha en `music`: `{ "file", "title", "credit", "author", "url", "license" }`. Empieza apagada; se enciende en Ajustes y se recuerda. Con la lista vacía, sus controles no aparecen.
 
-**Historias.** `stories.json` guarda, por lugar, `["Título", "Texto"]` (los párrafos, separados por una línea en blanco), y la narración va en `public/audio/historias/<id>.m4a`. Sin audio, el lugar no muestra historia. `scripts/narrar-historias.py` genera las narraciones con una voz sintética libre; para usar una voz humana, basta con guardar la grabación con ese mismo nombre.
+**Historias.** `stories.json` guarda, por lugar, `["Título", "Texto"]` (los párrafos, separados por una línea en blanco), y la narración va en `public/audio/historias/<id>.m4a`. Sin audio, el lugar no muestra historia. Las voces son grabaciones propias: se guardan fuera del repositorio, con el título de la historia como nombre, y `python3 scripts/preparar-voces.py <carpeta>` las recorta, iguala el volumen y las deja en su sitio. `scripts/narrar-historias.py` genera una narración con voz sintética, por si falta alguna; en ese caso hay que decirlo en los créditos.
 
 **Tiempo real.** Cada lugar lleva sus coordenadas en `scenes.json` → `at` (`[latitud, longitud]`). `api/tiempo.js` pregunta a Open-Meteo por todos a la vez y la respuesta se guarda 15 minutos en la caché de Vercel. Si en el lugar llueve, nieva o hay niebla, se ve (y la lluvia se oye). Se quita en Ajustes. No se usa en Nochevieja ni en San Juan.
 

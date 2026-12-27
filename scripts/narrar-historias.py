@@ -8,7 +8,7 @@ Usa Piper, un sintetizador de voz libre que funciona en el propio ordenador, y f
     python scripts/narrar-historias.py es_ES-sharvard-medium.onnx            # todas
     python scripts/narrar-historias.py es_ES-sharvard-medium.onnx cuenca     # solo esa
 
-Para usar una voz humana basta con grabar el archivo y guardarlo con el mismo nombre.
+Las historias publicadas llevan voz humana (scripts/preparar-voces.py): sin ids, este script las sustituye todas.
 """
 import json, os, subprocess, sys, tempfile, wave
 from concurrent.futures import ThreadPoolExecutor
