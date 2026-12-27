@@ -293,9 +293,11 @@
     var chip = $('times').querySelector('[data-min="' + (+q.min || 0) + '"]'); if (chip) chip.click();
     logEvent('Abre un regalo');
   })();
-  function ignite() {
+  function ignite(auto) {
     st.tailMax = 0; document.body.style.removeProperty('--sleep'); document.querySelector('.timer').hidden = false;
     if (nyeCounting()) { st.total = Math.ceil(toMidnight()) + AFTER; st.tailMax = 60; } // a las 00:09 empieza a apagarse; a las 00:10, brasas
+    // Nochevieja, llegando ya pasada la medianoche (y antes de las 00:10): arde lo que queda hasta las 00:10, como la de todos.
+    else if (auto === true && NYE && toMidnight() <= 0) { st.total = Math.max(20, Math.ceil(AFTER + toMidnight())); st.tailMax = Math.min(60, st.total); }
     st.lit = true; st.embers = false; st.left = st.total; sceneT = 0; litT = 0; marks = {}; setState('lit'); audioStart();
     logEvent('Enciende la lumbre', { minutos: Math.round(st.total / 60), paisaje: cur ? cur.id : '' });
     playFire();
@@ -309,7 +311,7 @@
   }
   function letSleep() { if (wake) { try { wake.release(); } catch (e) {} wake = null; } }
   document.addEventListener('visibilitychange', function () { if (!document.hidden && st.lit && !st.embers) keepAwake(); });
-  $('light').onclick = ignite;
+  $('light').onclick = function () { ignite(); };
   // El nombre del lugar abre una lista con todos los lugares. Elegir uno cambia el paisaje en la misma página,
   // con la lumbre encendida o apagada, y lo deja fijo. Sin JavaScript, el enlace sigue llevando a /lugares/.
   var menu = $('placesMenu'), menuList = $('placesList'), placeLink = $('placeLink');
@@ -486,6 +488,20 @@
     fetch('/audio/campana.m4a').then(function (r) { return r.arrayBuffer(); })
       .then(function (b) { return new Promise(function (ok, ko) { ac.decodeAudioData(b, ok, ko); }); })
       .then(function (buf) { bellBuf = buf; }).catch(function () { bellAsked = false; });
+    fwPrep();
+  }
+  // Sonido de los fuegos artificiales: una grabación de verdad (un espectáculo de fuegos, Posples, y fuegos lejanos
+  // de una ciudad, Archos; Freesound, CC0), de 81 s, lo que duran las seis pasadas del vídeo. Se prepara con la campana.
+  var fwEl = null;
+  function fwPrep() {
+    if (fwEl || !ac) return;
+    fwEl = new Audio(); fwEl.crossOrigin = 'anonymous'; fwEl.preload = 'auto'; fwEl.src = '/audio/fuegos.m4a';
+    var g = ac.createGain(); g.gain.value = .9; ac.createMediaElementSource(fwEl).connect(g); g.connect(ac.destination);
+  }
+  function fwSound(off) {
+    if (!ac || soundMode === 2) return;
+    fwPrep(); try { fwEl.currentTime = off || 0; } catch (e) {}
+    fwEl.play().catch(function () {});
   }
   function bellReal(rate, vol, delay) {
     if (!ac || !bellBuf) return false;
@@ -522,7 +538,7 @@
   }
   var PREP = NYE ? -300 : -60;
   var NYE_EVENTS = [{ at: PREP, f: function (late) {
-    if (!st.lit || st.embers) ignite();
+    if (!st.lit || st.embers) ignite(true);
     nyeShow(SJ ? 'Prepara lo que quieres quemar' : 'Prepara las uvas', NYE ? '5:00' : '60');
     askSound(); // también si se llega con la cuenta atrás empezada (y en el ensayo, que arranca a menos de 5 minutos)
   } }];
@@ -589,6 +605,8 @@
       setTimeout(function () { nyeBox.classList.remove('grapes-on'); }, late ? 0 : 1200);
       setTimeout(function () { nyeBox.classList.add('nograpes-gone'); $('nyeSend').hidden = false; if (!postal) preparePostal('nochevieja'); }, late ? 0 : 2600);
       setTimeout(burnInvite, late ? 0 : 4600); // la invitación a quemar, 2 s después de la felicitación
+      // Si se llega con los fuegos ya empezados, salen las pasadas que quedan.
+      if (late) { var fwk = Math.floor((-toMidnight() - 36) / 13.5); if (fwk < 6) fireworks(fwk); }
       if (!late) {
         st.boost = 1.6; whoosh(); fireworks();
         var r = $('pit').getBoundingClientRect(); sparks(40, r.left + r.width / 2, r.top + r.height * .5, r.width * .5);
@@ -603,6 +621,8 @@
   function nyeTick(dt) {
     if (!EVT) return;
     var s = -toMidnight();
+    // Nochevieja, llegando pasadas las 00:10: ya no hay campanadas ni «¡Feliz año!» que enseñar; es una lumbre normal.
+    if (NYE && nyeIdx === 0 && s >= AFTER) nyeIdx = NYE_EVENTS.length;
     while (nyeIdx < NYE_EVENTS.length && s >= NYE_EVENTS[nyeIdx].at) { NYE_EVENTS[nyeIdx].f(s - NYE_EVENTS[nyeIdx].at > 1.5); nyeIdx++; }
     // Cuenta atrás en grande: en Nochevieja desde los cinco minutos hasta que baja la bola; en San Juan, el último minuto.
     var to = Math.ceil(-s);
@@ -1121,25 +1141,17 @@
     $('radioBtn').classList.toggle('muted', !want);
   }
   // Fuegos artificiales: el vídeo (13 s, sin sonido) y unos estallidos sintetizados al ritmo de las palmeras.
-  function fireworks() {
+  function fireworks(first) {
     if (reduceMotion) return;
     var v = $('fireworks');
     if (!v.src) v.src = '/video/nochevieja/fuegos.mp4';
-    var n = 0; // seis pasadas seguidas (algo más de un minuto y cuarto)
-    function go() { v.currentTime = 0; v.play().catch(function () { v.classList.remove('on'); }); [.3, .9, 1.4, 2.2, 3.1, 3.5, 4.6, 6.2, 7.8, 8.3, 9.1, 9.6, 10.4, 11.2].forEach(function (t, i) { boom(t, .5 + (i % 3) * .2); }); }
+    var n = first || 0; // seis pasadas seguidas (algo más de un minuto y cuarto)
+    function go() { v.currentTime = 0; v.play().catch(function () { v.classList.remove('on'); }); }
     v.classList.add('on'); go();
+    fwSound(first ? Math.max(0, -toMidnight() - 36) : 0); // si se llega tarde, el sonido por donde va
     v.onended = function () { if (++n < 6) go(); else v.classList.remove('on'); };
   }
   function burnInvite() { if (!st.lit || st.embers) return; $('nyeBurn').hidden = false; logEvent('Propone quemar', { via: 'nochevieja' }); }
-  function boom(at, vol) {
-    if (!ac || soundMode === 2) return;
-    var t = ac.currentTime + at, n = Math.floor(ac.sampleRate * 1.8), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);
-    for (var i = 0; i < n; i++) { var k = i / ac.sampleRate; d[i] = (Math.random() * 2 - 1) * Math.exp(-k * 3.2) + (k > .25 && Math.random() < .004 ? (Math.random() - .5) * 3 * Math.exp(-k * 2) : 0); }
-    var s = ac.createBufferSource(); s.buffer = b;
-    var f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(1400, t); f.frequency.exponentialRampToValueAtTime(260, t + .6);
-    var g = ac.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.32 * vol, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + 1.8);
-    s.connect(f); f.connect(g); g.connect(ac.destination); s.start(t);
-  }
   function whoosh() {
     if (!ac || !fireG) return;
     var t = ac.currentTime, n = Math.floor(ac.sampleRate * 1.6), b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0);

@@ -9,7 +9,9 @@ export default function middleware(request) {
   // Canarias: lo que eligió la persona en la web (cookie) o, si no eligió, la zona horaria de su IP.
   const pick = /(?:^|;\s*)lumbres_canary=([01])/.exec(request.headers.get('cookie') || '');
   const canary = pick ? pick[1] === '1' : request.headers.get('x-vercel-ip-timezone') === 'Atlantic/Canary';
-  const now = Date.now(), H = 3600000;
+  // ?prueba-fecha=2027-01-01T00:05+01:00 simula ese momento: para comprobar en la web publicada que la redirección funciona.
+  const fake = Date.parse(url.searchParams.get('prueba-fecha') || '');
+  const now = isNaN(fake) ? Date.now() : fake, H = 3600000;
   const y = new Date(now + H).getUTCFullYear(); // año en hora de España (UTC+1 en invierno)
   const from = Date.UTC(y, 0, 1, 0, 1) - (canary ? 0 : H);
   const to = Date.UTC(y, 11, 1) - H;

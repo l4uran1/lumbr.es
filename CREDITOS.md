@@ -58,6 +58,7 @@ Grabaciones de [Freesound](https://freesound.org), recortadas en bucles de 60–
 - **Panticosa**: «AMB_Mountain_ Pyrenees_early_evening_bird», de [PLukx](https://freesound.org/people/PLukx/sounds/430588/) (CC0)
 - **La Manga del Mar Menor**: «Onades, waves, Mediterranian sea, lonely beach, soft waves», de [helenicglauc](https://freesound.org/people/helenicglauc/sounds/727834/) (CC0)
 - **Cabo de Palos**: «mar mediterraneo calnegre», de [Laboratorio_Experimental_Som](https://freesound.org/people/Laboratorio_Experimental_Som/sounds/789830/) (CC BY 4.0)
+- **Cuenca**: «Cuenca_Viento_cuarto.wav» (el viento de noche en una habitación de Cuenca), de [Mirrorbook](https://freesound.org/people/Mirrorbook/sounds/554028/) (CC0)
 
 ## Nochevieja: la bola y las uvas
 
@@ -67,6 +68,7 @@ Grabaciones de [Freesound](https://freesound.org), recortadas en bucles de 60–
 ## Nochevieja: fuegos artificiales
 
 - Vídeo de fuegos artificiales de [Pexels](https://www.pexels.com/video/12654432/) (licencia de Pexels: uso libre, sin atribución obligatoria). Recortado y comprimido en `public/video/nochevieja/fuegos.mp4`.
+- Sonido de los fuegos (`public/audio/fuegos.m4a`, 81 s): «027 Fireworks Show, Ambience», de [Posples](https://freesound.org/people/Posples/sounds/861406/) (CC0), con «New Year Celebration 2019 Distant Fireworks», de [Archos](https://freesound.org/people/Archos/sounds/456201/) (CC0), más bajo, de fondo.
 
 ## Nochevieja: la campana
 
