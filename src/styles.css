@@ -77,6 +77,9 @@ body.unlit .backdrop { filter: brightness(.62) saturate(.8); }
 
 /* Cabecera */
 .top { position: fixed; left: 0; right: 0; top: 0; z-index: 2; display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 18px 20px; }
+/* La cabecera ocupa todo el ancho: su parte vacía deja pasar los clics a lo que tenga debajo (el enlace a Nochevieja). */
+.top { pointer-events: none; }
+body:not(.fs) .top :is(a, button) { pointer-events: auto; }
 .brand { font-family: var(--display); font-size: 26px; letter-spacing: .01em; text-decoration: none; }
 .brand span { color: var(--ember); }
 .place { text-align: right; }
