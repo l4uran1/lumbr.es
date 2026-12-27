@@ -94,7 +94,6 @@
   <div class="times" id="times" role="group" aria-label="Duración de la lumbre">
 {{TIMES}}  </div>
   <button class="light" id="light">Enciende la lumbre</button>
-  <p class="live" id="live" hidden></p>
 {{MORE_LINKS}}</section>
 
 <section class="done" id="done" aria-live="polite" hidden>
@@ -160,11 +159,16 @@
     <dl class="keys">
       <div><dt>Espacio</dt><dd>encender, o echar un leño</dd></div>
       <div><dt>→</dt><dd>otro paisaje</dd></div>
-      <div><dt>H</dt><dd>historia del lugar</dd></div>
+      <div><dt>H</dt><dd>historia del lugar, con la lumbre encendida</dd></div>
       <div><dt>M</dt><dd>silenciar</dd></div>
       <div><dt>F</dt><dd>pantalla completa</dd></div>
     </dl>
 {{HELP_LEGAL}}  </nav>
+</div>
+<!-- Cuántas lumbres hay encendidas ahora, abajo a la derecha. -->
+<div class="live" id="live" role="img" hidden>
+  <svg viewBox="5 3 14 19" width="12" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21c-3.6 0-6-2.4-6-5.6 0-3.3 2.6-5 3.4-8.4.2-.8 1.1-1 1.6-.4 2.6 3 6.9 5.3 6.9 9C18 18.6 15.6 21 12 21z"/><path fill="currentColor" stroke="none" d="M12 21c-1.6 0-2.6-1.1-2.6-2.5 0-1.6 1.4-2.4 2.1-4 1.4 1.3 3.1 2.4 3.1 4 0 1.4-1 2.5-2.6 2.5z"/></svg>
+  <span id="liveN"></span>
 </div>
 <div class="note" id="note" role="status" hidden></div>
 

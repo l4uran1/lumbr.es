@@ -48,13 +48,13 @@ bash scripts/preparar-video.sh ~/Downloads/clip-de-mixkit.mp4 fuego-chimenea.mp4
 
 **Música.** Las pistas en `public/audio/musica/` y su ficha en `music`: `{ "file", "title", "credit", "author", "url", "license" }`. Empieza apagada; se enciende en Ajustes y se recuerda. Con la lista vacía, sus controles no aparecen.
 
-**Historias.** `stories.json` guarda, por lugar, `["Título", "Texto"]` (los párrafos, separados por una línea en blanco), y la narración va en `public/audio/historias/<id>.m4a`. Sin audio, el lugar no muestra historia. Las voces son grabaciones propias: se guardan fuera del repositorio, con el título de la historia como nombre, y `python3 scripts/preparar-voces.py <carpeta>` las recorta, iguala el volumen y las deja en su sitio. `scripts/narrar-historias.py` genera una narración con voz sintética, por si falta alguna; en ese caso hay que decirlo en los créditos.
+**Historias.** `stories.json` guarda, por lugar, `["Título", "Texto"]` (los párrafos, separados por una línea en blanco), y la narración va en `public/audio/historias/<id>.m4a`. Sin audio, el lugar no muestra historia. Solo se puede escuchar con la lumbre encendida. Las voces son grabaciones propias: se guardan fuera del repositorio, con el título de la historia como nombre, y `python3 scripts/preparar-voces.py <carpeta>` las recorta, iguala el volumen y las deja en su sitio. `scripts/narrar-historias.py` genera una narración con voz sintética, por si falta alguna; en ese caso hay que decirlo en los créditos.
 
 **Tiempo real.** Cada lugar lleva sus coordenadas en `scenes.json` → `at` (`[latitud, longitud]`). `api/tiempo.js` pregunta a Open-Meteo por todos a la vez y la respuesta se guarda 15 minutos en la caché de Vercel. Si en el lugar llueve, nieva o hay niebla, se ve (y la lluvia se oye). Se quita en Ajustes. No se usa en Nochevieja ni en San Juan.
 
 **Lumbres encendidas ahora.** `api/encendidas.js` cuenta las lumbres encendidas de verdad. Necesita una base de datos Redis de Upstash conectada al proyecto (Vercel → Storage → Upstash → Redis), que crea sola las variables `REDIS_KV_REST_API_URL` y `REDIS_KV_REST_API_TOKEN` (también valen sin el prefijo `REDIS_`). Sin ella, el contador no aparece y todo lo demás funciona igual.
 
-**Atajos de teclado.** Espacio (encender o echar un leño), → (otro paisaje), H (historia), M (silenciar) y F (pantalla completa). Están también en el menú «?».
+**Atajos de teclado.** Espacio (encender o echar un leño), → (otro paisaje), H (historia, con la lumbre encendida), M (silenciar) y F (pantalla completa). Están también en el menú «?».
 
 **Propina.** El enlace de Ko-fi o de Stripe en `tipUrl`. El botón de la llama aviva el fuego y suma 5 minutos, y el aviso que muestra incluye el enlace de propina; también aparece al consumirse la lumbre.
 

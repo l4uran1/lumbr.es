@@ -452,7 +452,13 @@ body.mode-nochevieja .garland { display: block; animation: garland-glow 2.6s eas
 .story-btn[aria-pressed="true"] .on { display: block; }
 .weather { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .stage.foggy .mist { top: 8%; height: 74%; background: radial-gradient(ellipse 42% 60% at 26% 50%, rgba(214, 220, 234, .3), transparent 72%), radial-gradient(ellipse 46% 56% at 68% 54%, rgba(214, 220, 234, .26), transparent 72%); }
-.hearth .live { font-size: 14px; color: var(--flame); opacity: .85; }
+/* Lumbres encendidas ahora: una llama y su número, a la altura de la ayuda. */
+.live { position: fixed; right: 16px; bottom: 20px; z-index: 4; display: flex; align-items: center; gap: 6px; height: 30px; font-size: 14px; font-variant-numeric: tabular-nums; color: var(--flame); opacity: .75; text-shadow: 0 1px 3px rgba(0, 0, 0, .7); transition: opacity .6s ease; }
+.live[hidden] { display: none; }
+.live svg { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); }
+body.fs .live { opacity: .3; }
+body.mode-dormir.lit .live { opacity: .15; }
+@media (max-width: 760px) { .live { right: 12px; bottom: calc(var(--bar) + 8px); } }
 
 /* Ajustes: volúmenes y botones pequeños. */
 .settings-menu { max-height: calc(100vh - var(--bar) - 24px); overflow-y: auto; }

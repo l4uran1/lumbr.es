@@ -193,7 +193,7 @@
   /* ---------- Estado de la lumbre ---------- */
   // Analítica: eventos con nombre; si el script no está cargado, no hace nada.
   function logEvent(name, data) { try { if (window.lumbreEvent) window.lumbreEvent(name, data); } catch (e) {} }
-  function setState(c) { var b = document.body.classList; b.remove('lit', 'unlit', 'embers'); c.split(' ').forEach(function (x) { b.add(x); }); }
+  function setState(c) { var b = document.body.classList; b.remove('lit', 'unlit', 'embers'); c.split(' ').forEach(function (x) { b.add(x); }); storyMark(); }
   // El mensaje de fin de lumbre nace oculto en el HTML y se habilita aquí, ya con los estilos cargados.
   $('done').hidden = false;
   var st = { lit: false, embers: false, total: 5 * 60, left: 5 * 60, level: 0, boost: 0 };
@@ -348,7 +348,7 @@
   });
   document.addEventListener('click', function (e) { if (!menu.hidden && !menu.contains(e.target) && !placeLink.contains(e.target)) menuOpen(false); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { menuOpen(false); placeLink.focus(); } });
-  $('again').onclick = function () { giftReset(); st.lit = false; st.embers = false; setState('unlit'); st.total = st.picked || st.total; st.left = st.total; $('clock').textContent = fmt(st.left); };
+  $('again').onclick = function () { giftReset(); storyStop(); st.lit = false; st.embers = false; setState('unlit'); st.total = st.picked || st.total; st.left = st.total; $('clock').textContent = fmt(st.left); };
   $('log').onclick = function () {
     if (!st.lit || st.embers) { say('Primero enciende la lumbre.'); return; }
     st.boost = 1; st.left += 300; st.total = Math.max(st.total, st.left);
@@ -1285,14 +1285,16 @@
   /* ---------- Historias ---------- */
   // Cada lugar tiene una historia breve (stories.json), narrada en public/audio/historias/<id>.m4a. Mientras suena, el fuego,
   // el lugar y la música bajan, y el paisaje no cambia solo. El texto se puede leer en el panel «Sobre…».
+  // Solo se ofrece con la lumbre encendida; si se consume a media historia, el botón sigue hasta que acabe, para poder pararla.
   function storyShow() {
-    var has = Boolean(cur && cur.story) && !EVT; $('storyBtn').hidden = !has;
+    var has = Boolean(cur && cur.story) && !EVT;
     if (storyId && (!cur || cur.id !== storyId)) storyStop();
     $('storyName').textContent = has ? 'Escucha «' + cur.story + '»' : '';
     storyMark(); if ($('aboutBox').open) storyText();
   }
   function storyMark() {
     var on = Boolean(storyId), b = $('storyBtn'); b.setAttribute('aria-pressed', on);
+    b.hidden = !(cur && cur.story) || EVT || !(on || (st.lit && !st.embers));
     b.setAttribute('aria-label', (on ? 'Parar la historia: ' : 'Escuchar la historia: ') + (cur && cur.story || ''));
     b.title = on ? 'Parar la historia' : 'Escuchar la historia';
   }
@@ -1406,24 +1408,26 @@
   var liveId = '', liveOff = false, liveT = null;
   function liveText(n) {
     var el = $('live'); el.hidden = !(n > 0) || EVT;
-    el.textContent = n === 1 ? 'Ahora mismo hay una lumbre encendida' : 'Ahora mismo hay ' + n.toLocaleString('es-ES') + ' lumbres encendidas';
+    $('liveN').textContent = n.toLocaleString('es-ES');
+    el.title = n === 1 ? 'Una lumbre encendida ahora mismo' : n.toLocaleString('es-ES') + ' lumbres encendidas ahora mismo';
+    el.setAttribute('aria-label', el.title);
   }
   function liveAsk(q, method) {
     if (liveOff) return Promise.resolve(null);
     return fetch('/api/encendidas/' + (q || ''), { method: method || 'GET' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (j) { if (typeof j.n !== 'number') { liveOff = true; return null; } return j.n; }).catch(function () { return null; });
   }
-  function livePing(first) {
+  function livePing() {
     if (!liveId) return;
     liveAsk('?id=' + liveId, 'POST').then(function (n) {
-      if (first && n > 1 && liveId && !EVT && !CONF.quiet) say('Contigo, hay ' + n.toLocaleString('es-ES') + ' lumbres encendidas.');
+      if (n !== null && liveId) liveText(n);
     });
   }
   function liveStart() {
     if (liveId) return;
     var a = new Uint8Array(8); try { crypto.getRandomValues(a); } catch (e) { return; }
     liveId = [].map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
-    livePing(true); clearInterval(liveT); liveT = setInterval(livePing, 120000);
+    livePing(); clearInterval(liveT); liveT = setInterval(livePing, 120000);
   }
   function liveEnd() {
     if (!liveId) return;
