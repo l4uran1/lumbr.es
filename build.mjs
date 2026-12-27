@@ -16,6 +16,18 @@ for (const s of scenes) {
   s.sound = { file: snd.file, len: snd.len, vol: snd.vol || 1, creditHtml: `Sonido: ${by}, en Freesound.` };
 }
 
+// Historia de cada lugar (stories.json: título y texto) y su narración, en public/audio/historias/<id>.m4a. En la página va solo
+// el título; los textos de todas, en /historias.json, que se pide al abrir el panel «Sobre…».
+const stories = existsSync('stories.json') ? JSON.parse(await readFile('stories.json', 'utf8')) : {};
+for (const s of scenes) if (stories[s.id] && existsSync(`public/audio/historias/${s.id}.m4a`)) s.story = stories[s.id][0];
+// Créditos comunes a todos los lugares: tiempo, voz y música.
+const link = (url, text) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>`;
+const moreCredits = [
+  `Tiempo: ${link('https://open-meteo.com/', 'Open-Meteo')} (CC BY 4.0).`,
+  Object.keys(stories).length ? `Voz de las historias: sintética, con ${link('https://github.com/OHF-Voice/piper1-gpl', 'Piper')} y el ${link('https://datashare.ed.ac.uk/handle/10283/574', 'corpus Sharvard')} (CC BY 3.0).` : '',
+  (config.music || []).length ? `Música: ${config.music.map((m) => `«${esc(m.credit || m.title)}», de ${link(m.url, m.author)} (${esc(m.license)})`).join('; ')}, en Freesound.` : '',
+].filter(Boolean).join(' ');
+
 // Analítica. Vercel Web Analytics (analyticsScript) cuenta visitas; sus eventos propios solo se guardan en el plan de pago.
 // Umami Cloud (umamiId = "website ID") es gratuito, sin cookies, y sí guarda los eventos. Cada uno se incluye solo si está configurado.
 // Todas las páginas envían sus eventos con window.lumbreEvent(nombre, datos), que reparte a lo que haya.
@@ -77,6 +89,10 @@ function pageFrom({ scene = null, title, desc, path, mode = null, hearth = 'Una 
     OGIMG: esc(site + (scene && existsSync(`public/og/${scene.id}.jpg`) ? `/og/${scene.id}.jpg` : '/og.jpg')),
     // Texto propio del lugar (scenes.json -> about): en el HTML, para que lo lean los buscadores; se abre en un panel.
     ABOUT: scene && scene.about ? scene.about.map((p) => `<p>${esc(p)}</p>`).join('') : '',
+    STORY_ID: esc(scene && scene.story ? scene.id : ''),
+    STORY_HIDDEN: scene && scene.story ? '' : ' hidden',
+    STORY: scene && scene.story ? `<h3>${esc(scene.story)}</h3>${stories[scene.id][1].split('\n\n').map((p) => `<p>${esc(p)}</p>`).join('')}` : '',
+    MORE_CREDITS: moreCredits,
     SOUND_CREDIT: scene && scene.sound ? scene.sound.creditHtml : '',
     // En Nochevieja, las fotos de la bola y de la uva (Wikimedia Commons) también se acreditan en el panel «Sobre…».
     NYE_CREDIT: mode === 'nochevieja' ? '<p>Bola de la Puerta del Sol: foto de <a href="https://commons.wikimedia.org/wiki/File:Reloj_de_la_Puerta_del_Sol.JPG" rel="noopener" target="_blank">Albeins</a> (CC BY-SA 4.0). Uva: foto de <a href="https://commons.wikimedia.org/wiki/File:Grapes_with_a_double_grape.jpg" rel="noopener" target="_blank">W.carter</a> (CC BY 4.0). En Wikimedia Commons.</p><p>Campana: grabación de la iglesia de Sainte-Geneviève de Marolles, de <a href="https://commons.wikimedia.org/wiki/File:Marolles_-_Cloche_de_l%27%C3%A9glise_Sainte-Genevi%C3%A8ve.ogg" rel="noopener" target="_blank">Litlok</a> (CC BY-SA 4.0), en Wikimedia Commons.</p><p>Sonido de los fuegos artificiales: grabaciones de <a href="https://freesound.org/people/Posples/sounds/861406/" rel="noopener" target="_blank">Posples</a> y <a href="https://freesound.org/people/Archos/sounds/456201/" rel="noopener" target="_blank">Archos</a> (CC0), en Freesound.</p><p>Radio: directo de <a href="https://www.rtve.es/play/radio/radio-nacional/" rel="noopener" target="_blank">Radio Nacional de España</a> (RTVE).</p>' : '',
@@ -94,6 +110,7 @@ await mkdir('dist', { recursive: true });
 await cp('public', 'dist', { recursive: true });
 await cp('src/app.js', 'dist/app.js');
 await cp('src/styles.css', 'dist/styles.css');
+await writeFile('dist/historias.json', JSON.stringify(stories));
 await writeFile('dist/index.html', page(null));
 for (const s of scenes) {
   await mkdir(`dist/${s.id}`, { recursive: true });

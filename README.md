@@ -2,7 +2,7 @@
 
 Una pausa junto al fuego: una chimenea frente a paisajes de España. Eliges cuánto dura la lumbre, arde con sonido y música, y se consume hasta quedar en brasas.
 
-Sitio estático, sin dependencias ni backend. Solo hace falta Node 18 o superior para generar las páginas.
+Sitio estático, sin dependencias, con tres funciones pequeñas en `api/` (si faltan, la lumbre funciona igual). Solo hace falta Node 18 o superior para generar las páginas.
 
 ## Uso
 
@@ -15,6 +15,8 @@ npm run build   # solo genera dist/
 
 | Ruta | Qué es |
 | --- | --- |
+| `stories.json` | Historia de cada lugar. |
+| `api/` | Funciones de Vercel: hora, tiempo de cada lugar y lumbres encendidas. |
 | `scenes.json` | Lista de paisajes. Cada uno genera su página (`/valle-de-aran/`). |
 | `site.config.json` | Dominio, enlace de propina y archivos de fuego y música. |
 | `src/` | Plantilla HTML, estilos y lógica. |
@@ -44,7 +46,15 @@ bash scripts/preparar-video.sh ~/Downloads/clip-de-mixkit.mp4 fuego-chimenea.mp4
 
 **Sonido del fuego.** Una grabación en `public/audio/` y su nombre en `fireAudio`. Para que el bucle no tenga corte, `fireAudioLoop` marca en segundos el tramo que se repite: el archivo actual lleva medio segundo de margen a cada lado, de ahí `[0.5, 90.5]`. Sin `fireAudioLoop` se repite el archivo entero.
 
-**Música.** Las pistas (MP3) en `public/audio/` y sus nombres en `music`, por ejemplo `["calma-1.mp3", "calma-2.mp3"]`. Con la lista vacía no hay música y sus botones no aparecen.
+**Música.** Las pistas en `public/audio/musica/` y su ficha en `music`: `{ "file", "title", "credit", "author", "url", "license" }`. Empieza apagada; se enciende en Ajustes y se recuerda. Con la lista vacía, sus controles no aparecen.
+
+**Historias.** `stories.json` guarda, por lugar, `["Título", "Texto"]` (los párrafos, separados por una línea en blanco), y la narración va en `public/audio/historias/<id>.m4a`. Sin audio, el lugar no muestra historia. `scripts/narrar-historias.py` genera las narraciones con una voz sintética libre; para usar una voz humana, basta con guardar la grabación con ese mismo nombre.
+
+**Tiempo real.** Cada lugar lleva sus coordenadas en `scenes.json` → `at` (`[latitud, longitud]`). `api/tiempo.js` pregunta a Open-Meteo por todos a la vez y la respuesta se guarda 15 minutos en la caché de Vercel. Si en el lugar llueve, nieva o hay niebla, se ve (y la lluvia se oye). Se quita en Ajustes. No se usa en Nochevieja ni en San Juan.
+
+**Lumbres encendidas ahora.** `api/encendidas.js` cuenta las lumbres encendidas de verdad. Necesita una base de datos Redis de Upstash conectada al proyecto (Vercel → Storage → Upstash → Redis), que crea sola las variables `KV_REST_API_URL` y `KV_REST_API_TOKEN`. Sin ella, el contador no aparece y todo lo demás funciona igual.
+
+**Atajos de teclado.** Espacio (encender o echar un leño), → (otro paisaje), H (historia), M (silenciar) y F (pantalla completa). Están también en el menú «?».
 
 **Propina.** El enlace de Ko-fi o de Stripe en `tipUrl`. El botón de la llama aviva el fuego y suma 5 minutos, y el aviso que muestra incluye el enlace de propina; también aparece al consumirse la lumbre.
 

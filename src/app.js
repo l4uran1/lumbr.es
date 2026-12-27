@@ -127,10 +127,17 @@
   }
   function byId(id) { for (var i = 0; i < SCENES.length; i++) if (SCENES[i].id === id) return SCENES[i]; return null; }
   function byPath() { return byId(location.pathname.replace(/^\/|\/$/g, '')); }
-  function randomScene() { var pool = SCENES.filter(function (s) { return s !== cur; }); return pool[Math.floor(Math.random() * pool.length)]; }
+  // Al azar, pero sin repetir: se recorren todos los lugares, barajados, antes de volver a empezar.
+  var bag = [];
+  function randomScene() {
+    if (!bag.length) { bag = SCENES.slice(); for (var i = bag.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = bag[i]; bag[i] = bag[j]; bag[j] = t; } }
+    var s = bag.pop();
+    return s === cur && SCENES.length > 1 ? randomScene() : s;
+  }
   // Cambio de paisaje: la foto nueva se descarga y decodifica antes de tocar nada; mientras, el fondo se funde a oscuro.
   // Luego cambian a la vez foto, encuadre, nombre y crédito, y se vuelve a ver. Así la foto anterior nunca se
   // descoloca con el encuadre de la siguiente. Además se deja precargado el siguiente paisaje al azar.
+  var WX = null, wx = null, rainG = null, storyEl = null, storyG = null, storyId = '', storyAud = 0;
   var showTok = 0, nextUp = null, backdrop = document.querySelector('.backdrop');
   function pickImg(s) { return s.images && s.images.length ? s.images[Math.floor(Math.random() * s.images.length)] : null; }
   function loadImg(img) {
@@ -151,7 +158,7 @@
       else { photo.hidden = true; photo.removeAttribute('src'); setTag(null); }
       $('placeName').textContent = s.name; $('placeRegion').textContent = s.region;
       if (!MODE && location.pathname !== '/') document.title = 'Lumbre en ' + s.name + ' (' + s.region + ') · Lumbr.es';
-      setAbout(s); placeSound(s);
+      setAbout(s); placeSound(s); weatherShow(); storyShow();
       backdrop.classList.toggle('asis', Boolean(img && img.dusk === false)); // fotos que ya son de atardecer: sin velo azul
       backdrop.classList.remove('out');
       nextUp = randomScene(); nextUp.next = pickImg(nextUp); if (nextUp.next) loadImg(nextUp.next);
@@ -302,6 +309,7 @@
     logEvent('Enciende la lumbre', { minutos: Math.round(st.total / 60), paisaje: cur ? cur.id : '' });
     playFire();
     keepAwake();
+    liveStart();
   }
   // Pantalla encendida mientras arde. El navegador suelta el bloqueo al cambiar de pestaña o de app: se pide otra vez al volver.
   var wake = null;
@@ -500,7 +508,7 @@
   }
   var fwOn = false, fwUnlocked = false;
   function fwSound(off) {
-    if (!ac || soundMode === 2) return;
+    if (!ac || muted) return;
     fwPrep(); fwOn = true; fwEl.muted = false; try { fwEl.currentTime = off || 0; } catch (e) {}
     fwEl.play().catch(function () {});
   }
@@ -940,28 +948,55 @@
   }
   var last = performance.now(), acc = 0;
   var flick = 1, flickTo = 1, flickT = 0, sparkAcc = 0, calm = 1;
+  // El tiempo de la lumbre va con el reloj de verdad, no con los fotogramas: con la pestaña en segundo plano (o el portátil
+  // dormido) el navegador deja de dibujar, pero la lumbre sigue consumiéndose y acaba a su hora.
+  var lastReal = Date.now();
+  function burnTime() {
+    var n = Date.now(), d = Math.max(0, (n - lastReal) / 1000); lastReal = n; // un reloj que se atrasa no devuelve tiempo
+    if (!st.lit || st.embers) return;
+    st.left -= d; litT += d; if (!document.hidden && !storyId) sceneT += Math.min(d, 5);
+    if (st.left > 0) return;
+    litT = Math.max(0, litT + st.left); st.left = 0; // si se ha pasado de largo, cuenta solo lo que ardió
+    st.embers = true; setState('lit embers'); audioEnd(); letSleep(); liveEnd(); $('clock').textContent = fmt(0);
+    if (MODE === 'concentrarte') { bell(523, 3, .14); bell(659, 3.4, .1, .7); }
+    setTimeout(function () { preparePostal('fin'); }, 300); logEvent('Lumbre consumida');
+    if (NYE) nyeDone();
+  }
+  // En segundo plano no hay fotogramas: un temporizador (en un Worker, que el navegador no frena) lleva la cuenta y el volumen.
+  function hiddenTick() {
+    if (!document.hidden) return;
+    burnTime();
+    if (!st.lit || !ac) return;
+    var tail = burnTail(), to = st.embers ? 0 : SPEEDS[st.speed].lvl;
+    if (st.left < tail) to *= .12 + .88 * Math.max(0, st.left / tail);
+    st.level += (to - st.level) * .7; audioLevel(1);
+  }
+  function burnTail() { return MODE === 'dormir' ? st.total * .5 : Math.min(st.tailMax || Infinity, Math.max(20, st.total * .25)); }
+  try {
+    var tw = new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},1000)'], { type: 'text/javascript' })));
+    tw.onmessage = hiddenTick;
+  } catch (e) { setInterval(hiddenTick, 1000); }
   function frame(now) {
     var dt = Math.min(.05, (now - last) / 1000); last = now;
+    burnTime();
     // Nivel objetivo: pleno mientras arde, baja en el último cuarto y queda en brasas al final.
     var target = 0;
     if (st.lit && !st.embers) {
       target = SPEEDS[st.speed].lvl;
-      st.left -= dt; var tail = MODE === 'dormir' ? st.total * .5 : Math.min(st.tailMax || Infinity, Math.max(20, st.total * .25));
+      var tail = burnTail();
       if (st.left < tail) target *= .12 + .88 * Math.max(0, st.left / tail);
-      if (st.left <= 0) { st.embers = true; setState('lit embers'); audioEnd(); letSleep(); if (MODE === 'concentrarte') { bell(523, 3, .14); bell(659, 3.4, .1, .7); } setTimeout(function () { preparePostal('fin'); }, 300); logEvent('Lumbre consumida'); if (NYE) nyeDone(); }
       $('clock').textContent = nyeClock() || fmt(st.left);
       if (MODE === 'dormir') document.body.style.setProperty('--sleep', Math.max(0, Math.min(1, (1 - st.left / st.total - .15) / .85)).toFixed(3));
       // Permanencia: una señal al minuto 1 y otra al 5. Al primer minuto, además, se ofrece regalar la lumbre
       // (una vez por visita y nunca en pantalla completa, para no estorbar en la tele).
-      litT += dt;
       if (!marks[1] && litT >= 60) {
         marks[1] = true; logEvent('Sigue encendida', { minuto: 1 });
         if (!giftAsked && !CONF.quiet && !document.body.classList.contains('fs')) { giftAsked = true; say('¿A quién le sentaría bien?', { text: 'Regala esta lumbre', url: '/regala/' + (cur ? '?lugar=' + cur.id : '') }); logEvent('Ofrece el regalo'); }
       }
       if (!marks[5] && litT >= 300) { marks[5] = true; logEvent('Sigue encendida', { minuto: 5 }); }
-      if (SCENE_EVERY && autoScenes && !st.embers) { sceneT += dt; if (sceneT >= SCENE_EVERY) { sceneT = 0; showScene(nextUp || randomScene(), location.pathname === '/' ? null : 'replace'); } }
+      if (SCENE_EVERY && autoScenes && !st.embers) { if (sceneT >= SCENE_EVERY && !storyId) { sceneT = 0; showScene(nextUp || randomScene(), location.pathname === '/' ? null : 'replace'); } }
     }
-    nyeTick(dt); radioTick(dt); fireWatch(dt);
+    nyeTick(dt); radioTick(dt); fireWatch(dt); weatherDraw(dt);
     // Alguna chispa suelta sube del fuego mientras arde (unas pocas por segundo, según lo viva que esté la llama).
     if (st.lit && !st.embers && fireVideo && !document.hidden && MODE !== 'dormir') {
       sparkAcc += dt * (.5 + st.boost) * Math.min(1, st.level);
@@ -988,16 +1023,24 @@
     audioLevel(dt);
     requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
 
   /* ---------- Sonido ---------- */
   // Fuego: la grabación de site.config.json -> fireAudio, en bucle exacto entre fireAudioLoop [inicio, fin] en segundos.
   // Si no hay archivo o no se puede cargar, se usa un chisporroteo sintetizado.
-  // Música: solo si hay pistas en site.config.json -> music; si no, los botones de música no aparecen.
-  var musicOn = true, track = 0, musicVol = 0, musicEl = null;
-  var MUSIC = CFG.music || [];
-  if (MUSIC.length) { track = Math.floor(Math.random() * MUSIC.length); musicEl = new Audio('/audio/' + MUSIC[track]); musicEl.loop = true; musicEl.volume = 0; }
-  else { $('tMusic').hidden = true; $('nextMusic').hidden = true; }
+  // Música: solo si hay pistas en site.config.json -> music ({ file, title }). Empieza apagada; se recuerda si se enciende.
+  // Las pistas se suceden, y cada una trae su propio fundido al principio y al final.
+  var MUSIC = CFG.music || [], musicOn = false, track = Math.floor(Math.random() * MUSIC.length), musicVol = 0, musicEl = null, musicG = null;
+  try { musicOn = MUSIC.length > 0 && localStorage.getItem('lumbres.music') === '1'; } catch (e) {}
+  function musicPlay(next) {
+    if (!MUSIC.length || !ac || !musicOn || EVT) return;
+    if (!musicEl) {
+      musicEl = new Audio(); musicEl.preload = 'auto'; next = true;
+      musicG = ac.createGain(); musicG.gain.value = 0; ac.createMediaElementSource(musicEl).connect(musicG); musicG.connect(ac.destination);
+      musicEl.onended = function () { if (musicOn && st.lit && !st.embers) { track = (track + 1) % MUSIC.length; musicPlay(true); } };
+    }
+    if (next) { musicEl.src = '/audio/musica/' + MUSIC[track].file; musicMark(); }
+    musicEl.play().catch(function () {});
+  }
 
   var ac = null, fireG, fireLP, noiseBuf, crackT, fireReal = false, synthOn = false;
   function startSynthFire() {
@@ -1035,8 +1078,21 @@
       .catch(startSynthFire);
   }
   // Sonido del lugar (sounds.json): olas, río, viento o grillos, bajo el fuego y en bucle. Se descarga al encender
-  // y, si cambia el paisaje, se funde con el nuevo. El botón del altavoz alterna: fuego y lugar -> solo fuego -> silencio.
-  var soundMode = 0; try { soundMode = +localStorage.getItem('lumbres.sound') || 0; } catch (e) {}
+  // y, si cambia el paisaje, se funde con el nuevo. Su volumen se elige en Ajustes.
+  // Volumen de cada cosa (de 0 a 1), en Ajustes. «muted» lo calla todo de golpe sin perder los volúmenes.
+  // Quien venía de antes con «Solo fuego» (1) o «Silencio» (2) conserva lo que tenía.
+  var vol = { fire: 1, place: 1, music: .4 }, muted = false;
+  try {
+    var oldMode = localStorage.getItem('lumbres.sound');
+    if (oldMode !== null) {
+      if (oldMode === '1') localStorage.setItem('lumbres.vol', JSON.stringify({ place: 0 }));
+      if (oldMode === '2') localStorage.setItem('lumbres.muted', '1');
+      localStorage.removeItem('lumbres.sound');
+    }
+    var sv0 = JSON.parse(localStorage.getItem('lumbres.vol') || '{}');
+    for (var vk in vol) if (typeof sv0[vk] === 'number' && sv0[vk] >= 0 && sv0[vk] <= 1) vol[vk] = sv0[vk];
+    muted = localStorage.getItem('lumbres.muted') === '1';
+  } catch (e) {}
   var PLACE_VOL = .9, placeG = null, placeCur = null, placeWant = null, placeBufs = {};
   function placeSound(s) {
     var want = placeWant = s && s.sound ? s.sound : null;
@@ -1062,6 +1118,8 @@
       var g = ac.createGain(); g.gain.value = 0; g.gain.setTargetAtTime(want.vol || 1, ac.currentTime, 1.2);
       src.connect(g); g.connect(placeG); src.start(0, a + Math.random() * (b - a - 1));
       placeCur = { file: want.file, src: src, g: g };
+      // Cada sonido decodificado ocupa decenas de MB: solo se guarda el que suena. Los demás siguen en la caché del navegador.
+      for (var f in placeBufs) if (f !== want.file) delete placeBufs[f];
     }).catch(function () { delete placeBufs[want.file]; });
   }
   function audioInit() {
@@ -1095,22 +1153,29 @@
   function audioStart() {
     unlockAudio();
     try {
-      if (musicEl) musicEl.play().catch(function () {});
       if (!ac && !audioInit()) return;
       if (ac.state !== 'running') ac.resume();
+      if (st.lit && !st.embers) musicPlay();
     } catch (e) { say('Este navegador no ha dejado iniciar el sonido.'); }
   }
   function audioEnd() {}
   // Al volver a la pestaña (o tras una llamada), iOS deja el audio interrumpido: se reanuda.
   document.addEventListener('visibilitychange', function () { if (!document.hidden && ac && st.lit && ac.state !== 'running') { try { ac.resume(); } catch (e) {} } });
   function audioLevel(dt) {
-    var f = soundMode < 2 ? Math.min(1, st.level) : 0;
+    var on = muted ? 0 : 1, f = Math.min(1, st.level) * on * vol.fire * (1 - .45 * storyAud);
     var sp = SPEEDS[st.speed];
     // Nochevieja: de los cuartos al «¡Feliz año!», sin el sonido del lugar; solo el fuego y las campanas.
     var hush = NYE && EVT && -toMidnight() >= CUARTOS[0] - 1.5 && -toMidnight() < 36;
-    if (placeG) placeG.gain.setTargetAtTime(soundMode === 0 && !hush ? Math.min(1, st.level) * PLACE_VOL * (1 - radioAud) : 0, ac.currentTime, hush ? .5 : 1.5);
+    if (placeG) placeG.gain.setTargetAtTime(!hush ? Math.min(1, st.level) * PLACE_VOL * on * vol.place * (1 - radioAud) * (1 - .5 * storyAud) : 0, ac.currentTime, hush ? .5 : 1.5);
     if (ac && fireG) { fireG.gain.setTargetAtTime(f * sp.vol * (fireReal ? .95 : .55) * (1 - .45 * radioAud), ac.currentTime, .3); fireLP.frequency.setTargetAtTime(sp.cut, ac.currentTime, .4); }
-    if (musicEl) { var t = (musicOn && st.lit && !st.embers) ? .6 : 0; musicVol += (t - musicVol) * Math.min(1, dt * .8); musicEl.volume = Math.max(0, Math.min(1, musicVol)); }
+    if (storyG) storyG.gain.setTargetAtTime(on, ac.currentTime, .2);
+    storyAud += ((storyEl && !storyEl.paused ? 1 : 0) - storyAud) * Math.min(1, dt * 1.5);
+    if (musicG) {
+      var play = musicOn && !EVT && st.lit && !st.embers;
+      musicVol += ((play ? 1 : 0) - musicVol) * Math.min(1, dt * .8);
+      musicG.gain.setTargetAtTime(musicVol * vol.music * on * Math.min(1, st.level + .2) * (1 - .7 * storyAud), ac.currentTime, .3);
+      if (!play && musicVol < .01 && !musicEl.paused) musicEl.pause();
+    }
   }
   // Radio Nacional (solo Nochevieja), con el directo de RTVE. La radio por internet llega con 10 a 60 s de retraso,
   // así que se va apagando cuando baja la bola y vuelve poco a poco con el «¡Feliz año!»: las uvas, con las campanadas de la web,
@@ -1174,7 +1239,7 @@
     s.connect(f); f.connect(g); g.connect(fireG); s.start(t);
   }
   function crackle(v) {
-    if (!ac || soundMode > 1 || fireReal || !noiseBuf) return;
+    if (!ac || muted || fireReal || !noiseBuf) return;
     var s = ac.createBufferSource(); s.buffer = noiseBuf;
     var bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1400 + Math.random() * 3200; bp.Q.value = 1.2;
     var g = ac.createGain(), t = ac.currentTime, d = .02 + Math.random() * .07;
@@ -1187,17 +1252,209 @@
       loopCrackle();
     }, (90 + Math.random() * 520 / (.3 + st.level)) / SPEEDS[st.speed].rate);
   }
-  segMark('soundSeg', soundMode);
-  $('soundSeg').onclick = function (e) {
-    var b = e.target.closest('button'); if (!b) return;
-    soundMode = +b.dataset.v; segMark('soundSeg', soundMode);
-    try { localStorage.setItem('lumbres.sound', soundMode); } catch (err) {}
-  };
-  $('tMusic').onclick = function () { musicOn = !musicOn; this.setAttribute('aria-pressed', musicOn); };
-  $('nextMusic').onclick = function () {
-    if (MUSIC.length < 2) { say('Por ahora solo hay una música.'); return; }
-    track = (track + 1) % MUSIC.length; musicVol = 0; musicEl.volume = 0; musicEl.src = '/audio/' + MUSIC[track];
-    if (st.lit && !st.embers) musicEl.play().catch(function () {});
-    say('Música ' + (track + 1) + ' de ' + MUSIC.length + '.');
-  };
+  /* ---------- Ajustes: volúmenes, música y tiempo del lugar ---------- */
+  function keep(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  [['volFire', 'fire'], ['volPlace', 'place'], ['volMusic', 'music']].forEach(function (p) {
+    var el = $(p[0]), show = function () { el.style.setProperty('--v', el.value + '%'); el.setAttribute('aria-valuetext', el.value + ' %'); };
+    el.value = Math.round(vol[p[1]] * 100); show();
+    el.oninput = function () {
+      vol[p[1]] = el.value / 100; show(); keep('lumbres.vol', JSON.stringify(vol));
+      if (muted) setMuted(false);
+      if (p[1] === 'music' && vol.music > 0 && !musicOn) setMusic(true); // subir la música la enciende
+    };
+  });
+  function setMuted(on, tell) {
+    muted = on; $('mute').setAttribute('aria-pressed', on); keep('lumbres.muted', on ? '1' : '0');
+    if (tell) say(on ? 'Sin sonido.' : 'Con sonido.');
+  }
+  $('mute').onclick = function () { setMuted(!muted); };
+  setMuted(muted);
+  function musicMark() {
+    segMark('musicSeg', musicOn ? 1 : 0); $('nextMusic').hidden = !musicOn || MUSIC.length < 2;
+    $('musicName').textContent = musicOn && MUSIC.length ? MUSIC[track].title : '';
+  }
+  function setMusic(on) {
+    musicOn = on; keep('lumbres.music', on ? '1' : '0'); musicMark();
+    if (on && st.lit && !st.embers) { audioStart(); musicPlay(); }
+    logEvent('Música', { estado: on ? 'sí' : 'no' });
+  }
+  $('musicSeg').onclick = function (e) { var b = e.target.closest('button'); if (b) setMusic(b.dataset.v === '1'); };
+  $('nextMusic').onclick = function () { track = (track + 1) % MUSIC.length; musicMark(); if (musicEl) musicPlay(true); };
+  if (MUSIC.length) musicMark(); else [].forEach.call(document.querySelectorAll('.has-music'), function (el) { el.hidden = true; });
+
+  /* ---------- Historias ---------- */
+  // Cada lugar tiene una historia breve (stories.json), narrada en public/audio/historias/<id>.m4a. Mientras suena, el fuego,
+  // el lugar y la música bajan, y el paisaje no cambia solo. El texto se puede leer en el panel «Sobre…».
+  function storyShow() {
+    var has = Boolean(cur && cur.story) && !EVT; $('storyBtn').hidden = !has;
+    if (storyId && (!cur || cur.id !== storyId)) storyStop();
+    $('storyName').textContent = has ? 'Escucha «' + cur.story + '»' : '';
+    storyMark(); if ($('aboutBox').open) storyText();
+  }
+  function storyMark() {
+    var on = Boolean(storyId), b = $('storyBtn'); b.setAttribute('aria-pressed', on);
+    b.setAttribute('aria-label', (on ? 'Parar la historia: ' : 'Escuchar la historia: ') + (cur && cur.story || ''));
+    b.title = on ? 'Parar la historia' : 'Escuchar la historia';
+  }
+  function storyStop() { storyId = ''; if (storyEl) storyEl.pause(); storyMark(); }
+  function storyPlay() {
+    if (!cur || !cur.story) return;
+    audioStart(); if (!ac) return;
+    if (!storyEl) {
+      storyEl = new Audio(); storyG = ac.createGain(); ac.createMediaElementSource(storyEl).connect(storyG); storyG.connect(ac.destination);
+      storyEl.onended = function () { if (storyId) logEvent('Historia terminada', { lugar: storyId }); storyStop(); };
+      storyEl.onerror = function () { if (storyId) { storyStop(); say('No se ha podido cargar la historia. Prueba en un rato.'); } };
+    }
+    if (muted) setMuted(false);
+    storyId = cur.id; storyEl.src = '/audio/historias/' + cur.id + '.m4a';
+    storyEl.play().catch(function () { storyStop(); }); storyMark();
+    logEvent('Escucha una historia', { lugar: cur.id });
+  }
+  $('storyBtn').onclick = function () { if (storyId) storyStop(); else storyPlay(); };
+  var storyTexts = null;
+  function storyText() {
+    var box = $('storyText'), id = cur && cur.id; if (!cur || !cur.story) { box.hidden = true; return; }
+    if (box.dataset.id === id) return;
+    if (!storyTexts) storyTexts = fetch('/historias.json').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+    box.hidden = true;
+    storyTexts.then(function (all) {
+      if (!cur || cur.id !== id || !all[id]) return;
+      box.textContent = ''; var h = document.createElement('h3'); h.textContent = all[id][0]; box.appendChild(h);
+      all[id][1].split('\n\n').forEach(function (t) { var p = document.createElement('p'); p.textContent = t; box.appendChild(p); });
+      box.dataset.id = id; box.hidden = false;
+    }).catch(function () { storyTexts = null; });
+  }
+  $('aboutOpen').addEventListener('click', storyText);
+  storyShow();
+
+  /* ---------- Tiempo real del lugar ---------- */
+  // /api/tiempo da, para todos los lugares, la temperatura y el estado del cielo (Open-Meteo). Si llueve o nieva allí, llueve o
+  // nieva aquí. Si no responde, no se muestra nada. Se puede quitar en Ajustes. En Nochevieja y San Juan no se usa.
+  function wxKind(c) {
+    if (c >= 95) return { t: 'tormenta', rain: 1 };
+    if (c === 85 || c === 86) return { t: 'nieve', snow: c === 86 ? 1 : .6 };
+    if (c >= 80) return { t: 'chubascos', rain: c === 82 ? 1 : .6 };
+    if (c >= 71) return { t: 'nieve', snow: c === 71 || c === 77 ? .4 : c === 73 ? .7 : 1 };
+    if (c >= 61) return { t: 'lluvia', rain: c === 61 || c === 66 ? .45 : c === 63 ? .7 : 1 };
+    if (c >= 51) return { t: 'llovizna', rain: .25 };
+    if (c === 45 || c === 48) return { t: 'niebla', fog: 1 };
+    return { t: c === 0 ? 'despejado' : c === 1 ? 'casi despejado' : c === 2 ? 'nubes y claros' : 'nublado' };
+  }
+  var wxOn = true; try { wxOn = localStorage.getItem('lumbres.tiempo') !== '0'; } catch (e) {}
+  var wxCv = $('weather'), wxC = wxCv.getContext('2d'), drops = [], wxSize = 0;
+  function weatherShow() {
+    var d = cur && WX && WX[cur.id]; wx = d && wxOn && !EVT ? wxKind(d.c) : null;
+    if (wx) wx.wind = Math.max(-1, Math.min(1, (d.w || 0) / 60));
+    $('placeNow').hidden = !wx; $('placeNow').textContent = wx ? 'Ahora, ' + Math.round(d.t) + '° y ' + wx.t : '';
+    document.querySelector('.stage').classList.toggle('foggy', Boolean(wx && wx.fog));
+    wxCv.hidden = !(wx && (wx.rain || wx.snow)); drops = [];
+    rainSound();
+  }
+  function weatherLoad() {
+    if (EVT || document.hidden) return;
+    fetch('/api/tiempo/').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) { WX = j; weatherShow(); }).catch(function () {});
+  }
+  weatherLoad(); setInterval(weatherLoad, 20 * 60 * 1000);
+  segMark('wxSeg', wxOn ? 1 : 0);
+  $('wxSeg').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; wxOn = b.dataset.v === '1'; segMark('wxSeg', wxOn ? 1 : 0); keep('lumbres.tiempo', wxOn ? '1' : '0'); weatherShow(); };
+  // Lluvia de fondo: ruido filtrado, en bucle, por la misma salida que el sonido del lugar (y con su volumen).
+  function rainSound() {
+    if (!ac || !placeG) return;
+    var want = wx && wx.rain ? wx.rain : 0;
+    if (!rainG) {
+      if (!want) return;
+      var n = ac.sampleRate * 5, b = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0), i;
+      for (i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+      var src = ac.createBufferSource(), hp = ac.createBiquadFilter(), lp = ac.createBiquadFilter(); rainG = ac.createGain(); rainG.gain.value = 0;
+      src.buffer = b; src.loop = true; hp.type = 'highpass'; hp.frequency.value = 500; lp.type = 'lowpass'; lp.frequency.value = 3800;
+      src.connect(hp); hp.connect(lp); lp.connect(rainG); rainG.connect(placeG); src.start();
+    }
+    rainG.gain.setTargetAtTime(want * .035, ac.currentTime, 2);
+  }
+  function weatherDraw(dt) {
+    if (wxCv.hidden) return;
+    var w = innerWidth, h = innerHeight, i, p, snow = Boolean(wx.snow), k = wx.snow || wx.rain;
+    if (wxCv.width !== w || wxCv.height !== h) { wxCv.width = w; wxCv.height = h; drops = []; }
+    wxC.clearRect(0, 0, w, h);
+    wxC.fillStyle = snow ? 'rgba(150,165,190,' + .1 * k + ')' : 'rgba(14,20,34,' + (.12 + .2 * k) + ')'; wxC.fillRect(0, 0, w, h);
+    if (reduceMotion) return; // sin movimiento: solo el velo gris
+    var want = Math.round(Math.min(420, w * h / (snow ? 5200 : 4200)) * k);
+    while (drops.length < want) drops.push({ x: Math.random() * w * 1.4 - w * .2, y: Math.random() * h, z: .4 + Math.random() * .6, a: Math.random() * 6.3 });
+    if (snow) {
+      wxC.fillStyle = 'rgba(240,244,252,.75)'; wxC.beginPath();
+      for (i = 0; i < drops.length; i++) {
+        p = drops[i]; p.a += dt; p.y += (34 + 46 * p.z) * dt; p.x += (Math.sin(p.a) * 14 + wx.wind * 90) * dt * p.z;
+        if (p.y > h) { p.y = -4; p.x = Math.random() * w * 1.4 - w * .2; }
+        wxC.moveTo(p.x + 2 * p.z, p.y); wxC.arc(p.x, p.y, 2 * p.z, 0, 6.3);
+      }
+      wxC.fill(); return;
+    }
+    wxC.strokeStyle = 'rgba(196,210,232,.26)'; wxC.lineWidth = 1; wxC.beginPath();
+    for (i = 0; i < drops.length; i++) {
+      p = drops[i]; var vy = 760 * p.z + 240, vx = vy * wx.wind * .5; p.y += vy * dt; p.x += vx * dt;
+      if (p.y > h) { p.y = -20; p.x = Math.random() * w * 1.4 - w * .2; }
+      wxC.moveTo(p.x, p.y); wxC.lineTo(p.x - vx * .02, p.y - vy * .02);
+    }
+    wxC.stroke();
+  }
+
+  /* ---------- Lumbres encendidas ahora ---------- */
+  // Cuántas lumbres hay encendidas en este momento, contadas de verdad (/api/encendidas). Cada lumbre se anuncia al encenderse con un
+  // número al azar que solo vale para esa lumbre, da señales de vida cada dos minutos y se despide al consumirse.
+  // Si el contador no está configurado o falla, no se muestra nada ni se vuelve a preguntar.
+  var liveId = '', liveOff = false, liveT = null;
+  function liveText(n) {
+    var el = $('live'); el.hidden = !(n > 0) || EVT;
+    el.textContent = n === 1 ? 'Ahora mismo hay una lumbre encendida' : 'Ahora mismo hay ' + n.toLocaleString('es-ES') + ' lumbres encendidas';
+  }
+  function liveAsk(q, method) {
+    if (liveOff) return Promise.resolve(null);
+    return fetch('/api/encendidas/' + (q || ''), { method: method || 'GET' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) { if (typeof j.n !== 'number') { liveOff = true; return null; } return j.n; }).catch(function () { return null; });
+  }
+  function livePing(first) {
+    if (!liveId) return;
+    liveAsk('?id=' + liveId, 'POST').then(function (n) {
+      if (first && n > 1 && liveId && !EVT && !CONF.quiet) say('Contigo, hay ' + n.toLocaleString('es-ES') + ' lumbres encendidas.');
+    });
+  }
+  function liveStart() {
+    if (liveId) return;
+    var a = new Uint8Array(8); try { crypto.getRandomValues(a); } catch (e) { return; }
+    liveId = [].map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+    livePing(true); clearInterval(liveT); liveT = setInterval(livePing, 120000);
+  }
+  function liveEnd() {
+    if (!liveId) return;
+    var u = '/api/encendidas/?fin=1&id=' + liveId; liveId = ''; clearInterval(liveT);
+    if (!liveOff) try { navigator.sendBeacon(u); } catch (e) {}
+  }
+  addEventListener('pagehide', liveEnd);
+  addEventListener('pageshow', function (e) { if (e.persisted && st.lit && !st.embers) liveStart(); });
+  function liveLook() { if (!st.lit && !document.hidden && !EVT) liveAsk().then(function (n) { if (n !== null) liveText(n); }); }
+  liveLook(); setInterval(liveLook, 60000);
+
+  /* ---------- Atajos de teclado ---------- */
+  document.addEventListener('keydown', function (e) {
+    if (e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    var t = e.target, tag = t && t.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (t && t.isContentEditable)) return;
+    if (document.querySelector('dialog[open]') || !$('placesMenu').hidden || !$('settingsMenu').hidden || !$('helpMenu').hidden) return;
+    var k = e.key.toLowerCase();
+    if (k === ' ') {
+      if (tag === 'BUTTON' || tag === 'A') return; // el espacio pulsa el botón enfocado, como siempre
+      e.preventDefault(); if (NYE) return;
+      if (st.embers) { if (MODE !== 'dormir') $('again').click(); } else if (st.lit) $('log').click(); else if (!$('light').hidden) $('light').click();
+    }
+    else if (k === 'f') $('full').click();
+    else if (k === 'arrowright' && !NYE) $('nextScene').click();
+    else if (k === 'm') setMuted(!muted, true);
+    else if (k === 'h' && !$('storyBtn').hidden) $('storyBtn').click();
+    else return;
+    e.preventDefault();
+  });
+
+  // El bucle de dibujo arranca al final, con todo ya definido.
+  requestAnimationFrame(frame);
 })();

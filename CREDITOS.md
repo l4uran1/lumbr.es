@@ -27,6 +27,12 @@ Apunta aquí cada archivo de terceros en cuanto lo añadas: de dónde sale, qui�
 | `public/img/la-manga-1.jpg` (y `public/og/la-manga.jpg`, que la incluye recortada y oscurecida) | https://commons.wikimedia.org/wiki/File:Vista_del_Puerto_Tom%C3%A1s_Maestre_-_La_Manga_Del_Mar_Menor_-_panoramio.jpg | Bernardo Reis | CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0); exige citar autor y licencia, y compartir las adaptaciones con la misma licencia | 2026-12-20 |
 | `public/img/cabo-de-palos-1.jpg` | https://pixabay.com/photos/lighthouse-sunset-reddish-darling-7348384/ | Manuel Torres Garcia (AMDUMA) | Licencia de contenido de Pixabay | 2026-12-20 |
 | `public/img/cuenca-1.jpg` | https://commons.wikimedia.org/wiki/File:Cuenca._ST._Paul%27s_Bridge._Castilla_-_La_Mancha._Spain_(4343083905).jpg | Tomás Fano | CC BY-SA 2.0 (https://creativecommons.org/licenses/by-sa/2.0); exige citar autor y licencia, y compartir las adaptaciones con la misma licencia | 2026-12-27 |
+| `public/img/costa-quebrada-1.jpg` (y `public/og/costa-quebrada.jpg`, que la incluye recortada y oscurecida) | https://commons.wikimedia.org/wiki/File:What_Planet_Is_This_(150044605).jpeg | Reini Shots | CC BY 3.0 (https://creativecommons.org/licenses/by/3.0); exige citar autor y licencia | 2026-12-27 |
+| `public/img/briones-1.jpg` (y `public/og/briones.jpg`, que la incluye recortada y oscurecida) | https://commons.wikimedia.org/wiki/File:Briones_01.jpg | LBM1948 | CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0); exige citar autor y licencia, y compartir las adaptaciones con la misma licencia | 2026-12-27 |
+| `public/img/la-pedriza-1.jpg` (y `public/og/la-pedriza.jpg`, que la incluye recortada y oscurecida) | https://commons.wikimedia.org/wiki/File:La_Pedriza_bei_Manzanares_el_Real,_Blick_in_die_schneebedeckten_Hochlagen_der_Sierra_de_Guadarrama.jpg | GerritR | CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0); exige citar autor y licencia, y compartir las adaptaciones con la misma licencia | 2026-12-27 |
+| `public/img/las-medulas-1.jpg` (y `public/og/las-medulas.jpg`, que la incluye recortada y oscurecida) | https://commons.wikimedia.org/wiki/File:Panor%C3%A1mica_de_Las_M%C3%A9dulas.jpg | Rafael Ibáñez Fernández | CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0); exige citar autor y licencia, y compartir las adaptaciones con la misma licencia | 2026-12-27 |
+| `public/img/monfrague-1.jpg` (y `public/og/monfrague.jpg`, que la incluye recortada y oscurecida) | https://commons.wikimedia.org/wiki/File:El_Salto_del_Gitano_-_Monfrag%C3%BCe_-_panoramio.jpg | isol | CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0); exige citar autor y licencia, y compartir las adaptaciones con la misma licencia | 2026-12-27 |
+| `public/img/la-albufera-1.jpg` (y `public/og/la-albufera.jpg`, que la incluye recortada y oscurecida) | https://commons.wikimedia.org/wiki/File:Albufera_de_Valencia_01.jpg | Punteador | CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0); exige citar autor y licencia, y compartir las adaptaciones con la misma licencia | 2026-12-27 |
 | `public/video/fuego-llamas.mp4` y `fuego-llamas-lenos.png` | https://www.pexels.com/video/a-burning-wood-on-a-fireplace-4609480/ | ArtHouse Studio (https://www.pexels.com/@arthousestudio/) | Licencia Pexels | 2026-12-19 |
 | `public/audio/fuego.mp3` | Freesound, sonido 501417: https://freesound.org/s/501417/ | visionear | CC0 | 2026-12-19 |
 | `public/fonts/instrument-serif-400.woff2` | Google Fonts (vía Google Webfonts Helper), Instrument Serif v5 | Rodrigo Fuenzalida, Jordan Egstad | SIL Open Font License 1.1 | 2026-12-20 |
@@ -59,6 +65,35 @@ Grabaciones de [Freesound](https://freesound.org), recortadas en bucles de 60–
 - **La Manga del Mar Menor**: «Onades, waves, Mediterranian sea, lonely beach, soft waves», de [helenicglauc](https://freesound.org/people/helenicglauc/sounds/727834/) (CC0)
 - **Cabo de Palos**: «mar mediterraneo calnegre», de [Laboratorio_Experimental_Som](https://freesound.org/people/Laboratorio_Experimental_Som/sounds/789830/) (CC BY 4.0)
 - **Cuenca**: «Cuenca_Viento_cuarto.wav» (el viento de noche en una habitación de Cuenca), de [Mirrorbook](https://freesound.org/people/Mirrorbook/sounds/554028/) (CC0)
+- **Costa Quebrada**: la misma grabación que Cabo Fisterra («rolling waves 20m away», de bruno.auzet, CC0)
+- **Briones**: «Wind in a pine tree, constant, with some birds and cricket…», de [felix.blume](https://freesound.org/people/felix.blume/sounds/655501/) (CC0)
+- **La Pedriza**: «silent windy pine forest.wav», de [bruno.auzet](https://freesound.org/people/bruno.auzet/sounds/670307/) (CC0)
+- **Las Médulas**: «20160414_nightingale.stream.09.flac», de [dobroide](https://freesound.org/people/dobroide/sounds/343434/) (CC BY 4.0)
+- **Monfragüe**: la misma grabación que Casares («20170501_night.long.take», de dobroide, CC BY 4.0)
+- **La Albufera**: «20160526_wavelets.02.flac», de [dobroide](https://freesound.org/people/dobroide/sounds/346922/) (CC BY 4.0)
+
+## Música
+
+Pistas de Freesound, niveladas, con fundido al principio y al final (`public/audio/musica/`). Créditos también en `site.config.json` y en el panel «Sobre…».
+
+- `piano-en-calma.m4a`: «Calming Piano Loop 60bpm», de [Seth_Makes_Sounds](https://freesound.org/people/Seth_Makes_Sounds/sounds/679738/) (CC0)
+- `piano-lejano.m4a`: «Calm Ambient Piano Loop», de [Jadis0x](https://freesound.org/people/Jadis0x/sounds/832628/) (CC0)
+- `guitarra-entre-suenos.m4a`: «DreamyAtmosphericGuitarMusic», de [Akkaittou](https://freesound.org/people/Akkaittou/sounds/829559/) (CC BY 4.0)
+- `jazz-de-madrugada.m4a`: «Love in the Bar, Late Jazz Piano y Summer night piano solo», de [szegvari](https://freesound.org/people/szegvari/sounds/583527/) (CC0); las otras dos, [570347](https://freesound.org/people/szegvari/sounds/570347/) y [577844](https://freesound.org/people/szegvari/sounds/577844/)
+- `soul-con-lluvia.m4a`: «Dusty rhodes neo soul loop 75bpm», de [modcam.music](https://freesound.org/people/modcam.music/sounds/676586/) (CC0)
+- `soul-lento.m4a`: «SpeakEasy», de [Bigvegie](https://freesound.org/people/Bigvegie/sounds/592587/) (CC0)
+- `estrellas-perdidas.m4a`: «Chill Lofi - lost stars», de [noel.wav](https://freesound.org/people/noel.wav/sounds/680400/) (CC0)
+- `tarde-tranquila.m4a`: «FiLo-Chillare», de [AngeloRizzo](https://freesound.org/people/AngeloRizzo/sounds/652558/) (CC0)
+- `bossa-nocturna.m4a`: «cool funky night time bossa nova guitar vibe», de [NomisYlad](https://freesound.org/people/NomisYlad/sounds/822773/) (CC BY 4.0)
+
+## Historias
+
+- Textos de `stories.json`: propios, a partir de leyendas e historia de cada lugar, contrastados con fuentes publicadas.
+- Voz (`public/audio/historias/`): sintética, generada con [Piper](https://github.com/OHF-Voice/piper1-gpl) y la voz `es_ES-sharvard-medium`, entrenada con el [corpus Sharvard](https://datashare.ed.ac.uk/handle/10283/574) (CC BY 3.0).
+
+## Tiempo del lugar
+
+- Datos de [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Su API gratuita es solo para usos no comerciales.
 
 ## Nochevieja: la bola y las uvas
 

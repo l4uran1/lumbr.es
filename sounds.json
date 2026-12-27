@@ -21,5 +21,11 @@
   "panticosa": {"file": "panticosa.m4a", "len": 90, "parts": [{"title": "AMB_Mountain_ Pyrenees_early_evening_bird", "author": "PLukx", "url": "https://freesound.org/people/PLukx/sounds/430588/", "license": "CC0"}]},
   "la-manga": {"file": "la-manga.m4a", "len": 90, "parts": [{"title": "Onades, waves, Mediterranian sea, lonely beach, soft waves", "author": "helenicglauc", "url": "https://freesound.org/people/helenicglauc/sounds/727834/", "license": "CC0"}]},
   "cabo-de-palos": {"file": "cabo-de-palos.m4a", "len": 90, "parts": [{"title": "mar mediterraneo calnegre", "author": "Laboratorio_Experimental_Som", "url": "https://freesound.org/people/Laboratorio_Experimental_Som/sounds/789830/", "license": "CC BY 4.0"}]},
-  "cuenca": {"file": "cuenca.m4a", "len": 42.5, "parts": [{"title": "Cuenca_Viento_cuarto.wav", "author": "Mirrorbook", "url": "https://freesound.org/people/Mirrorbook/sounds/554028/", "license": "CC0"}]}
+  "cuenca": {"file": "cuenca.m4a", "len": 42.5, "parts": [{"title": "Cuenca_Viento_cuarto.wav", "author": "Mirrorbook", "url": "https://freesound.org/people/Mirrorbook/sounds/554028/", "license": "CC0"}]},
+  "costa-quebrada": {"file": "cabo-fisterra.m4a", "len": 90, "parts": [{"title": "rolling waves 20m away", "author": "bruno.auzet", "url": "https://freesound.org/people/bruno.auzet/sounds/706467/", "license": "CC0"}]},
+  "briones": {"file": "briones.m4a", "len": 90, "parts": [{"title": "Wind in a pine tree, constant, with some birds and cricket…", "author": "felix.blume", "url": "https://freesound.org/people/felix.blume/sounds/655501/", "license": "CC0"}]},
+  "la-pedriza": {"file": "la-pedriza.m4a", "len": 90, "parts": [{"title": "silent windy pine forest.wav", "author": "bruno.auzet", "url": "https://freesound.org/people/bruno.auzet/sounds/670307/", "license": "CC0"}]},
+  "las-medulas": {"file": "las-medulas.m4a", "len": 90, "parts": [{"title": "20160414_nightingale.stream.09.flac", "author": "dobroide", "url": "https://freesound.org/people/dobroide/sounds/343434/", "license": "CC BY 4.0"}]},
+  "monfrague": {"file": "casares.m4a", "len": 90, "parts": [{"title": "20170501_night.long.take", "author": "dobroide", "url": "https://freesound.org/people/dobroide/sounds/392104/", "license": "CC BY 4.0"}]},
+  "la-albufera": {"file": "la-albufera.m4a", "len": 90, "parts": [{"title": "20160526_wavelets.02.flac", "author": "dobroide", "url": "https://freesound.org/people/dobroide/sounds/346922/", "license": "CC BY 4.0"}]}
 }

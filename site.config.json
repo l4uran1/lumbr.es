@@ -3,7 +3,17 @@
   "tipUrl": "https://ko-fi.com/lumbres",
   "fireVideo": "fuego-llamas.mp4",
   "fireAudio": "fuego.mp3",
-  "music": [],
+  "music": [
+    {"file": "piano-en-calma.m4a", "title": "Piano · En calma", "credit": "Calming Piano Loop 60bpm", "author": "Seth_Makes_Sounds", "url": "https://freesound.org/people/Seth_Makes_Sounds/sounds/679738/", "license": "CC0"},
+    {"file": "piano-lejano.m4a", "title": "Piano · Lejano", "credit": "Calm Ambient Piano Loop", "author": "Jadis0x", "url": "https://freesound.org/people/Jadis0x/sounds/832628/", "license": "CC0"},
+    {"file": "guitarra-entre-suenos.m4a", "title": "Guitarra · Entre sueños", "credit": "DreamyAtmosphericGuitarMusic", "author": "Akkaittou", "url": "https://freesound.org/people/Akkaittou/sounds/829559/", "license": "CC BY 4.0"},
+    {"file": "jazz-de-madrugada.m4a", "title": "Jazz · De madrugada", "credit": "Love in the Bar, Late Jazz Piano y Summer night piano solo", "author": "szegvari", "url": "https://freesound.org/people/szegvari/sounds/583527/", "license": "CC0"},
+    {"file": "soul-con-lluvia.m4a", "title": "Soul · Tarde de lluvia", "credit": "Dusty rhodes neo soul loop 75bpm", "author": "modcam.music", "url": "https://freesound.org/people/modcam.music/sounds/676586/", "license": "CC0"},
+    {"file": "soul-lento.m4a", "title": "Soul · Sin prisa", "credit": "SpeakEasy", "author": "Bigvegie", "url": "https://freesound.org/people/Bigvegie/sounds/592587/", "license": "CC0"},
+    {"file": "estrellas-perdidas.m4a", "title": "Lo-fi · Estrellas perdidas", "credit": "Chill Lofi - lost stars", "author": "noel.wav", "url": "https://freesound.org/people/noel.wav/sounds/680400/", "license": "CC0"},
+    {"file": "tarde-tranquila.m4a", "title": "Chill · Tarde tranquila", "credit": "FiLo-Chillare", "author": "AngeloRizzo", "url": "https://freesound.org/people/AngeloRizzo/sounds/652558/", "license": "CC0"},
+    {"file": "bossa-nocturna.m4a", "title": "Bossa · De noche", "credit": "cool funky night time bossa nova guitar vibe", "author": "NomisYlad", "url": "https://freesound.org/people/NomisYlad/sounds/822773/", "license": "CC BY 4.0"}
+  ],
   "fireAudioLoop": [
     0.5,
     90.5
@@ -16,7 +26,7 @@
     "nif": "",
     "address": ""
   },
-  "sceneMinutes": 5,
+  "sceneMinutes": 2,
   "suggestKey": "adad2b20-0a0c-435d-bdb8-11d86235794b",
   "umamiId": "a8182180-2edc-4154-b896-ba51001d918b"
 }

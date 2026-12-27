@@ -92,13 +92,14 @@ body.unlit .backdrop { filter: brightness(.62) saturate(.8); }
 .chip[aria-pressed="true"] { border-color: var(--ember); color: var(--flame); }
 .light { padding: 14px 30px; border-radius: 99px; border: 0; background: var(--ember); color: #1b0e04; font-weight: 600; font-size: 17px; box-shadow: 0 0 44px rgba(255, 138, 61, .45); }
 .light:hover { background: var(--flame); }
-body.lit .hearth { opacity: 0; pointer-events: none; }
-.done { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); width: min(90vw, 460px); text-align: center; opacity: 0; pointer-events: none; }
+/* visibility: al apagarse también deja de recibir el teclado (si no, la barra espaciadora volvía a pulsar «Enciende»). */
+body.lit .hearth { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .9s ease, visibility 0s .9s; }
+.done { position: fixed; left: 50%; top: 22%; transform: translateX(-50%); width: min(90vw, 460px); text-align: center; opacity: 0; pointer-events: none; visibility: hidden; }
 .done h2 { font-family: var(--display); font-weight: 400; font-size: clamp(30px, 5vw, 46px); margin: 0 0 8px; text-wrap: balance; }
 .done p { margin: 0 0 16px; color: var(--ash); }
 /* El fundido solo se aplica al aparecer. Si estuviera en la regla base, al cargar la página el navegador
    podía animar de visible a oculto y enseñar este mensaje durante un instante. */
-body.embers .done { opacity: 1; pointer-events: auto; transition: opacity 2s ease; }
+body.embers .done { visibility: visible; opacity: 1; pointer-events: auto; transition: opacity 2s ease; }
 
 /* Controles: iconos, con el nombre en el título y en aria-label. */
 .bar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; padding: 9px 16px 11px; background: linear-gradient(to top, rgba(6, 8, 13, .92), transparent); transition: opacity .6s ease; }
@@ -158,7 +159,11 @@ body.embers .done { opacity: 1; pointer-events: auto; transition: opacity 2s eas
 .about-link { display: block; margin: 3px 0 0 auto; padding: 0; border: 0; background: none; color: var(--ash); font: inherit; font-size: 11px; opacity: .5; text-decoration: underline; text-underline-offset: 2px; text-decoration-color: rgba(244, 236, 226, .3); cursor: pointer; }
 .about-link:hover, .about-link:focus-visible { opacity: 1; }
 .aboutbox { width: min(92vw, 460px); }
-#aboutBody { display: grid; gap: 10px; overflow-y: auto; }
+.about-scroll { overflow-y: auto; }
+#aboutBody, .story-text { display: grid; gap: 10px; }
+.story-text { margin-top: 18px; }
+.story-text h3 { margin: 0; font: 400 22px/1.15 var(--display); color: var(--flame); }
+.aboutbox .story-text p { font-size: 14.5px; line-height: 1.55; color: #d9d1c6; }
 .aboutbox #aboutBody p { font-size: 14.5px; line-height: 1.55; color: #d9d1c6; }
 .hearth .nye-note { font-size: 15px; color: var(--ash); max-width: 34ch; margin-top: -6px; text-wrap: balance; }
 .hearth .gift-note { font-family: var(--display); font-size: clamp(19px, 2.6vw, 24px); color: var(--flame); max-width: 26ch; margin-top: -6px; text-wrap: balance; }
@@ -437,3 +442,37 @@ body.doc { overflow: auto; }
 body.mode-nochevieja .garland { display: block; animation: garland-glow 2.6s ease-in-out infinite alternate; }
 @keyframes garland-glow { 0% { filter: brightness(.92); } 45% { filter: brightness(1.04); } 100% { filter: brightness(.97); } }
 @media (prefers-reduced-motion: reduce) { body.mode-nochevieja .garland { animation: none; } }
+
+/* Lo que hace ahora mismo en el lugar, y su historia. */
+.place .place-now { margin-top: 3px; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--ink); opacity: .8; }
+.story-btn { display: inline-flex; align-items: center; gap: 7px; margin-top: 8px; padding: 5px 12px 5px 10px; border-radius: 99px; border: 1px solid var(--line); background: var(--smoke); color: var(--flame); font-size: 13px; text-align: left; }
+.story-btn:hover, .story-btn[aria-pressed="true"] { border-color: var(--ember); }
+.story-btn svg { flex: none; }
+.story-btn .on, .story-btn[aria-pressed="true"] .off { display: none; }
+.story-btn[aria-pressed="true"] .on { display: block; }
+.weather { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.stage.foggy .mist { top: 8%; height: 74%; background: radial-gradient(ellipse 42% 60% at 26% 50%, rgba(214, 220, 234, .3), transparent 72%), radial-gradient(ellipse 46% 56% at 68% 54%, rgba(214, 220, 234, .26), transparent 72%); }
+.hearth .live { font-size: 14px; color: var(--flame); opacity: .85; }
+
+/* Ajustes: volúmenes y botones pequeños. */
+.settings-menu { max-height: calc(100vh - var(--bar) - 24px); overflow-y: auto; }
+.pop-row { display: flex; align-items: center; gap: 10px; min-height: 28px; margin-bottom: 4px; }
+.pop-row .pop-h { margin: 0 2px; }
+.mini { margin-left: auto; padding: 4px 11px; border-radius: 99px; border: 1px solid var(--line); background: none; color: var(--ash); font-size: 12px; }
+.mini:hover { color: var(--ink); }
+.mini[aria-pressed="true"] { border-color: var(--ember); color: var(--flame); }
+.music-name { font-size: 12px; color: var(--ash); }
+.vol { display: grid; grid-template-columns: 58px 1fr; align-items: center; gap: 10px; min-height: 34px; padding: 0 2px; font-size: 14px; }
+.vol + .pop-h, .vol + .pop-row { margin-top: 10px; }
+.settings-menu .seg:not(:last-child) { margin-bottom: 12px; }
+.vol input { --v: 100%; -webkit-appearance: none; appearance: none; width: 100%; height: 24px; margin: 0; background: linear-gradient(var(--ember), var(--ember)) left center / var(--v) 3px no-repeat, linear-gradient(var(--line), var(--line)) left center / 100% 3px no-repeat; cursor: pointer; }
+.vol input::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; border: 0; background: var(--flame); }
+.vol input::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; border: 0; background: var(--flame); }
+.vol input:focus-visible { outline: 2px solid var(--flame); outline-offset: 2px; border-radius: 6px; }
+/* Atajos de teclado: solo donde hay teclado y ratón. */
+.keys { display: none; margin: 4px 0 0; padding: 8px 10px; border-top: 1px solid var(--line); font-size: 12px; color: var(--ash); }
+.keys div { display: flex; gap: 8px; padding: 2px 0; }
+.keys dt { min-width: 52px; color: var(--ink); }
+.keys dd { margin: 0; }
+@media (hover: hover) and (pointer: fine) { .keys { display: block; } }
+@media (max-width: 520px) { .place .place-now { font-size: 12px; } .story-btn { margin-top: 6px; } .hearth { inset: 176px 0 30% 0; } }

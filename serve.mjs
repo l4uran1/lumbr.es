@@ -8,7 +8,17 @@ const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
   '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.xml': 'application/xml', '.txt': 'text/plain' };
 const port = process.env.PORT || 4321;
 
+// En local, /api/<nombre> ejecuta api/<nombre>.js como haría Vercel (lo justo para probar: consulta, status y json).
+async function api(name, url, req, res) {
+  req.query = Object.fromEntries(url.searchParams);
+  res.status = (c) => { res.statusCode = c; return res; };
+  res.json = (o) => { res.setHeader('content-type', 'application/json'); res.end(JSON.stringify(o)); };
+  try { await (await import(`./api/${name}.js`)).default(req, res); } catch (e) { console.error(e); res.statusCode = 500; res.end(); }
+}
+
 createServer(async (req, res) => {
+  const url = new URL(req.url, 'http://x'), call = /^\/api\/([a-z]+)\/?$/.exec(url.pathname);
+  if (call) return api(call[1], url, req, res);
   let p = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
   if (p.endsWith('/')) p += 'index.html';
   else if (!extname(p)) p += '/index.html';
