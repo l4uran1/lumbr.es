@@ -498,10 +498,22 @@
     fwEl = new Audio(); fwEl.crossOrigin = 'anonymous'; fwEl.preload = 'auto'; fwEl.src = '/audio/fuegos.m4a';
     var g = ac.createGain(); g.gain.value = .9; ac.createMediaElementSource(fwEl).connect(g); g.connect(ac.destination);
   }
+  var fwOn = false, fwUnlocked = false;
   function fwSound(off) {
     if (!ac || soundMode === 2) return;
-    fwPrep(); try { fwEl.currentTime = off || 0; } catch (e) {}
+    fwPrep(); fwOn = true; fwEl.muted = false; try { fwEl.currentTime = off || 0; } catch (e) {}
     fwEl.play().catch(function () {});
+  }
+  // En iPhone, un sonido solo puede empezar justo después de un toque. Los fuegos empiezan solos a las 00:00:36,
+  // así que con el primer toque (el de «Toca la pantalla…») se reproduce un instante en silencio y queda desbloqueado.
+  function fwUnlock() {
+    if (fwUnlocked || !NYE || !ac) return;
+    fwPrep(); fwUnlocked = true;
+    if (fwOn) return;
+    fwEl.muted = true;
+    var p = fwEl.play();
+    var done = function () { if (!fwOn) { fwEl.pause(); try { fwEl.currentTime = 0; } catch (e) {} } fwEl.muted = false; };
+    if (p && p.then) p.then(done, function () { fwEl.muted = false; fwUnlocked = false; }); else done();
   }
   function bellReal(rate, vol, delay) {
     if (!ac || !bellBuf) return false;
@@ -526,10 +538,10 @@
   }
   // Al empezar el último minuto, si la lumbre no estaba encendida, se enciende sola (el inicio se funde y deja sitio).
   // Sin un toque previo el navegador no deja sonar nada: se pide uno y con él arrancan las campanas.
-  function wakeSound() { document.removeEventListener('pointerdown', wakeSound); audioStart(); }
+  function wakeSound() { document.removeEventListener('pointerdown', wakeSound); audioStart(); fwUnlock(); }
   // Y, por si acaso, cualquier toque o tecla con la lumbre encendida despierta el sonido si el navegador lo tenía parado.
   ['pointerdown', 'keydown'].forEach(function (ev) {
-    document.addEventListener(ev, function () { if (st.lit && !st.embers && (!ac || ac.state !== 'running')) audioStart(); }, true);
+    document.addEventListener(ev, function () { if (st.lit && !st.embers && (!ac || ac.state !== 'running')) audioStart(); fwUnlock(); }, true);
   });
   function askSound() {
     if (ac && ac.state === 'running') return;
