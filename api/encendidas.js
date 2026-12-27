@@ -4,8 +4,8 @@
 //   POST ?id=<16 hex>         -> { n }  esta lumbre sigue encendida (la web lo repite cada 2 minutos)
 //   POST ?id=<16 hex>&fin=1   -> se ha consumido
 // El id es un número al azar que la web inventa en cada encendido: no identifica a nadie. No se guarda la IP ni ningún otro dato.
-const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+const URL_ = process.env.REDIS_KV_REST_API_URL || process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+const TOKEN = process.env.REDIS_KV_REST_API_TOKEN || process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
 const KEY = 'lumbres', ALIVE = 270; // una lumbre sin señales de vida en 4 minutos y medio deja de contar
 
 async function redis(...commands) {

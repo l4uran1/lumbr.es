@@ -52,7 +52,7 @@ bash scripts/preparar-video.sh ~/Downloads/clip-de-mixkit.mp4 fuego-chimenea.mp4
 
 **Tiempo real.** Cada lugar lleva sus coordenadas en `scenes.json` → `at` (`[latitud, longitud]`). `api/tiempo.js` pregunta a Open-Meteo por todos a la vez y la respuesta se guarda 15 minutos en la caché de Vercel. Si en el lugar llueve, nieva o hay niebla, se ve (y la lluvia se oye). Se quita en Ajustes. No se usa en Nochevieja ni en San Juan.
 
-**Lumbres encendidas ahora.** `api/encendidas.js` cuenta las lumbres encendidas de verdad. Necesita una base de datos Redis de Upstash conectada al proyecto (Vercel → Storage → Upstash → Redis), que crea sola las variables `KV_REST_API_URL` y `KV_REST_API_TOKEN`. Sin ella, el contador no aparece y todo lo demás funciona igual.
+**Lumbres encendidas ahora.** `api/encendidas.js` cuenta las lumbres encendidas de verdad. Necesita una base de datos Redis de Upstash conectada al proyecto (Vercel → Storage → Upstash → Redis), que crea sola las variables `REDIS_KV_REST_API_URL` y `REDIS_KV_REST_API_TOKEN` (también valen sin el prefijo `REDIS_`). Sin ella, el contador no aparece y todo lo demás funciona igual.
 
 **Atajos de teclado.** Espacio (encender o echar un leño), → (otro paisaje), H (historia), M (silenciar) y F (pantalla completa). Están también en el menú «?».
 
