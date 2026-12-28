@@ -94,6 +94,7 @@
   <div class="times" id="times" role="group" aria-label="Duración de la lumbre">
 {{TIMES}}  </div>
   <button class="light" id="light">Enciende la lumbre</button>
+  <button class="gift-tv" id="giftTv" type="button" aria-haspopup="dialog" hidden>Verla en la tele</button>
 {{MORE_LINKS}}</section>
 
 <section class="done" id="done" aria-live="polite" hidden>
@@ -226,7 +227,19 @@
     <li><strong>Portátil:</strong> un cable HDMI.</li>
     <li><strong>Smart TV:</strong> abre lumbr.es en su navegador.</li>
   </ul>
-  <p>Luego enciende la lumbre y pulsa pantalla completa.</p>
+  <p>Luego enciende la lumbre y pulsa pantalla completa: se quedan solo el paisaje y el fuego. El sonido sale por la tele.</p>
+</dialog>
+
+<!-- Regalar una lumbre sin salir de la página. El mismo formulario está en /regala/. -->
+<dialog class="tipbox giftbox" id="giftBox" aria-labelledby="giftTitle">
+  <div class="tipbox-head">
+    <h2 id="giftTitle">Regala una lumbre</h2>
+    <button class="btn" id="giftClose" type="button" aria-label="Cerrar" title="Cerrar">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"/><path d="M18 6L6 18"/></svg>
+    </button>
+  </div>
+  <div class="gift-scroll">
+{{GIFT_FORM}}  </div>
 </dialog>
 
 <!-- Sobre el lugar: un par de párrafos propios de cada paisaje. -->
@@ -241,7 +254,7 @@
     <div id="aboutBody">{{ABOUT}}</div>
     <div class="story-text" id="storyText" data-id="{{STORY_ID}}"{{STORY_HIDDEN}}>{{STORY}}</div>
   </div>
-  <div class="about-credits"><p id="placeTag"></p><p id="soundCredit">{{SOUND_CREDIT}}</p><p>{{MORE_CREDITS}}</p>{{NYE_CREDIT}}</div>
+  <details class="about-credits" id="aboutCredits"><summary>Créditos<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg></summary><div class="credits-list"><p id="placeTag"></p><p id="soundCredit">{{SOUND_CREDIT}}</p><p>{{MORE_CREDITS}}</p>{{NYE_CREDIT}}</div></details>
 </dialog>
 
 <!-- Propina sin salir de la web: el panel de Ko-fi dentro de un modal. El enlace de abajo es el plan B si no carga. -->
@@ -258,6 +271,7 @@
 </dialog>
 
 <script id="data" type="application/json">{{DATA}}</script>
+<script src="/regalo.js" defer></script>
 <script src="/app.js" defer></script>
 {{ANALYTICS}}
 </body>

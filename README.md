@@ -64,7 +64,7 @@ Guarda junto a cada archivo de terceros su origen y su licencia (ver `CREDITOS.m
 
 **Aviso legal y privacidad.** Rellena `legal` con `owner` (titular) y `email`; `nif` y `address` son opcionales. Mientras falten titular o correo, las páginas `/aviso-legal/` y `/privacidad/` no se generan ni se enlazan. Los textos están en `src/aviso-legal.html` y `src/privacidad.html`.
 
-**Permanencia y regalo mientras arde.** Con la lumbre encendida se envía «Sigue encendida» al minuto 1 y al 5. Al primer minuto aparece una vez, salvo en pantalla completa, el aviso «Regala esta lumbre», que lleva a `/regala/?lugar=<id>` con ese lugar ya elegido.
+**Permanencia y regalo mientras arde.** Con la lumbre encendida se envía «Sigue encendida» al minuto 1 y al 5. Al primer minuto aparece una vez, salvo en pantalla completa, el aviso «Regala esta lumbre», que abre el panel de regalo con ese lugar ya elegido.
 
 **Analítica y eventos.** `analyticsScript` activa Vercel Web Analytics (visitas; sus eventos propios requieren plan de pago). `umamiId` (el «website ID» de Umami Cloud) añade Umami, que sí guarda los eventos en su plan gratuito. Todas las páginas envían eventos con `window.lumbreEvent(nombre, datos)`.
 
@@ -74,7 +74,7 @@ Guarda junto a cada archivo de terceros su origen y su licencia (ver `CREDITOS.m
 
 **Enlace de regalo.** `lumbr.es/<lugar>/#Nombre:Dedicatoria:minutos`: los espacios van como `_`, la dedicatoria y los minutos son opcionales (sin minutos son 2 horas). Los enlaces antiguos (`#de=…&min=…`) siguen funcionando.
 
-**Página de regalo.** `/regala/` (`src/regala.html`) prepara el enlace sin tener que encender nada: nombre, dedicatoria opcional, lugar o sorpresa y duración. Incluye cómo poner la lumbre en la tele; lo mismo, resumido, se abre desde el icono de la tele de la barra. La portada solo enlaza esta página. Su imagen al compartir es `public/og-regala.jpg`.
+**Preparar un regalo.** «Regala una lumbre» abre un panel sobre la portada: nombre, dedicatoria opcional, lugar (el que se está viendo) o sorpresa, y duración. El mismo formulario (`src/regalo-form.html`, con `src/regalo.js`) está en la página `/regala/`, para compartirla y para los buscadores. Quien recibe el regalo ve «Verla en la tele» bajo el botón de encender; esa ayuda también se abre desde el menú «?». Su imagen al compartir es `public/og-regala.jpg`.
 
 **Lugares.** `/lugares/` lista todos los paisajes e invita a proponer uno nuevo: con `suggestKey` (clave pública de Web3Forms) en `site.config.json` hay un formulario que llega por correo; sin ella, un enlace de correo a `legal.email`. Se llega pulsando el nombre del lugar, arriba a la derecha.
 

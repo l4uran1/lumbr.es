@@ -249,15 +249,27 @@
     copyText(url).then(function () { say('Enlace copiado. Pégalo donde quieras.'); logEvent('Comparte', { via: 'copia', regalo: via }); },
       function () { say('Copia este enlace: ' + url); });
   };
-  // Ayuda para la tele: un panel breve desde el icono de la barra. Sin <dialog>, lleva a la página que lo explica.
+  // Ayuda para la tele: un panel breve, desde el menú de ayuda o desde un regalo recibido.
   var aboutBox = $('aboutBox');
-  $('aboutOpen').onclick = function () { if (aboutBox.showModal) { aboutBox.showModal(); logEvent('Abre sobre el lugar', { lugar: cur && cur.id }); } };
+  $('aboutOpen').onclick = function () { if (aboutBox.showModal) { $('aboutCredits').open = false; aboutBox.showModal(); logEvent('Abre sobre el lugar', { lugar: cur && cur.id }); } };
   $('aboutClose').onclick = function () { aboutBox.close(); };
   aboutBox.addEventListener('click', function (e) { if (e.target === aboutBox) aboutBox.close(); });
   var tvBox = $('tvBox');
-  $('tv').onclick = function () { if (typeof helpSet === 'function') helpSet(false); if (tvBox.showModal) { tvBox.showModal(); logEvent('Abre la ayuda de la tele'); } else location.href = '/regala/#tele'; };
-  $('tvClose').onclick = function () { tvBox.close(); };
+  function tvOpen(from) { if (tvBox.showModal) tvBox.showModal(); else tvBox.setAttribute('open', ''); logEvent('Abre la ayuda de la tele', { desde: from }); }
+  $('tv').onclick = function () { helpSet(false); tvOpen('ayuda'); };
+  $('giftTv').onclick = function () { tvOpen('regalo'); };
+  $('tvClose').onclick = function () { if (tvBox.close) tvBox.close(); else tvBox.removeAttribute('open'); };
   tvBox.addEventListener('click', function (e) { if (e.target === tvBox) tvBox.close(); });
+  // «Regala una lumbre» abre un panel aquí mismo, sin apagar nada. Sin <dialog>, o abriéndolo en otra pestaña, lleva a /regala/.
+  var giftBox = $('giftBox');
+  $('giftClose').onclick = function () { giftBox.close(); };
+  giftBox.addEventListener('click', function (e) { if (e.target === giftBox) giftBox.close(); });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="/regala/"]');
+    if (!a || e.ctrlKey || e.metaKey || e.shiftKey || !giftBox.showModal || !window.lumbreGift) return;
+    e.preventDefault(); helpSet(false); $('note').classList.remove('show');
+    window.lumbreGift.open(cur && cur.id); logEvent('Abre el regalo', { lugar: cur && cur.id });
+  });
   if (CFG.tipUrl) { $('tipLink').href = CFG.tipUrl; $('tipLink').hidden = false; }
   // Si la propina es de Ko-fi y el navegador tiene <dialog>, los enlaces a tipUrl abren el panel de Ko-fi en un modal.
   // Si no, siguen abriendo Ko-fi en una pestaña nueva, como antes.
@@ -294,7 +306,7 @@
     try { if (location.hash) history.replaceState(null, '', location.pathname); } catch (e) {} // fuera del enlace antes de que lo vea la analítica
     var who = (q.de || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 30);
     if (!who) return;
-    var t = $('hearthTitle'); t.textContent = who + (SJ ? ' te regala una noche de San Juan junto al fuego' : EVT ? ' te regala una Nochevieja junto al fuego' : ' te regala una lumbre'); t.classList.add('gifted'); if (!nyeCounting()) $('light').textContent = 'Enciéndela';
+    var t = $('hearthTitle'); t.textContent = who + (SJ ? ' te regala una noche de San Juan junto al fuego' : EVT ? ' te regala una Nochevieja junto al fuego' : ' te regala una lumbre'); t.classList.add('gifted'); $('giftTv').hidden = false; if (!nyeCounting()) $('light').textContent = 'Enciéndela';
     var note = (q.nota || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
     if (note) { var n = $('hearthNote'); n.textContent = '«' + note + '»'; n.hidden = false; n.dataset.gift = '1'; n.className = 'gift-note'; }
     var chip = $('times').querySelector('[data-min="' + (+q.min || 0) + '"]'); if (chip) chip.click();

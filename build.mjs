@@ -58,6 +58,10 @@ const propose = legal.email ? `mailto:${legal.email}?subject=${encodeURIComponen
 const suggestKey = config.suggestKey || '';
 const moreLinks = '  <a class="gift-link" href="/regala/"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="1.5"/><path d="M3 7h18v3H3z"/><path d="M12 7v13"/><path d="M12 7c-1.200-3-5-3.500-5-1.200C7 7 10 7 12 7zm0 0c1.200-3 5-3.500 5-1.200C17 7 14 7 12 7z"/></svg>Regala una lumbre</a>\n';
 
+// Formulario para preparar un regalo: el mismo en el panel de la portada y en /regala/.
+const giftOptions = [...scenes].sort((a, b) => a.name.localeCompare(b.name, 'es')).map((s) => `      <option value="${esc(s.id)}" data-name="${esc(s.name)}">${esc(s.name)} · ${esc(s.region)}</option>`).join('\n');
+const giftFormHtml = (await readFile('src/regalo-form.html', 'utf8')).split('{{OPTIONS}}').join(giftOptions);
+
 function page(scene, special) {
   if (special) return pageFrom(special);
   const title = scene ? `Lumbre en ${scene.name} (${scene.region}) · Lumbr.es` : 'Lumbr.es · Una pausa junto al fuego';
@@ -99,6 +103,7 @@ function pageFrom({ scene = null, title, desc, path, mode = null, hearth = 'Una 
     HELP_LEGAL: hasLegal ? '    <a href="/aviso-legal/">Aviso legal</a>\n    <a href="/privacidad/">Privacidad</a>\n' : '',
     ABOUT_HIDDEN: scene && scene.about ? '' : ' hidden',
     MORE_LINKS: moreLinks,
+    GIFT_FORM: giftFormHtml,
     LEGAL_LINKS: legalLinks,
     ANALYTICS: analytics,
   };
@@ -109,6 +114,7 @@ await rm('dist', { recursive: true, force: true });
 await mkdir('dist', { recursive: true });
 await cp('public', 'dist', { recursive: true });
 await cp('src/app.js', 'dist/app.js');
+await cp('src/regalo.js', 'dist/regalo.js');
 await cp('src/styles.css', 'dist/styles.css');
 await writeFile('dist/historias.json', JSON.stringify(stories));
 await writeFile('dist/index.html', page(null));
@@ -192,7 +198,7 @@ if (hasLegal) {
 }
 // Página para preparar un regalo: se indexa y lleva su propia imagen al compartir.
 {
-  const title = 'Regala una lumbre', desc = 'Regala una lumbre frente a un paisaje de España, lista para encender y poner en la tele durante la cena de Navidad.';
+  const title = 'Regala una lumbre', desc = 'Regala una lumbre frente a un paisaje de España: elige el lugar, escribe unas palabras y envía el enlace. Un rato de calma para alguien a quien quieres.';
   const img = existsSync('public/og-regala.jpg') ? '/og-regala.jpg' : '/og.jpg';
   const head = `<meta name="description" content="${esc(desc)}">
 <meta property="og:title" content="${esc(title)} · Lumbr.es">
@@ -208,8 +214,7 @@ if (hasLegal) {
 <meta name="twitter:image" content="${esc(site + img)}">
 `;
   const doc = legalTpl.replace('<meta name="robots" content="noindex">\n', head).replace('</body>', `${analytics}\n</body>`);
-  const options = [...scenes].sort((a, b) => a.name.localeCompare(b.name, 'es')).map((s) => `      <option value="${esc(s.id)}" data-name="${esc(s.name)}">${esc(s.name)} · ${esc(s.region)}</option>`).join('\n');
-  const body = (await readFile('src/regala.html', 'utf8')).split('{{OPTIONS}}').join(options);
+  const body = (await readFile('src/regala.html', 'utf8')).split('{{GIFT_FORM}}').join(giftFormHtml);
   await mkdir('dist/regala', { recursive: true });
   await writeFile('dist/regala/index.html', doc.split('{{TITLE}}').join(title).split('{{CANONICAL}}').join(esc(`${site}/regala/`)).split('{{BODY}}').join(body));
 }

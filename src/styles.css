@@ -133,6 +133,11 @@ body.embers .done { visibility: visible; opacity: 1; pointer-events: auto; trans
 .hearth h2.gifted { font-size: clamp(28px, 4.6vw, 46px); max-width: 18ch; }
 .gift-link { display: inline-flex; align-items: center; gap: 7px; margin-top: 4px; font-size: 14px; color: var(--ink); opacity: .85; text-underline-offset: 3px; text-decoration-color: rgba(244, 236, 226, .35); }
 .gift-link:hover { opacity: 1; }
+/* Regalo recibido: cómo verlo en la tele, bajo el botón de encender. */
+.gift-tv { padding: 4px 8px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 14px; opacity: .85; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(244, 236, 226, .35); cursor: pointer; }
+.gift-tv:hover, .gift-tv:focus-visible { opacity: 1; }
+/* Móvil tumbado: con un regalo abierto, solo lo que importa, para que quepa el titular. */
+@media (max-height: 480px) { .hearth:has(.gifted) .season, .hearth:has(.gifted) .gift-link { display: none; } .hearth:has(.gifted) { gap: 10px; } .hearth h2.gifted { max-width: min(56vw, 30ch); font-size: 26px; } .hearth .gift-note { margin-top: 0; } }
 /* Aviso de temporada (Nochevieja, San Juan), encima del título: no se confunde con «Regala una lumbre». */
 .season { display: inline-flex; align-items: center; gap: 7px; margin-bottom: -6px; padding: 6px 13px; border-radius: 99px; border: 1px solid rgba(255, 138, 61, .45); background: rgba(255, 138, 61, .1); color: var(--flame); font-size: 13px; text-decoration: none; transition: background .2s; }
 .season:hover { background: rgba(255, 138, 61, .2); }
@@ -186,6 +191,19 @@ body.embers .done { visibility: visible; opacity: 1; pointer-events: auto; trans
 .linkbox .btn.copied .i-done { display: block; color: var(--flame); }
 .giftout .suggest-note { min-height: 1.3em; margin: 6px 0 0; font-size: 13px; }
 .giftout .btn { color: var(--ink); text-decoration: none; }
+.giftout h2:focus { outline: none; }
+.giftout-back { margin-top: 14px; padding: 4px 0; border: 0; background: none; color: var(--ash); font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.giftout-back:hover { color: var(--ink); }
+/* El mismo formulario, en el panel de la portada. */
+.giftbox { width: min(92vw, 420px); }
+.gift-scroll { overflow-y: auto; padding: 0 3px 3px; margin: 0 -3px; }
+.giftbox .suggest { max-width: none; margin-top: 0; }
+.giftbox .giftmaker .light { justify-self: stretch; padding: 12px 24px; font-size: 16px; box-shadow: none; }
+.giftbox #gmMsg:empty { min-height: 0; }
+.giftbox .giftout { margin: 0; padding: 0; border: 0; background: none; max-width: none; }
+.giftbox .giftout h2 { font-size: 20px; color: var(--flame); margin-bottom: 4px; }
+.giftbox .giftout p { font-size: 14px; }
+.giftbox .linkbox { margin-top: 8px; }
 .giftout-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
 .suggest { display: grid; gap: 8px; max-width: 440px; margin-top: 10px; }
 .suggest label { font-size: 14px; color: #d9d1c6; margin-top: 6px; }
@@ -417,7 +435,14 @@ body.fs .help { opacity: 0; transition: opacity .6s ease; }
 body.fs .help:hover, body.fs .help:focus-within { opacity: 1; }
 @media (max-width: 760px) { .help { left: 12px; bottom: calc(var(--bar) + 8px); } }
 /* Créditos de la foto y del sonido, al pie del panel «Sobre…». */
-.about-credits { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
+.about-credits { margin-top: 14px; padding-top: 4px; border-top: 1px solid var(--line); }
+.about-credits summary { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; font-size: 13px; color: var(--ash); cursor: pointer; list-style: none; }
+.about-credits summary::-webkit-details-marker { display: none; }
+.about-credits summary:hover { color: var(--ink); }
+.about-credits summary:focus-visible { outline: 2px solid var(--flame); outline-offset: 2px; border-radius: 4px; }
+.about-credits summary svg { flex: none; transition: transform .2s; }
+.about-credits[open] summary svg { transform: rotate(180deg); }
+.credits-list { max-height: 30vh; overflow-y: auto; }
 .about-credits p { margin: 0 0 4px; font-size: 12px; line-height: 1.5; color: var(--ash); }
 .about-credits p:empty { display: none; }
 .about-credits a { color: inherit; }
