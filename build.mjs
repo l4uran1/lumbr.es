@@ -67,14 +67,40 @@ function page(scene, special) {
   if (special) return pageFrom(special);
   const title = scene ? `Lumbre en ${scene.name} (${scene.region}) · Lumbr.es` : 'Lumbr.es · Una pausa junto al fuego';
   const desc = scene
-    ? `Enciende una lumbre frente a ${scene.name}, ${scene.region}. Fuego, sonido de leña y un temporizador para parar un rato.`
-    : 'Una chimenea frente a paisajes de España. Enciende la lumbre, elige cuánto dura y para un rato.';
+    ? `Enciende una lumbre frente a ${scene.name}, ${scene.region}${scene.story ? `, y escucha «${scene.story}», una historia del lugar` : ''}. Fuego, sonido de leña y un temporizador para parar un rato.`
+    : `Una chimenea virtual frente a ${scenes.length} paisajes de España, con su sonido y sus historias. Gratis y sin registro: enciende la lumbre, elige cuánto dura y para un rato.`;
   return pageFrom({ scene, title, desc, path: scene ? `/${scene.id}/` : '/' });
 }
 // Página a partir de sus datos: un paisaje, la portada o una página especial (como /nochevieja/, con su propio modo).
 // Botones de duración: en minutos, con uno elegido de entrada.
 const minLabel = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60}` : ''}`);
 const timesHtml = (list, def) => list.map((m) => `    <button class="chip" data-min="${m}" aria-pressed="${m === def}">${minLabel(m)}</button>\n`).join('');
+// Datos estructurados (schema.org, JSON-LD): qué es la web y, en cada lugar, de qué sitio real se trata y su historia.
+// No se ven; los leen los buscadores y los asistentes que buscan en la web. config.youtube (la URL del canal) va en sameAs.
+const youtube = config.youtube || '';
+const webApp = {
+  '@type': 'WebApplication', '@id': `${site}/#app`, name: 'Lumbr.es', url: `${site}/`, inLanguage: 'es',
+  description: `Chimenea virtual gratuita frente a ${scenes.length} paisajes de España, con el sonido de cada lugar, historias narradas y temporizador. Sin registro ni anuncios.`,
+  applicationCategory: 'LifestyleApplication', operatingSystem: 'Web', isAccessibleForFree: true,
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+  ...(youtube ? { sameAs: [youtube] } : {}),
+};
+function ldjson(scene, title, desc, path) {
+  const graph = [{ '@type': 'WebSite', '@id': `${site}/#web`, name: 'Lumbr.es', url: `${site}/`, inLanguage: 'es' }];
+  if (path === '/') graph.push(webApp);
+  else {
+    const pg = { '@type': 'WebPage', name: title, url: site + path, description: desc, inLanguage: 'es', isPartOf: { '@id': `${site}/#web` } };
+    if (scene) {
+      pg.about = { '@type': 'Place', name: scene.name,
+        address: { '@type': 'PostalAddress', addressRegion: scene.region, addressCountry: 'ES' },
+        ...(scene.at ? { geo: { '@type': 'GeoCoordinates', latitude: scene.at[0], longitude: scene.at[1] } } : {}) };
+      if (scene.story) pg.hasPart = { '@type': 'CreativeWork', name: scene.story, inLanguage: 'es', genre: 'Historia narrada',
+        audio: { '@type': 'AudioObject', contentUrl: `${site}/audio/historias/${scene.id}.m4a`, encodingFormat: 'audio/mp4' } };
+    }
+    graph.push(pg);
+  }
+  return `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')}</script>\n`;
+}
 function pageFrom({ scene = null, title, desc, path, mode = null, hearth = 'Una pausa junto al fuego', note = '', times = [10, 30], def = 10 }) {
   const data = JSON.stringify({ scenes, config, initial: scene ? scene.id : null, mode }).replace(/</g, '\\u003c');
   const vars = {
@@ -107,6 +133,7 @@ function pageFrom({ scene = null, title, desc, path, mode = null, hearth = 'Una 
     GIFT_FORM: giftFormHtml,
     LEGAL_LINKS: legalLinks,
     ANALYTICS: analytics,
+    LDJSON: ldjson(scene, title, desc, path),
   };
   return Object.entries(vars).reduce((html, [k, v]) => html.split(`{{${k}}}`).join(v), tpl);
 }
@@ -192,7 +219,7 @@ if (hasLegal) {
   })();
   </script>
 ` : mailLine;
-  const others = '  <h2 id="otras">Otras lumbres</h2>\n  <p class="others"><a href="/dormir/">Para dormir</a> · <a href="/concentrarte/">Para concentrarte</a> · <a href="/nochevieja/">Nochevieja</a> · <a href="/san-juan/">San Juan</a> · <a href="/regala/">Para regalar</a></p>\n';
+  const others = '  <h2 id="otras">Otras lumbres</h2>\n  <p class="others"><a href="/dormir/">Para dormir</a> · <a href="/concentrarte/">Para concentrarte</a> · <a href="/nochevieja/">Nochevieja</a> · <a href="/san-juan/">San Juan</a> · <a href="/regala/">Para regalar</a></p>\n  <p class="others"><a href="/que-es/">Qué es lumbr.es</a></p>\n';
   const body = `  <p>Elige dónde quieres encender la lumbre.</p>\n  <ul class="places">\n${items}\n  </ul>\n` + others + (form ? `  <h2 id="proponer">¿Echas de menos un lugar?</h2>\n${form}` : '');
   await mkdir('dist/lugares', { recursive: true });
   await writeFile('dist/lugares/index.html', doc.replace('</body>', `${analytics}\n</body>`).split('{{TITLE}}').join('Lugares').split('{{CANONICAL}}').join(esc(`${site}/lugares/`)).split('{{BODY}}').join(body));
@@ -219,8 +246,35 @@ if (hasLegal) {
   await mkdir('dist/regala', { recursive: true });
   await writeFile('dist/regala/index.html', doc.split('{{TITLE}}').join(title).split('{{CANONICAL}}').join(esc(`${site}/regala/`)).split('{{BODY}}').join(body));
 }
+// «Qué es lumbr.es»: la explicación y las preguntas frecuentes, en una página aparte para no añadir texto a la portada.
+// Se indexa y la leen buscadores y asistentes. El texto está en src/que-es.html.
+{
+  const desc = `Qué es Lumbr.es: una chimenea virtual gratuita frente a ${scenes.length} paisajes de España, con su sonido y una historia de cada lugar. Para parar un rato, dormir, concentrarte o regalar.`;
+  const doc = legalTpl.replace('<meta name="robots" content="noindex">\n', `<meta name="description" content="${esc(desc)}">\n${ldjson(null, 'Qué es lumbr.es', desc, '/que-es/').replace('"@graph":[', `"@graph":[${JSON.stringify(webApp).replace(/</g, '\\u003c')},`)}`).replace('</body>', `${analytics}\n</body>`);
+  const yt = youtube ? `  <h2>En YouTube</h2>\n  <p>En el <a href="${esc(youtube)}" rel="noopener">canal de Lumbr.es</a> hay vídeos de una hora con el fuego y el sonido de algunos lugares, y sus historias en vídeos cortos.</p>\n` : '';
+  const body = (await readFile('src/que-es.html', 'utf8')).split('{{N}}').join(String(scenes.length)).split('{{YOUTUBE}}').join(yt);
+  await mkdir('dist/que-es', { recursive: true });
+  await writeFile('dist/que-es/index.html', doc.split('{{TITLE}}').join('Qué es lumbr.es').split('{{CANONICAL}}').join(esc(`${site}/que-es/`)).split('{{BODY}}').join(body));
+}
+// llms.txt: resumen de la web para asistentes de IA (formato propuesto en llmstxt.org), con un enlace por lugar.
+await writeFile('dist/llms.txt', [
+  '# Lumbr.es', '',
+  `> Chimenea virtual gratuita en español: una lumbre frente a ${scenes.length} paisajes de España, con el sonido de cada lugar, una historia narrada y un temporizador. Sin registro, sin anuncios y sin cookies propias. Funciona en el móvil, el ordenador y la tele.`, '',
+  'Sirve para parar un rato, para dormir, para concentrarse con sesiones de 25 o 50 minutos y para regalar una lumbre a alguien con un mensaje. También tiene lumbres especiales para Nochevieja (con las campanadas) y la noche de San Juan.', '',
+  '## Páginas', '',
+  `- [Portada](${site}/): enciende una lumbre de 10 o 30 minutos frente a un paisaje al azar.`,
+  `- [Qué es lumbr.es](${site}/que-es/): explicación y preguntas frecuentes.`,
+  `- [Todos los lugares](${site}/lugares/)`,
+  `- [Regala una lumbre](${site}/regala/): elige lugar y duración, escribe unas palabras y envía el enlace.`,
+  `- [Para dormir](${site}/dormir/)`, `- [Para concentrarte](${site}/concentrarte/)`,
+  `- [Nochevieja junto al fuego](${site}/nochevieja/)`, `- [Noche de San Juan](${site}/san-juan/)`, '',
+  '## Lugares', '',
+  ...[...scenes].sort((a, b) => a.name.localeCompare(b.name, 'es')).map((s) => `- [${s.name} (${s.region})](${site}/${s.id}/)${s.story ? `: historia «${s.story}»` : ''}`),
+  ...(youtube ? ['', '## Vídeos', '', `- [Canal de YouTube](${youtube}): vídeos de una hora con el fuego y el sonido de cada lugar, e historias en vídeos cortos.`] : []),
+  '',
+].join('\n'));
 // Las páginas legales llevan noindex: no van en el sitemap (Google lo marca como error).
-const urls = ['/', '/regala/', '/nochevieja/', '/dormir/', '/concentrarte/', '/san-juan/', '/lugares/', ...scenes.map((s) => `/${s.id}/`)].map((u) => `  <url><loc>${site}${u}</loc></url>`).join('\n');
+const urls = ['/', '/regala/', '/nochevieja/', '/dormir/', '/concentrarte/', '/san-juan/', '/lugares/', '/que-es/', ...scenes.map((s) => `/${s.id}/`)].map((u) => `  <url><loc>${site}${u}</loc></url>`).join('\n');
 await writeFile('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
 await writeFile('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${site}/sitemap.xml\n`);
 console.log(`dist/ listo: ${scenes.length} paisajes.`);
