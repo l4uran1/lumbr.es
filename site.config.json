@@ -8,11 +8,16 @@
     {"file": "piano-lejano.m4a", "title": "Piano · Lejano", "credit": "Calm Ambient Piano Loop", "author": "Jadis0x", "url": "https://freesound.org/people/Jadis0x/sounds/832628/", "license": "CC0"},
     {"file": "guitarra-entre-suenos.m4a", "title": "Guitarra · Entre sueños", "credit": "DreamyAtmosphericGuitarMusic", "author": "Akkaittou", "url": "https://freesound.org/people/Akkaittou/sounds/829559/", "license": "CC BY 4.0"},
     {"file": "jazz-de-madrugada.m4a", "title": "Jazz · De madrugada", "credit": "Love in the Bar, Late Jazz Piano y Summer night piano solo", "author": "szegvari", "url": "https://freesound.org/people/szegvari/sounds/583527/", "license": "CC0"},
-    {"file": "soul-con-lluvia.m4a", "title": "Soul · Tarde de lluvia", "credit": "Dusty rhodes neo soul loop 75bpm", "author": "modcam.music", "url": "https://freesound.org/people/modcam.music/sounds/676586/", "license": "CC0"},
+    {"file": "soul-con-lluvia.m4a", "title": "Soul · Tarde de lluvia", "credit": "Dusty rhodes neo soul loop 75bpm", "author": "modcam.music", "url": "https://freesound.org/people/modcam.music/sounds/676586/", "license": "CC0", "youtube": false},
     {"file": "soul-lento.m4a", "title": "Soul · Sin prisa", "credit": "SpeakEasy", "author": "Bigvegie", "url": "https://freesound.org/people/Bigvegie/sounds/592587/", "license": "CC0"},
     {"file": "estrellas-perdidas.m4a", "title": "Lo-fi · Estrellas perdidas", "credit": "Chill Lofi - lost stars", "author": "noel.wav", "url": "https://freesound.org/people/noel.wav/sounds/680400/", "license": "CC0"},
     {"file": "tarde-tranquila.m4a", "title": "Chill · Tarde tranquila", "credit": "FiLo-Chillare", "author": "AngeloRizzo", "url": "https://freesound.org/people/AngeloRizzo/sounds/652558/", "license": "CC0"},
-    {"file": "bossa-nocturna.m4a", "title": "Bossa · De noche", "credit": "cool funky night time bossa nova guitar vibe", "author": "NomisYlad", "url": "https://freesound.org/people/NomisYlad/sounds/822773/", "license": "CC BY 4.0"}
+    {"file": "bossa-nocturna.m4a", "title": "Bossa · De noche", "credit": "cool funky night time bossa nova guitar vibe", "author": "NomisYlad", "url": "https://freesound.org/people/NomisYlad/sounds/822773/", "license": "CC BY 4.0"},
+    {"file": "piano-al-anochecer.m4a", "title": "Piano · Al anochecer", "credit": "evening piano", "author": "Nick_Simon-Adams", "url": "https://freesound.org/people/Nick_Simon-Adams/sounds/587151/", "license": "CC BY 4.0"},
+    {"file": "guitarra-al-atardecer.m4a", "title": "Guitarra · Al atardecer", "credit": "Ambient Acoustic", "author": "StrangerEight", "url": "https://freesound.org/people/StrangerEight/sounds/148695/", "license": "CC BY 4.0"},
+    {"file": "piano-improvisado.m4a", "title": "Piano · Improvisado", "credit": "piano mood jam", "author": "Nick_Simon-Adams", "url": "https://freesound.org/people/Nick_Simon-Adams/sounds/753946/", "license": "CC BY 4.0"},
+    {"file": "gotas-de-agua.m4a", "title": "Lo-fi · Gotas de agua", "credit": "Water Drops - Hip Hop Track", "author": "shortiefoeva2", "url": "https://freesound.org/people/shortiefoeva2/sounds/405219/", "license": "CC BY 4.0"},
+    {"file": "guitarra-junto-al-fuego.m4a", "title": "Guitarra · Junto al fuego", "credit": "acoustic", "author": "UncleSigmund", "url": "https://freesound.org/people/UncleSigmund/sounds/42218/", "license": "CC BY 4.0"}
   ],
   "fireAudioLoop": [
     0.5,

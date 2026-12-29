@@ -305,8 +305,12 @@ function sonido() {
     ff(['-i', join(ROOT, 'public/audio/lugares', snd.file), '-af', `silenceremove=start_periods=1:start_threshold=-90dB,atrim=0:${snd.len}`, '-ar', '48000', '-ac', '2', wav('lugar')]);
     capas.push([loop('lugar'), `volume=${(.9 * (snd.vol || 1)).toFixed(3)}`]);
   }
-  if (opt.musica && cfg.music?.length) {
-    const orden = cfg.music.map((m) => m.file).sort(() => Math.random() - .5);
+  // Música: la de la web, menos las pistas marcadas con "youtube": false en site.config.json (Content ID las reclama en
+  // YouTube porque alguien las usó dentro de una canción registrada, aunque su licencia permita usarlas).
+  const pistas = (cfg.music || []).filter((m) => m.youtube !== false);
+  if (opt.musica && pistas.length) {
+    const orden = pistas.map((m) => m.file).sort(() => Math.random() - .5);
+    log('Música, en este orden: ' + orden.map((f) => f.replace(/\.m4a$/, '')).join(', '));
     writeFileSync(join(work, 'musica.txt'), orden.map((f) => `file '${join(ROOT, 'public/audio/musica', f).replace(/'/g, "'\\''")}'`).join('\n'));
     ff(['-f', 'concat', '-safe', '0', '-i', join(work, 'musica.txt'), '-ar', '48000', '-ac', '2', wav('musica')]);
     capas.push([loop('musica'), 'volume=0.4']);
