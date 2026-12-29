@@ -29,7 +29,8 @@ const moreCredits = [
 ].filter(Boolean).join(' ');
 
 // Analítica. Vercel Web Analytics (analyticsScript) cuenta visitas; sus eventos propios solo se guardan en el plan de pago.
-// Umami Cloud (umamiId = "website ID") es gratuito, sin cookies, y sí guarda los eventos. Cada uno se incluye solo si está configurado.
+// Umami Cloud (umamiId = "website ID") es gratuito, sin cookies, y sí guarda los eventos. Solo cuenta en el dominio de
+// siteUrl (data-domains): las pruebas en local o en otras direcciones no entran en las estadísticas. Cada uno se incluye solo si está configurado.
 // Todas las páginas envían sus eventos con window.lumbreEvent(nombre, datos), que reparte a lo que haya.
 const umamiId = config.umamiId || '';
 const analytics = (config.analyticsScript || umamiId) ? [
@@ -42,7 +43,7 @@ const analytics = (config.analyticsScript || umamiId) ? [
   '};',
   '</script>',
   config.analyticsScript ? `<script defer src="${esc(config.analyticsScript)}"></script>` : '',
-  umamiId ? `<script defer src="https://cloud.umami.is/script.js" data-website-id="${esc(umamiId)}" data-exclude-hash="true" data-exclude-search="true"></script>` : '',
+  umamiId ? `<script defer src="https://cloud.umami.is/script.js" data-website-id="${esc(umamiId)}" data-domains="${esc(new URL(site).hostname)}" data-exclude-hash="true" data-exclude-search="true"></script>` : '',
 ].filter(Boolean).join('\n') : '';
 // Páginas legales: solo se generan (y se enlazan) cuando site.config.json -> legal trae titular y correo.
 const legal = config.legal || {};
@@ -74,7 +75,7 @@ function page(scene, special) {
 // Botones de duración: en minutos, con uno elegido de entrada.
 const minLabel = (m) => (m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ` ${m % 60}` : ''}`);
 const timesHtml = (list, def) => list.map((m) => `    <button class="chip" data-min="${m}" aria-pressed="${m === def}">${minLabel(m)}</button>\n`).join('');
-function pageFrom({ scene = null, title, desc, path, mode = null, hearth = 'Una pausa junto al fuego', note = '', times = [5, 30, 120], def = 5 }) {
+function pageFrom({ scene = null, title, desc, path, mode = null, hearth = 'Una pausa junto al fuego', note = '', times = [10, 30], def = 10 }) {
   const data = JSON.stringify({ scenes, config, initial: scene ? scene.id : null, mode }).replace(/</g, '\\u003c');
   const vars = {
     TITLE: esc(title),

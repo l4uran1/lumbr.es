@@ -86,3 +86,14 @@ Comando de build `node build.mjs`, carpeta de salida `dist`.
 
 - **Vercel:** importa el repositorio; `vercel.json` ya lo configura.
 - **Cloudflare Pages:** conecta el repositorio e indica ese comando y esa carpeta.
+
+**Vídeos para YouTube.** Con `?grabar` (por ejemplo `/valle-de-aran/?grabar&tiempo=nieve&hora=noche`) la página queda solo con el paisaje y el fuego: se enciende sola, no se consume, no cambia de paisaje, no muestra avisos ni el contador y no cuenta en la analítica. Opciones: `tiempo=nieve|lluvia|niebla`, `hora=noche|tarde|dia|manana` y `velocidad=0|1|2`. Sirve para grabar la pantalla a mano (OBS), pero lo cómodo es el script, que graba un bucle fotograma a fotograma con Chrome sin abrir ventana, lo cierra con un fundido que no se nota, mezcla el sonido con ffmpeg a partir de los mismos archivos de la web y lo alarga hasta la duración pedida. Al final, el sonido se apaga poco a poco, la imagen funde a negro y aparece «lumbr.es»:
+
+```bash
+node scripts/grabar-video.mjs valle-de-aran --tiempo nieve --horas 1                 # videos/valle-de-aran-1h.mp4
+node scripts/grabar-video.mjs valle-de-aran --tiempo nieve --horas 3 --musica --reusar  # otra versión sin volver a grabar
+```
+
+El fuego empieza lento y va cambiando de velocidad (lenta, intermedia y rápida, como en la web), con el sonido a la par: cada velocidad es un bucle grabado aparte y, al pasar de una a otra, se funden durante 30 s. Con `--velocidad 0|1|2` todo el vídeo va a una sola velocidad.
+
+Necesita ffmpeg y Chrome (el de Playwright, `npx playwright install chromium`, Google Chrome o la ruta en `CHROME`). Grabar los tres bucles de 168 s (a la vez) lleva unos 15 minutos; se guardan en `videos/` y `--reusar` los aprovecha. Con `--tiempo lluvia` el sonido lleva también la lluvia. La carpeta `videos/` no se sube al repositorio. En la descripción del vídeo hay que citar lo que tenga licencia CC BY (el sonido del lugar y, con `--musica`, las pistas de Akkaittou y NomisYlad). Los vídeos no usan el tiempo real (Open-Meteo no permite el uso comercial gratis).

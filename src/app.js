@@ -52,6 +52,11 @@
   // Para concentrarse: sin cambios de paisaje ni avisos que distraigan; al terminar, una campana suave.
   var CONF = { dormir: { fixed: true, quiet: true }, concentrarte: { fixed: true, quiet: true } }[MODE] || {};
   if (MODE) document.body.classList.add('mode-' + MODE);
+  // Modo grabación (?grabar), para vídeos: solo el paisaje y el fuego, encendido solo y sin fin, sin avisos, sin analítica,
+  // sin contador y sin cambiar de paisaje. Opciones: &tiempo=nieve|lluvia|niebla, &hora=noche|tarde|dia|manana y
+  // &velocidad=0|1|2 (rápida, intermedia, baja). scripts/grabar-video.mjs lo usa para generar los vídeos.
+  var REC = /[?&]grabar\b/.test(location.search), RECQ = REC ? new URLSearchParams(location.search) : null;
+  if (REC) { document.body.classList.add('rec'); CONF = { fixed: true, quiet: true }; }
 
   /* ---------- Paisajes ---------- */
   // Cada paisaje puede tener varias fotos (scenes.json -> images) y se elige una al azar.
@@ -170,6 +175,7 @@
   }
   function skyTone() {
     var h = new Date().getHours(), t = h >= 6 && h < 10 ? 'manana' : h >= 10 && h < 18 ? 'dia' : h >= 18 && h < 21 ? 'tarde' : 'noche';
+    if (REC && /^(manana|dia|tarde|noche)$/.test(RECQ.get('hora') || '')) t = RECQ.get('hora');
     backdrop.classList.remove('t-manana', 't-dia', 't-tarde', 't-noche'); backdrop.classList.add('t-' + t);
   }
   skyTone(); setInterval(skyTone, 5 * 60 * 1000);
@@ -182,6 +188,7 @@
     WEBP = webpTest.width === 1;
     loadLogs();
     if (first) showScene(first, null, true); else showScene(randomScene(), null, true); // la portada se queda en lumbr.es
+    if (REC) { st.total = 1e9; ignite(); }
   };
   webpTest.src = 'data:image/webp;base64,UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==';
   addEventListener('popstate', function () { var s = byPath(); if (s && s !== cur) showScene(s); });
@@ -192,17 +199,20 @@
 
   /* ---------- Estado de la lumbre ---------- */
   // Analítica: eventos con nombre; si el script no está cargado, no hace nada.
-  function logEvent(name, data) { try { if (window.lumbreEvent) window.lumbreEvent(name, data); } catch (e) {} }
+  function logEvent(name, data) { if (REC) return; try { if (window.lumbreEvent) window.lumbreEvent(name, data); } catch (e) {} }
   function setState(c) { var b = document.body.classList; b.remove('lit', 'unlit', 'embers'); c.split(' ').forEach(function (x) { b.add(x); }); storyMark(); }
   // El mensaje de fin de lumbre nace oculto en el HTML y se habilita aquí, ya con los estilos cargados.
   $('done').hidden = false;
   var st = { lit: false, embers: false, total: 5 * 60, left: 5 * 60, level: 0, boost: 0 };
   var pressed = $('times').querySelector('[aria-pressed="true"]');
   if (pressed) { st.total = st.left = st.picked = +pressed.dataset.min * 60; $('clock').textContent = fmt(st.left); }
+  // Al consumirse, «+5 min» junto al reloj la vuelve a encender; «Encender otra» solo queda en Concentrarte (otra sesión).
+  if (MODE !== 'concentrarte') $('again').hidden = true;
   if (MODE === 'concentrarte') { $('done').querySelector('h2').textContent = 'Sesión terminada'; $('done').querySelector('p').textContent = 'Buen trabajo. Descansa unos minutos antes de la siguiente.'; $('again').textContent = 'Otra sesión'; }
   var noteT, sayCount = 0;
   // Aviso breve. Con "link" añade un enlace (se usa para la propina) y se queda algo más de tiempo.
   function say(t, link) {
+    if (REC) return;
     var n = $('note'); n.hidden = false; n.textContent = t;
     if (link) { var l = document.createElement('a'); l.href = link.url; if (!link.same) { l.target = '_blank'; l.rel = 'noopener'; } l.textContent = link.text; n.appendChild(l); }
     sayCount++;
@@ -309,7 +319,15 @@
     var t = $('hearthTitle'); t.textContent = who + (SJ ? ' te regala una noche de San Juan junto al fuego' : EVT ? ' te regala una Nochevieja junto al fuego' : ' te regala una lumbre'); t.classList.add('gifted'); $('giftTv').hidden = false; if (!nyeCounting()) $('light').textContent = 'Enciéndela';
     var note = (q.nota || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
     if (note) { var n = $('hearthNote'); n.textContent = '«' + note + '»'; n.hidden = false; n.dataset.gift = '1'; n.className = 'gift-note'; }
-    var chip = $('times').querySelector('[data-min="' + (+q.min || 0) + '"]'); if (chip) chip.click();
+    // Si la duración del regalo no está entre las de la página (los regalos de 2 h, o los antiguos de 5 min), se añade su botón.
+    var gm = Math.round(+q.min || 0), chip = $('times').querySelector('[data-min="' + gm + '"]');
+    if (!chip && gm >= 1 && gm <= 240) {
+      chip = document.createElement('button'); chip.className = 'chip'; chip.dataset.min = gm; chip.setAttribute('aria-pressed', 'false');
+      chip.textContent = gm < 60 ? gm + ' min' : Math.floor(gm / 60) + ' h' + (gm % 60 ? ' ' + (gm % 60) : '');
+      var after = [].filter.call($('times').children, function (c) { return +c.dataset.min > gm; })[0];
+      $('times').insertBefore(chip, after || null); // en su orden
+    }
+    if (chip) chip.click();
     logEvent('Abre un regalo');
   })();
   function ignite(auto) {
@@ -318,7 +336,8 @@
     // Nochevieja, llegando ya pasada la medianoche (y antes de las 00:10): arde lo que queda hasta las 00:10, como la de todos.
     else if (auto === true && NYE && toMidnight() <= 0) { st.total = Math.max(20, Math.ceil(AFTER + toMidnight())); st.tailMax = Math.min(60, st.total); }
     st.lit = true; st.embers = false; st.left = st.total; sceneT = 0; litT = 0; marks = {}; setState('lit'); audioStart();
-    logEvent('Enciende la lumbre', { minutos: Math.round(st.total / 60), paisaje: cur ? cur.id : '' });
+    if (auto === 'leño') logEvent('Echa un leño', { tras: 'consumirse' });
+    else logEvent('Enciende la lumbre', { minutos: Math.round(st.total / 60), paisaje: cur ? cur.id : '' });
     playFire();
     keepAwake();
     liveStart();
@@ -362,6 +381,13 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { menuOpen(false); placeLink.focus(); } });
   $('again').onclick = function () { giftReset(); storyStop(); st.lit = false; st.embers = false; setState('unlit'); st.total = st.picked || st.total; st.left = st.total; $('clock').textContent = fmt(st.left); };
   $('log').onclick = function () {
+    // Consumida, el leño la vuelve a encender cinco minutos (en Nochevieja y San Juan el botón no se ve).
+    // Es gratis, como mientras arde, y el aviso ofrece la propina al lado.
+    if (st.embers && !EVT) {
+      st.total = 300; ignite('leño'); st.boost = 1; crackle(1); crackle(.8);
+      say('Un leño más: 5 minutos extra.', CFG.tipUrl ? { url: CFG.tipUrl, text: '¿Invitas tú a uno?' } : null);
+      return;
+    }
     if (!st.lit || st.embers) { say('Primero enciende la lumbre.'); return; }
     st.boost = 1; st.left += 300; st.total = Math.max(st.total, st.left);
     crackle(1); crackle(.8); logEvent('Echa un leño');
@@ -832,6 +858,7 @@
   // Por defecto, intermedia (1).
   st.speed = 1;
   try { var sv = localStorage.getItem('lumbres.speed'); if (sv !== null && SPEEDS[+sv]) st.speed = +sv; } catch (e) {}
+  if (REC && SPEEDS[+RECQ.get('velocidad')]) st.speed = +RECQ.get('velocidad');
   function setSpeed(i, tell, keep) {
     st.speed = i; var sp = SPEEDS[i];
     segMark('speedSeg', i);
@@ -1359,13 +1386,14 @@
   function weatherShow() {
     var d = cur && WX && WX[cur.id]; wx = d && wxOn && !EVT ? wxKind(d.c) : null;
     if (wx) wx.wind = Math.max(-1, Math.min(1, (d.w || 0) / 60));
-    $('placeNow').hidden = !wx; $('placeNow').textContent = wx ? 'Ahora, ' + Math.round(d.t) + '° y ' + wx.t : '';
+    if (REC) { var f = RECQ.get('tiempo'); wx = { nieve: { t: '', snow: .7 }, lluvia: { t: '', rain: .7 }, niebla: { t: '', fog: 1 } }[f] || null; if (wx) wx.wind = .1; }
+    $('placeNow').hidden = !wx || REC; $('placeNow').textContent = wx && !REC ? 'Ahora, ' + Math.round(d.t) + '° y ' + wx.t : '';
     document.querySelector('.stage').classList.toggle('foggy', Boolean(wx && wx.fog));
     wxCv.hidden = !(wx && (wx.rain || wx.snow)); drops = [];
     rainSound();
   }
   function weatherLoad() {
-    if (EVT || document.hidden) return;
+    if (EVT || REC || document.hidden) return;
     fetch('/api/tiempo/').then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (j) { WX = j; weatherShow(); }).catch(function () {});
   }
@@ -1436,7 +1464,7 @@
     });
   }
   function liveStart() {
-    if (liveId) return;
+    if (liveId || REC) return;
     var a = new Uint8Array(8); try { crypto.getRandomValues(a); } catch (e) { return; }
     liveId = [].map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
     livePing(); clearInterval(liveT); liveT = setInterval(livePing, 120000);
@@ -1461,7 +1489,7 @@
     if (k === ' ') {
       if (tag === 'BUTTON' || tag === 'A') return; // el espacio pulsa el botón enfocado, como siempre
       e.preventDefault(); if (NYE) return;
-      if (st.embers) { if (MODE !== 'dormir') $('again').click(); } else if (st.lit) $('log').click(); else if (!$('light').hidden) $('light').click();
+      if (st.embers) { if (MODE === 'concentrarte') $('again').click(); else if (MODE !== 'dormir') $('log').click(); } else if (st.lit) $('log').click(); else if (!$('light').hidden) $('light').click();
     }
     else if (k === 'f') $('full').click();
     else if (k === 'arrowright' && !NYE) $('nextScene').click();

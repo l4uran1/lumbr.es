@@ -407,8 +407,8 @@ body.mode-nochevieja .done p { color: var(--ink); }
 .log { height: 30px; padding: 0 11px; border-radius: 99px; border: 1px solid var(--ember); background: none; color: var(--flame); font: inherit; font-size: 13px; font-weight: 500; white-space: nowrap; }
 .log:hover { background: rgba(255, 138, 61, .14); }
 /* Con la lumbre apagada (o ya en brasas) no se puede echar un leño ni soltar nada al fuego: no se muestran. */
-body:not(.lit) #log, body:not(.lit) #burn, body.embers #log, body.embers #burn { display: none; }
-body:not(.lit) .timer, body.embers .timer { padding-right: 14px; }
+body:not(.lit) #log, body:not(.lit) #burn, body.embers #burn, body.mode-sanjuan.embers #log { display: none; }
+body:not(.lit) .timer, body.mode-sanjuan.embers .timer { padding-right: 14px; }
 @media (hover: hover) {
   .bar [data-tip]:hover::after, .bar [data-tip]:focus-visible::after { content: attr(data-tip); position: absolute; bottom: calc(100% + 9px); left: 50%; transform: translateX(-50%); padding: 5px 9px; border-radius: 7px; background: rgba(12, 10, 9, .92); border: 1px solid var(--line); color: var(--ink); font-size: 12px; white-space: nowrap; pointer-events: none; }
   .bar [data-tip][aria-expanded="true"]::after { display: none; }
@@ -510,3 +510,7 @@ body.mode-dormir.lit .live { opacity: .15; }
 .keys dd { margin: 0; }
 @media (hover: hover) and (pointer: fine) { .keys { display: block; } }
 @media (max-width: 520px) { .place .place-now { font-size: 12px; } .story-btn { margin-top: 6px; } .hearth { inset: 176px 0 30% 0; } }
+
+/* Modo grabación (?grabar): solo el paisaje, el fuego y sus chispas; sin cabecera, barra, avisos ni puntero. */
+body.rec > :not(.stage):not(.spark) { display: none !important; }
+body.rec, body.rec * { cursor: none !important; }
