@@ -246,6 +246,11 @@ body.mode-dormir .done { display: none; }
 /* Nochevieja: la lumbre va sola (se enciende, arde hasta medianoche y da las campanadas). La barra se queda, con la
    cuenta atrás en el reloj, pero sin «+5 min»: la hora de apagarse la marcan las campanadas. */
 body.mode-nochevieja .log { display: none; }
+/* Encendida, hasta las 23:55: en el centro, solo la cuenta atrás grande. Hasta medianoche, el reloj de la barra sobra. */
+body.nye-cd .hearth { opacity: 1; visibility: visible; transition: opacity .9s ease; }
+body.nye-cd .hearth > :not(#nyeCount) { display: none; }
+body.nye-cd .nye-count { text-shadow: 0 0 18px rgba(0, 0, 0, .8), 0 1px 3px rgba(0, 0, 0, .6); }
+body.nye-pre .bar .timer { display: none; }
 .doc-page .others a { margin: 0 2px; }
 
 @media (max-width: 520px) {

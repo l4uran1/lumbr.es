@@ -682,10 +682,16 @@
     NYE_EVENTS.push({ at: AFTER, f: function () { nyeBox.classList.add('fade'); setTimeout(function () { nyeBox.hidden = true; }, 1300); } });
   }
   NYE_EVENTS.sort(function (a, b) { return a.at - b.at; });
-  var nyeIdx = 0;
+  var nyeIdx = 0, cdOn = false;
   function nyeTick(dt) {
     if (!EVT) return;
     var s = -toMidnight();
+    // Nochevieja encendida: la cuenta atrás grande sigue en el centro (sin el resto de la pantalla de inicio) hasta
+    // «Prepara las uvas», que trae su propia cuenta atrás.
+    var cd = NYE && st.lit && !st.embers && s < PREP;
+    if (cd !== cdOn) { cdOn = cd; document.body.classList.toggle('nye-cd', cd); if (cd) { $('nyeCount').hidden = false; countLast = -1; } }
+    if (cd) nyeCount();
+    document.body.classList.toggle('nye-pre', NYE && st.lit && s < 0); // hasta medianoche, la cuenta atrás va en grande: sin reloj abajo
     // Nochevieja, llegando pasadas las 00:10: ya no hay campanadas ni «¡Feliz año!» que enseñar; es una lumbre normal.
     if (NYE && nyeIdx === 0 && s >= AFTER) nyeIdx = NYE_EVENTS.length;
     while (nyeIdx < NYE_EVENTS.length && s >= NYE_EVENTS[nyeIdx].at) { NYE_EVENTS[nyeIdx].f(s - NYE_EVENTS[nyeIdx].at > 1.5); nyeIdx++; }
