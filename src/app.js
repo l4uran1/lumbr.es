@@ -516,6 +516,7 @@
   }
   if (EVT) {
     nyeHearth();
+    $('clock').title = SJ ? 'Lo que falta para medianoche' : 'Lo que falta para las campanadas';
     if (!SJ) { var gr = $('grapes'); for (var gi = 0; gi < 12; gi++) gr.appendChild(document.createElement('span')); }
   } else if (!MODE) {
     // En la portada y los paisajes, en los días de antes, un enlace discreto a la noche que se acerca.
@@ -593,7 +594,13 @@
     if (ac && ac.state === 'running') return;
     say(SJ ? 'Toca la pantalla para oír el fuego.' : 'Toca la pantalla para oír el fuego y las campanadas.');
     document.addEventListener('pointerdown', wakeSound);
+    // Si nadie toca, el aviso vuelve cada 20 s hasta que haya sonido.
+    if (!soundAskT) soundAskT = setInterval(function () {
+      if (ac && ac.state === 'running') { clearInterval(soundAskT); soundAskT = 0; return; }
+      if (!document.hidden) say(SJ ? 'Toca la pantalla para oír el fuego.' : 'Toca la pantalla para oír el fuego y las campanadas.');
+    }, 20000);
   }
+  var soundAskT = 0;
   var PREP = NYE ? -300 : -60;
   var NYE_EVENTS = [{ at: PREP, f: function (late) {
     if (!st.lit || st.embers) ignite(true);
@@ -1070,8 +1077,11 @@
   // Las pistas se suceden, y cada una trae su propio fundido al principio y al final.
   var MUSIC = CFG.music || [], musicOn = false, track = Math.floor(Math.random() * MUSIC.length), musicVol = 0, musicEl = null, musicG = null;
   try { musicOn = MUSIC.length > 0 && localStorage.getItem('lumbres.music') === '1'; } catch (e) {}
+  // En Nochevieja suena hasta «Prepara las uvas» (se apaga poco a poco) y vuelve pasados los fuegos; nunca con la radio.
+  // En San Juan, sin música.
+  function musicOk() { if (!EVT) return true; if (SJ || radioOn) return false; var t = toMidnight(); return t > -PREP + 4 || t < -60; }
   function musicPlay(next) {
-    if (!MUSIC.length || !ac || !musicOn || EVT) return;
+    if (!MUSIC.length || !ac || !musicOn || !musicOk()) return;
     if (!musicEl) {
       musicEl = new Audio(); musicEl.preload = 'auto'; next = true;
       musicG = ac.createGain(); musicG.gain.value = 0; ac.createMediaElementSource(musicEl).connect(musicG); musicG.connect(ac.destination);
@@ -1210,10 +1220,11 @@
     if (storyG) storyG.gain.setTargetAtTime(on, ac.currentTime, .2);
     storyAud += ((storyEl && !storyEl.paused ? 1 : 0) - storyAud) * Math.min(1, dt * 1.5);
     if (musicG) {
-      var play = musicOn && !EVT && st.lit && !st.embers;
+      var play = musicOn && musicOk() && st.lit && !st.embers;
       musicVol += ((play ? 1 : 0) - musicVol) * Math.min(1, dt * .8);
       musicG.gain.setTargetAtTime(musicVol * vol.music * on * Math.min(1, st.level + .2) * (1 - .7 * storyAud), ac.currentTime, .3);
       if (!play && musicVol < .01 && !musicEl.paused) musicEl.pause();
+      else if (play && EVT && musicEl.paused && musicEl.getAttribute('src')) musicEl.play().catch(function () {}); // vuelve tras las uvas o al quitar la radio
     }
   }
   // Radio Nacional (solo Nochevieja), con el directo de RTVE. La radio por internet llega con 10 a 60 s de retraso,

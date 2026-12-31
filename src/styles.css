@@ -243,10 +243,9 @@ body.mode-dormir .sleepshade { display: block; opacity: calc(.72 * var(--sleep, 
 body.mode-dormir.lit .top, body.mode-dormir.lit .bar { opacity: .15; transition: opacity 1.5s ease; }
 body.mode-dormir.lit .bar:hover, body.mode-dormir.lit .bar:focus-within, body.mode-dormir.lit .top:hover { opacity: .9; }
 body.mode-dormir .done { display: none; }
-/* Nochevieja: la lumbre va sola (se enciende, arde hasta medianoche y da las campanadas): sin barra de controles.
-   El paisaje se cambia desde el nombre del lugar; la ayuda (cómo verla en la tele) sigue en el «?». */
-body.mode-nochevieja .bar { display: none; }
-@media (max-width: 760px) { body.mode-nochevieja .help { bottom: 20px; } }
+/* Nochevieja: la lumbre va sola (se enciende, arde hasta medianoche y da las campanadas). La barra se queda, con la
+   cuenta atrás en el reloj, pero sin «+5 min»: la hora de apagarse la marcan las campanadas. */
+body.mode-nochevieja .log { display: none; }
 .doc-page .others a { margin: 0 2px; }
 
 @media (max-width: 520px) {
