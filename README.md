@@ -97,3 +97,14 @@ node scripts/grabar-video.mjs valle-de-aran --tiempo nieve --horas 3 --musica --
 El fuego empieza lento y va cambiando de velocidad (lenta, intermedia y rápida, como en la web), con el sonido a la par: cada velocidad es un bucle grabado aparte y, al pasar de una a otra, se funden durante 30 s. Con `--velocidad 0|1|2` todo el vídeo va a una sola velocidad.
 
 Necesita ffmpeg y Chrome (el de Playwright, `npx playwright install chromium`, Google Chrome o la ruta en `CHROME`). Grabar los tres bucles de 168 s (a la vez) lleva unos 15 minutos; se guardan en `videos/` y `--reusar` los aprovecha. Con `--tiempo lluvia` el sonido lleva también la lluvia. La carpeta `videos/` no se sube al repositorio. En la descripción del vídeo hay que citar lo que tenga licencia CC BY (el sonido del lugar y, con `--musica`, las pistas de Akkaittou y NomisYlad). Los vídeos no usan el tiempo real (Open-Meteo no permite el uso comercial gratis).
+
+La música que Content ID reclama en YouTube (porque alguien la usó dentro de una canción registrada, aunque su licencia permita usarla) se marca en `site.config.json` con `"youtube": false`: sigue sonando en la web, pero el script no la usa.
+
+**Shorts de las historias.** `scripts/grabar-historia.mjs` hace un vídeo vertical (1080 × 1920) por historia: el lugar de noche con el fuego, el título y los subtítulos de la narración frase a frase, la voz delante con el fuego y el sonido del lugar detrás (-16 LUFS), y la tarjeta de lumbr.es al final:
+
+```sh
+node scripts/grabar-historia.mjs valle-de-aran                       # videos/shorts/valle-de-aran.mp4
+node scripts/grabar-historia.mjs --todas --a-la-vez 3 --python .venv/bin/python
+```
+
+Los subtítulos usan el texto de `stories.json`; para saber cuándo suena cada frase, `scripts/tiempos-historia.py` escucha la narración con Whisper en el propio ordenador (`pip install faster-whisper`, mejor en un entorno virtual; la primera vez descarga el modelo, unos 460 MB). El resultado se guarda en `videos/shorts/<lugar>.frases.json` y no se repite: bórralo si cambia la narración o el texto. Cada Short tarda unos 5 minutos. El tiempo es el de su vídeo largo (nieve en Valle de Arán, lluvia en Ribeira Sacra) salvo que se pida otro con `--tiempo`.
