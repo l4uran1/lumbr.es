@@ -1,7 +1,7 @@
 // Preparar un regalo. Lo usan el panel de la portada (window.lumbreGift.open) y la página /regala/, con el mismo formulario.
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var min = 120, url = '', text = '', VIA = $('giftBox') ? 'panel' : 'página';
+  var min = 10, url = '', text = '', VIA = $('giftBox') ? 'panel' : 'página';
   function clean(v, n) { return v.replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n); }
   function giftPart(t) { return t.replace(/[^\p{L}\p{N} .-]/gu, function (c) { return encodeURIComponent(c).replace(/[!'()*_~]/g, function (x) { return '%' + x.charCodeAt(0).toString(16).toUpperCase(); }); }).replace(/ /g, '_').replace(/\.$/, '%2E'); }
   function giftHash(who, note, min) { var p = [giftPart(who)]; if (note || min !== 120) p.push(giftPart(note || '')); if (min !== 120) p.push(String(min)); return '#' + p.join(':'); }
@@ -18,7 +18,7 @@
     if (!who) { $('gmMsg').textContent = 'Escribe tu nombre para firmar el regalo.'; $('gmName').focus(); return; }
     $('gmMsg').textContent = '';
     try { localStorage.setItem('lumbres.name', who); } catch (err) {}
-    url = location.origin + '/' + (place ? place + '/' : '') + giftHash(who, note, min);
+    url = location.origin + '/' + (place ? place + '/' : '') + '?regalo' + giftHash(who, note, min); // ?regalo: título de regalo al compartir
     text = 'Te regalo una lumbre' + (place ? ' en ' + sel.options[sel.selectedIndex].dataset.name : '') + '. Ábrela cuando necesites un rato de calma.';
     $('gmLink').value = url; $('gmOpen').href = url;
     $('gmWa').href = 'https://wa.me/?text=' + encodeURIComponent(text + ' ' + url);

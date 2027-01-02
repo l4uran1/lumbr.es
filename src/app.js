@@ -239,6 +239,8 @@
   var giftForm = $('gift'), giftName = $('giftName');
   function giftReset() { giftForm.hidden = true; $('share').hidden = false; }
   $('share').onclick = function () {
+    // Devolver un regalo: el panel completo (dedicatoria, duración, WhatsApp), con el mismo lugar.
+    if (this.dataset.vuelta && giftBox.showModal && window.lumbreGift) { window.lumbreGift.open(cur && cur.id); logEvent('Abre el regalo', { lugar: cur && cur.id, via: 'de vuelta' }); return; }
     try { giftName.value = localStorage.getItem('lumbres.name') || ''; } catch (e) {}
     $('share').hidden = true; giftForm.hidden = false;
   };
@@ -247,10 +249,10 @@
     var who = giftName.value.replace(/\s+/g, ' ').trim().slice(0, 30);
     try { if (who) localStorage.setItem('lumbres.name', who); else localStorage.removeItem('lumbres.name'); } catch (err) {}
     var min = Math.round((st.picked || st.total) / 60);
-    var url = location.origin + (cur ? '/' + cur.id + '/' : '/') + (who ? giftHash(who, '', min) : '');
+    var url = location.origin + (cur ? '/' + cur.id + '/' : '/') + (who ? '?regalo' + giftHash(who, '', min) : '');
     var where = cur ? ' en ' + cur.name : '';
     var data = { title: 'Lumbr.es', text: (who ? 'Te regalo una lumbre' : 'Una pausa junto al fuego') + where + '.', url: url };
-    var via = who ? 'con nombre' : 'sin nombre';
+    var via = (who ? 'con nombre' : 'sin nombre') + ($('share').dataset.vuelta ? ', de vuelta' : '');
     giftReset();
     if (navigator.share) {
       navigator.share(data).then(function () { logEvent('Comparte', { via: 'menu', regalo: via }); }).catch(function () {}); // si cancela, no pasa nada
@@ -278,7 +280,7 @@
     var a = e.target.closest && e.target.closest('a[href^="/regala/"]');
     if (!a || e.ctrlKey || e.metaKey || e.shiftKey || !giftBox.showModal || !window.lumbreGift) return;
     e.preventDefault(); helpSet(false); $('note').classList.remove('show');
-    window.lumbreGift.open(cur && cur.id); logEvent('Abre el regalo', { lugar: cur && cur.id });
+    window.lumbreGift.open(cur && cur.id); logEvent('Abre el regalo', a.dataset.temporada ? { lugar: cur && cur.id, temporada: a.dataset.temporada } : { lugar: cur && cur.id });
   });
   if (CFG.tipUrl) { $('tipLink').href = CFG.tipUrl; $('tipLink').hidden = false; }
   // Si la propina es de Ko-fi y el navegador tiene <dialog>, los enlaces a tipUrl abren el panel de Ko-fi en un modal.
@@ -318,6 +320,12 @@
     if (!who) return;
     var t = $('hearthTitle'); t.textContent = who + (SJ ? ' te regala una noche de San Juan junto al fuego' : EVT ? ' te regala una Nochevieja junto al fuego' : ' te regala una lumbre'); t.classList.add('gifted'); $('giftTv').hidden = false; if (!nyeCounting()) $('light').textContent = 'Enciéndela';
     var note = (q.nota || '').replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    // Al consumirse, se propone devolver el gesto: el mismo «Regala esta lumbre», con el nombre de quien la regaló.
+    if (who && !EVT && MODE !== 'concentrarte') {
+      $('done').querySelector('p').textContent = 'Te la regaló ' + who + '. ¿Le devuelves el gesto?';
+      $('share').querySelector('span').textContent = 'Regálale tú una lumbre';
+      $('share').dataset.vuelta = '1';
+    }
     if (note) { var n = $('hearthNote'); n.textContent = '«' + note + '»'; n.hidden = false; n.dataset.gift = '1'; n.className = 'gift-note'; }
     // Si la duración del regalo no está entre las de la página (los regalos de 2 h, o los antiguos de 5 min), se añade su botón.
     var gm = Math.round(+q.min || 0), chip = $('times').querySelector('[data-min="' + gm + '"]');
@@ -526,6 +534,17 @@
       $('nyeLink').href = '/san-juan/'; $('nyeLinkText').textContent = 'La noche de San Juan, junto al fuego'; $('nyeLink').hidden = false;
     }
   }
+  // «Regala una lumbre», en las fechas de regalar: Reyes, San Valentín, Día del Padre (19 de marzo) y Día de la Madre
+  // (primer domingo de mayo), la semana de antes. En Nochevieja y San Juan, y en Dormir y Concentrarte, como siempre.
+  if (!MODE) (function () {
+    var d = new Date(), m = d.getMonth(), n = d.getDate(), why = '';
+    if (m === 0 && n >= 2 && n <= 6) why = 'por Reyes';
+    else if (m === 1 && n >= 7 && n <= 14) why = 'por San Valentín';
+    else if (m === 2 && n >= 12 && n <= 19) why = 'por el Día del Padre';
+    else if (m === 4 || m === 3) { var mom = 1 + (7 - new Date(d.getFullYear(), 4, 1).getDay()) % 7; if ((m === 4 && n <= mom && n >= mom - 7) || (m === 3 && mom - 7 < 1 && n >= 30 + mom - 7)) why = 'por el Día de la Madre'; }
+    var a = document.querySelector('.hearth .gift-link'); if (!why || !a || !a.lastChild) return;
+    a.lastChild.textContent = 'Regala una lumbre ' + why; a.dataset.temporada = why;
+  })();
   // Campanas sintetizadas: varios parciales que se apagan a ritmos distintos. Suenan aunque el fuego esté en silencio.
   // Campana de verdad (grabada en Marolles, Francia; Wikimedia Commons, CC BY-SA 4.0) para las campanadas y,
   // más aguda, para los cuartos. Se carga en cuanto hay sonido; si no ha llegado, suena la campana sintetizada.

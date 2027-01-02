@@ -9,7 +9,14 @@ Sitio estático, sin dependencias, con tres funciones pequeñas en `api/` (si fa
 ```bash
 npm run dev     # genera dist/ y lo sirve en http://localhost:4321
 npm run build   # solo genera dist/
+npm test        # prueba de humo con Chrome sin ventana (unos 2 min; --rapido, menos de 1)
 ```
+
+Antes de subir a main, `npm test`: construye la web, la recorre con Chrome sin ventana (el mismo que usan los
+scripts de vídeo) y comprueba que las páginas cargan sin errores, que la lumbre se enciende con su reloj y su barra,
+que el regalo se abre con su nombre y su duración, que los 29 lugares tienen foto, y que Nochevieja y San Juan
+siguen su guion en modo ensayo. Si algo falla, dice qué y en qué página. `npm test -- --rapido` se salta los lugares
+y las campanadas.
 
 ## Estructura
 
@@ -72,7 +79,9 @@ Guarda junto a cada archivo de terceros su origen y su licencia (ver `CREDITOS.m
 
 **Regalar una lumbre.** Al consumirse, «Regala esta lumbre» pide un nombre opcional y comparte el enlace del paisaje con `#Nombre`. Quien lo abre ve «Nombre te regala una lumbre», con el botón «Enciéndela», y la duración ya elegida. Esa parte del enlace no llega al servidor y se quita de la barra de direcciones al cargar.
 
-**Enlace de regalo.** `lumbr.es/<lugar>/#Nombre:Dedicatoria:minutos`: los espacios van como `_`, la dedicatoria y los minutos son opcionales (sin minutos son 2 horas). Los enlaces antiguos (`#de=…&min=…`) siguen funcionando.
+**Enlace de regalo.** `lumbr.es/<lugar>/?regalo#Nombre:Dedicatoria:minutos`: los espacios van como `_`, la dedicatoria y los minutos son opcionales (sin minutos son 2 horas; el formulario propone 10 min). Los enlaces antiguos (sin `?regalo`, o con `#de=…&min=…`) siguen funcionando. Con `?regalo`, `vercel.json` sirve `dist/regalo/<lugar>/` (la misma página, sin indexar), cuyo título al compartir es «Te han regalado una lumbre · Lugar»: así se ve en WhatsApp. El nombre va tras la almohadilla y nunca llega al servidor.
+
+**Devolver el regalo y fechas de regalar.** Cuando se consume una lumbre regalada, el final dice «Te la regaló Ana. ¿Le devuelves el gesto?» y «Regálale tú una lumbre» abre el panel del regalo. En la portada y los lugares, el enlace dice «Regala una lumbre por Reyes» (2–6 de enero), «por San Valentín» (7–14 de febrero), «por el Día del Padre» (12–19 de marzo) y «por el Día de la Madre» (la semana antes del primer domingo de mayo).
 
 **Preparar un regalo.** «Regala una lumbre» abre un panel sobre la portada: nombre, dedicatoria opcional, lugar (el que se está viendo) o sorpresa, y duración. El mismo formulario (`src/regalo-form.html`, con `src/regalo.js`) está en la página `/regala/`, para compartirla y para los buscadores. Quien recibe el regalo ve «Verla en la tele» bajo el botón de encender; esa ayuda también se abre desde el menú «?». Su imagen al compartir es `public/og-regala.jpg`.
 

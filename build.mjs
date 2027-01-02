@@ -150,6 +150,23 @@ for (const s of scenes) {
   await mkdir(`dist/${s.id}`, { recursive: true });
   await writeFile(`dist/${s.id}/index.html`, page(s));
 }
+// Regalos: los enlaces llevan ?regalo (el nombre va tras la almohadilla y no llega al servidor). vercel.json sirve entonces
+// esta copia de la página, igual pero con otro título y otra descripción al compartir: en WhatsApp se ve «Te han regalado
+// una lumbre» con la foto del lugar. Sin indexar: los buscadores siguen viendo solo la página normal.
+function giftPage(scene) {
+  const t = esc('Te han regalado una lumbre' + (scene ? ` · ${scene.name} (${scene.region})` : ''));
+  const d = esc('Alguien ha pensado en ti: una lumbre con el sonido de la leña' + (scene ? ' frente a este paisaje' : '') + ', para parar un rato. Ábrela cuando la necesites.');
+  return page(scene)
+    .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${t}">`)
+    .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${d}">`)
+    .replace('<meta name="viewport"', '<meta name="robots" content="noindex">\n<meta name="viewport"');
+}
+await mkdir('dist/regalo', { recursive: true });
+await writeFile('dist/regalo/index.html', giftPage(null));
+for (const s of scenes) {
+  await mkdir(`dist/regalo/${s.id}`, { recursive: true });
+  await writeFile(`dist/regalo/${s.id}/index.html`, giftPage(s));
+}
 // Nochevieja: la lumbre arde hasta medianoche y da los cuartos y las doce campanadas con la hora del dispositivo.
 await mkdir('dist/nochevieja', { recursive: true });
 await writeFile('dist/nochevieja/index.html', page(null, {
