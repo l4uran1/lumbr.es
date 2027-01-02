@@ -104,10 +104,17 @@ try {
   comprueba(await ev(`document.querySelector('#done p').textContent.includes('Te la regaló Ana')`), 'al consumirse, propone devolver el regalo');
   sinErrores();
 
-  // Preparar un regalo: el enlace lleva ?regalo (para el título al compartir) y el nombre tras la almohadilla.
+  // Un regalo por /regalo/<lugar>/: el mismo regalo, y la dirección se queda en /<lugar>/.
+  await abre('/regalo/zumaia/#Ana:Para_ti:10');
+  s = await estado();
+  comprueba(s.titulo === 'Ana te regala una lumbre' && await ev(`location.pathname`) === '/zumaia/', `por /regalo/zumaia/: regalo abierto y dirección /zumaia/ («${s.titulo}»)`);
+  comprueba(s.reloj === '10:00', `reloj a 10:00 (${s.reloj})`);
+  sinErrores();
+
+  // Preparar un regalo: el enlace va a /regalo/ (para el título al compartir), con el nombre tras la almohadilla.
   await abre('/regala/', 1500);
   const enlace = await ev(`(() => { document.getElementById('gmName').value = 'Ana'; document.getElementById('maker').requestSubmit(); return document.getElementById('gmLink').value; })()`);
-  comprueba(/\/\?regalo#Ana::10$/.test(enlace), `enlace de regalo, 10 min por defecto (${enlace.replace(base, '')})`);
+  comprueba(/\/regalo\/#Ana::10$/.test(enlace), `enlace de regalo, 10 min por defecto (${enlace.replace(base, '')})`);
   comprueba(/Te han regalado una lumbre · Teide/.test(readFileSync(join(ROOT, 'dist/regalo/teide/index.html'), 'utf8')), 'página de regalo con su título al compartir (dist/regalo/teide/)');
   comprueba(await ev(`fetch('/').then((r) => r.text()).then((h) => /Regala una lumbre/.test(h))`), 'botón «Regala una lumbre» en la portada');
   sinErrores();

@@ -3,27 +3,5 @@
   "buildCommand": "node build.mjs",
   "outputDirectory": "dist",
   "cleanUrls": true,
-  "trailingSlash": true,
-  "rewrites": [
-    {
-      "source": "/",
-      "has": [
-        {
-          "type": "query",
-          "key": "regalo"
-        }
-      ],
-      "destination": "/regalo/"
-    },
-    {
-      "source": "/:place([a-z0-9-]+)/",
-      "has": [
-        {
-          "type": "query",
-          "key": "regalo"
-        }
-      ],
-      "destination": "/regalo/:place/"
-    }
-  ]
+  "trailingSlash": true
 }

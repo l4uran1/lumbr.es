@@ -18,7 +18,7 @@
     if (!who) { $('gmMsg').textContent = 'Escribe tu nombre para firmar el regalo.'; $('gmName').focus(); return; }
     $('gmMsg').textContent = '';
     try { localStorage.setItem('lumbres.name', who); } catch (err) {}
-    url = location.origin + '/' + (place ? place + '/' : '') + '?regalo' + giftHash(who, note, min); // ?regalo: título de regalo al compartir
+    url = location.origin + '/regalo/' + (place ? place + '/' : '') + giftHash(who, note, min); // /regalo/: título de regalo al compartir
     text = 'Te regalo una lumbre' + (place ? ' en ' + sel.options[sel.selectedIndex].dataset.name : '') + '. Ábrela cuando necesites un rato de calma.';
     $('gmLink').value = url; $('gmOpen').href = url;
     $('gmWa').href = 'https://wa.me/?text=' + encodeURIComponent(text + ' ' + url);

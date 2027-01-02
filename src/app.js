@@ -5,6 +5,8 @@
   var SCENES = DATA.scenes;
   var CFG = DATA.config;
   var GIFT = location.hash.slice(1); // se lee ya: al elegir paisaje en la portada cambia la dirección y la almohadilla se pierde
+  // Los regalos llegan por /regalo/<lugar>/ (misma página, con su título al compartir): se quita /regalo de la dirección.
+  if (/^\/regalo\//.test(location.pathname)) try { history.replaceState(null, '', location.pathname.replace(/^\/regalo/, '') + location.search + location.hash); } catch (e) {}
   // Páginas con intención (site: /nochevieja/, /san-juan/, /dormir/, /concentrarte/): se decide ya, porque el regalo,
   // el encendido y la dirección dependen de ello. EVT: noches con cuenta atrás hasta medianoche (Nochevieja y San Juan).
   var MODE = DATA.mode || '', SJ = MODE === 'sanjuan', NYE = MODE === 'nochevieja', EVT = NYE || SJ;
@@ -249,7 +251,7 @@
     var who = giftName.value.replace(/\s+/g, ' ').trim().slice(0, 30);
     try { if (who) localStorage.setItem('lumbres.name', who); else localStorage.removeItem('lumbres.name'); } catch (err) {}
     var min = Math.round((st.picked || st.total) / 60);
-    var url = location.origin + (cur ? '/' + cur.id + '/' : '/') + (who ? '?regalo' + giftHash(who, '', min) : '');
+    var url = location.origin + (who ? '/regalo' : '') + (cur ? '/' + cur.id + '/' : '/') + (who ? giftHash(who, '', min) : '');
     var where = cur ? ' en ' + cur.name : '';
     var data = { title: 'Lumbr.es', text: (who ? 'Te regalo una lumbre' : 'Una pausa junto al fuego') + where + '.', url: url };
     var via = (who ? 'con nombre' : 'sin nombre') + ($('share').dataset.vuelta ? ', de vuelta' : '');
